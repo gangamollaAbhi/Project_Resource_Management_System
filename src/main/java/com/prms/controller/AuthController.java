@@ -22,4 +22,9 @@ public class AuthController {
     public String resetPasswordPage() {
         return "auth/reset-password";
     }
+    
+    @GetMapping("/register")
+    public String registerPage() {
+        return "auth/register";
+    }
 }
