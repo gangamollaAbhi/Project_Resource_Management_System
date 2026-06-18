@@ -10,21 +10,21 @@ public class AuthController {
 
     @GetMapping("/login")
     public String loginPage() {
-        return "auth/login";
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String registerPage() {
+        return "register";
     }
 
     @GetMapping("/forgot-password")
     public String forgotPasswordPage() {
-        return "auth/forgot-password";
+        return "forgot-password";
     }
 
     @GetMapping("/reset-password")
     public String resetPasswordPage() {
-        return "auth/reset-password";
-    }
-    
-    @GetMapping("/register")
-    public String registerPage() {
-        return "auth/register";
+        return "reset-password";
     }
 }
