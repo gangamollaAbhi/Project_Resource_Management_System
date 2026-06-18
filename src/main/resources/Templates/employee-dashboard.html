@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRMS - Employee Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --navbar-bg: #212529;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --gradient-start: #4facfe;
+            --gradient-end: #00f2fe; /* Soft blue gradient matching your admin banner */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background-color: var(--navbar-bg);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: #adb5bd;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #ffffff;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* --- HERO BANNER --- */
+        .hero-banner {
+            background: linear-gradient(135deg, #508bfc, #6d9efc); /* Matches your exact banner shade */
+            color: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(80, 139, 252, 0.15);
+        }
+
+        .hero-banner h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-banner p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* --- KPI CARD GRID --- */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        /* Explicit Color Coding for Cards matching your UI rules */
+        .blue-icon  { background-color: #eef3ff; color: #4483eb; }
+        .green-icon { background-color: #e8f7f0; color: #1ac888; }
+        .orange-icon{ background-color: #fff4e6; color: #ff9922; }
+        .red-icon   { background-color: #fbebeb; color: #e54747; }
+
+        .kpi-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-info h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #222;
+        }
+
+        /* --- CONTENT ROW --- */
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #f1f3f5;
+            padding-bottom: 0.75rem;
+        }
+
+        /* --- DYNAMIC TABLES / LISTS --- */
+        .task-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .task-table th, .task-table td {
+            padding: 0.75rem 1rem;
+            font-size: 0.88rem;
+        }
+
+        .task-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            background-color: #f8f9fa;
+        }
+
+        .task-table tr {
+            border-bottom: 1px solid #f1f3f5;
+        }
+
+        /* Status Badge pill styling */
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-pending { background-color: #fff4e6; color: #ff9922; }
+        .badge-progress { background-color: #eef3ff; color: #4483eb; }
+        .badge-approved { background-color: #e8f7f0; color: #1ac888; }
+
+        .select-status {
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            font-size: 0.8rem;
+            background-color: #fff;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-cubes"></i> PRMS
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active"><i class="fa-solid fa-chart-pie"></i> Employee Dashboard</a></li>
+            <li><a href="#"><i class="fa-solid fa-list-check"></i> My Tasks</a></li>
+            <li><a href="#"><i class="fa-solid fa-clock"></i> Timesheets</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        
+        <div class="hero-banner">
+            <h1><i class="fa-solid fa-user-tie"></i> Employee Dashboard</h1>
+            <p>Track your assignments, log hours, and view your project timelines.</p>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="icon-wrapper blue-icon"><i class="fa-solid fa-folder-open"></i></div>
+                <div class="kpi-info">
+                    <p>Assigned Projects</p>
+                    <h2 id="assignedProjects">1</h2>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="icon-wrapper orange-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div class="kpi-info">
+                    <p>Pending Tasks</p>
+                    <h2 id="pendingTasks">3</h2>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="icon-wrapper green-icon"><i class="fa-solid fa-business-time"></i></div>
+                <div class="kpi-info">
+                    <p>Logged Hours (Week)</p>
+                    <h2 id="loggedHours">38.5h</h2>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="icon-wrapper red-icon"><i class="fa-solid fa-square-check"></i></div>
+                <div class="kpi-info">
+                    <p>Timesheet Status</p>
+                    <h2 style="font-size: 1.1rem; margin-top: 4px;"><span class="badge badge-approved">Approved</span></h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-row">
+            
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-thumbtack" style="color: #4483eb;"></i> Current Task Updates
+                </div>
+                <table class="task-table">
+                    <thead>
+                        <tr>
+                            <th>Task Name</th>
+                            <th>Project</th>
+                            <th>Deadline</th>
+                            <th>Status Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Develop REST Endpoints</b></td>
+                            <td>Inventory System</td>
+                            <td>June 22, 2026</td>
+                            <td>
+                                <select class="select-status" onchange="updateStatusBackend(this)">
+                                    <option value="PENDING">Pending</option>
+                                    <option value="PROGRESS" selected>In Progress</option>
+                                    <option value="COMPLETED">Completed</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><b>Fix Liquibase Migration Bug</b></td>
+                            <td>Resource Management</td>
+                            <td>June 25, 2026</td>
+                            <td>
+                                <select class="select-status" onchange="updateStatusBackend(this)">
+                                    <option value="PENDING" selected>Pending</option>
+                                    <option value="PROGRESS">In Progress</option>
+                                    <option value="COMPLETED">Completed</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-chart-bar" style="color: #4483eb;"></i> Hours Logged / Day
+                </div>
+                <canvas id="employeeHoursChart" width="100%" height="70%"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('employeeHoursChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+                datasets: [{
+                    label: 'Hours Worked',
+                    data: [8, 8.5, 8, 7.5, 6.5],
+                    backgroundColor: '#4483eb',
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, max: 10, grid: { color: '#f1f3f5' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        function updateStatusBackend(selectElement) {
+            console.log("Status changed to: " + selectElement.value);
+            // Connect your fetch API endpoint here to update task state instantly
+        }
+    </script>
+</body>
+</html>
