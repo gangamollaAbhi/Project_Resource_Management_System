@@ -21,7 +21,6 @@ public class SecurityConfig {
             throws Exception {
 
         http
-
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
@@ -32,6 +31,7 @@ public class SecurityConfig {
                                 "/auth/register",
                                 "/auth/forgot-password",
                                 "/auth/reset-password",
+                                "/login",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
@@ -48,34 +48,21 @@ public class SecurityConfig {
                         .hasRole("EMPLOYEE")
 
                         .anyRequest()
-                        .authenticated()
-                )
+                        .authenticated())
 
                 .formLogin(form -> form
-
                         .loginPage("/auth/login")
-
                         .loginProcessingUrl("/login")
-
                         .defaultSuccessUrl("/dashboard", true)
-
-                        .failureUrl("/auth/login?error=true")
-
-                        .permitAll()
-                )
+                        .failureUrl("/auth/login?error")
+                        .permitAll())
 
                 .logout(logout -> logout
-
                         .logoutUrl("/logout")
-
-                        .logoutSuccessUrl("/auth/login?logout=true")
-
+                        .logoutSuccessUrl("/auth/login?logout")
                         .invalidateHttpSession(true)
-
                         .deleteCookies("JSESSIONID")
-
-                        .permitAll()
-                )
+                        .permitAll())
 
                 .rememberMe(Customizer.withDefaults());
 

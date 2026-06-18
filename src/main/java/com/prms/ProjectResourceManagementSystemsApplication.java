@@ -6,8 +6,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class ProjectResourceManagementSystemsApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(ProjectResourceManagementSystemsApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(
+                ProjectResourceManagementSystemsApplication.class,
+                args
+        );
+    }
 }

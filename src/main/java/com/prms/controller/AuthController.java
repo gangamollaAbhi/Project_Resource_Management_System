@@ -27,4 +27,9 @@ public class AuthController {
     public String resetPasswordPage() {
         return "reset-password";
     }
+    
+    @GetMapping("/dashboard")
+    public String dashboard() {
+        return "dashboard";
+    }
 }
