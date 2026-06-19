@@ -35,7 +35,10 @@ public class SecurityConfig {
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
-                                "/webjars/**"
+                                "/webjars/**",
+                                "/view/**",
+                                "/api/**",
+                                "/dashboard/**"
                         ).permitAll()
 
                         .requestMatchers("/admin/**")
