@@ -4,10 +4,19 @@ USE prms_db;
 
 CREATE TABLE users (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
+
+    full_name VARCHAR(100) NOT NULL,
+
+    username VARCHAR(100) NOT NULL UNIQUE,
+
     email VARCHAR(100) NOT NULL UNIQUE,
+
+    phone VARCHAR(15),
+
     password VARCHAR(255) NOT NULL,
+
     role VARCHAR(50) NOT NULL,
+
     status VARCHAR(20) DEFAULT 'ACTIVE'
 );
 

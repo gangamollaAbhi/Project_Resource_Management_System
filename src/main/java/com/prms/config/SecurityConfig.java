@@ -1,7 +1,10 @@
 package com.prms.config;
 
+import com.prms.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -11,16 +14,44 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
+    private final CustomAuthenticationSuccessHandler successHandler;
+    private final CustomUserDetailsService customUserDetailsService;
+
+    public SecurityConfig(
+            CustomAuthenticationSuccessHandler successHandler,
+            CustomUserDetailsService customUserDetailsService) {
+
+        this.successHandler = successHandler;
+        this.customUserDetailsService = customUserDetailsService;
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public AuthenticationProvider authenticationProvider() {
+
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider();
+
+        provider.setUserDetailsService(
+                customUserDetailsService);
+
+        provider.setPasswordEncoder(
+                passwordEncoder());
+
+        return provider;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http)
             throws Exception {
 
         http
+
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
@@ -51,17 +82,27 @@ public class SecurityConfig {
                         .authenticated())
 
                 .formLogin(form -> form
+
                         .loginPage("/auth/login")
+
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/dashboard", true)
+
+                        .successHandler(successHandler)
+
                         .failureUrl("/auth/login?error")
+
                         .permitAll())
 
                 .logout(logout -> logout
+
                         .logoutUrl("/logout")
+
                         .logoutSuccessUrl("/auth/login?logout")
+
                         .invalidateHttpSession(true)
+
                         .deleteCookies("JSESSIONID")
+
                         .permitAll())
 
                 .rememberMe(Customizer.withDefaults());
