@@ -19,13 +19,10 @@
 
     <style>
 
-        *{
-            font-family:'Inter',sans-serif;
-        }
+        *{ font-family:'Inter',sans-serif; }
 
         body{
             min-height:100vh;
-            overflow:hidden;
             background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
         }
 
@@ -37,107 +34,52 @@
             animation:float 10s infinite ease-in-out;
         }
 
-        .b1{
-            width:400px;
-            height:400px;
-            background:#2563eb;
-            top:-100px;
-            left:-100px;
-        }
+        .b1{ width:400px; height:400px; background:#2563eb; top:-100px; left:-100px; }
+        .b2{ width:350px; height:350px; background:#7c3aed; bottom:-100px; right:-100px; }
+        .b3{ width:250px; height:250px; background:#06b6d4; top:40%; left:45%; }
 
-        .b2{
-            width:350px;
-            height:350px;
-            background:#7c3aed;
-            bottom:-100px;
-            right:-100px;
-        }
-
-        .b3{
-            width:250px;
-            height:250px;
-            background:#06b6d4;
-            top:40%;
-            left:45%;
-        }
-
-        @keyframes float{
-            50%{
-                transform:translateY(-30px);
-            }
-        }
+        @keyframes float{ 50%{ transform:translateY(-30px); } }
 
         .register-wrapper{
             min-height:100vh;
             position:relative;
             z-index:10;
+            padding: 40px 0;
         }
 
         .glass-card{
-
             width:100%;
             max-width:650px;
-
             background:rgba(255,255,255,.08);
-
             backdrop-filter:blur(40px);
-
             border:1px solid rgba(255,255,255,.1);
-
             border-radius:30px;
-
             padding:40px;
-
             box-shadow:0 25px 50px rgba(0,0,0,.35);
         }
 
-        .glass-card h2{
-            color:white;
-            font-weight:700;
-        }
+        .glass-card h2{ color:white; font-weight:700; }
+        .glass-card p{ color:#cbd5e1; }
 
-        .glass-card p{
-            color:#cbd5e1;
-        }
+        .form-label{ color:white; font-weight:500; }
 
-        .form-label{
-            color:white;
-            font-weight:500;
-        }
-
-        .form-control,
-        .form-select{
-
+        .form-control, .form-select{
             height:55px;
-
             background:rgba(255,255,255,.08);
-
             border:none;
-
             border-radius:14px;
-
             color:white;
         }
 
-        .form-control:focus,
-        .form-select:focus{
-
+        .form-control:focus, .form-select:focus{
             background:rgba(255,255,255,.12);
-
             color:white;
-
             border:1px solid #3b82f6;
-
             box-shadow:none;
         }
 
-        .form-control::placeholder{
-            color:#94a3b8;
-        }
-
-        .form-select option{
-            color:black;
-        }
+        .form-control::placeholder{ color:#94a3b8; }
+        .form-select option{ color:black; }
 
         .input-group-text{
             background:rgba(255,255,255,.08);
@@ -147,45 +89,23 @@
         }
 
         .btn-register{
-
             height:58px;
-
             border:none;
-
             border-radius:16px;
-
             font-weight:700;
-
-            background:linear-gradient(
-                    135deg,
-                    #2563eb,
-                    #3b82f6
-            );
+            background:linear-gradient(135deg,#2563eb,#3b82f6);
         }
 
         .strength{
-
             height:8px;
-
             margin-top:10px;
-
             background:#1e293b;
-
             border-radius:10px;
-
             overflow:hidden;
         }
 
-        .strength-bar{
-            width:0%;
-            height:100%;
-            transition:.3s;
-        }
-
-        .login-link{
-            color:#60a5fa;
-            text-decoration:none;
-        }
+        .strength-bar{ width:0%; height:100%; transition:.3s; }
+        .login-link{ color:#60a5fa; text-decoration:none; }
 
     </style>
 
@@ -202,44 +122,30 @@
     <div class="glass-card">
 
         <div class="text-center mb-4">
-
             <h2>Create Account</h2>
-
-            <p>
-                Register to access PRMS
-            </p>
-
+            <p>Register to access PRMS</p>
         </div>
 
-        <form th:action="@{/auth/register}"
-              method="post">
+        <form th:action="@{/auth/register}" method="post">
 
             <div class="row">
 
-                <div class="col-md-6 mb-3">
-
-                    <label class="form-label">
-                        Full Name
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           name="fullName"
-                           placeholder="John Doe">
-
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="fullName"
+                           placeholder="John Doe" required>
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username"
+                           placeholder="john_admin" required>
+                </div>
 
-                    <label class="form-label">
-                        Email Address
-                    </label>
-
-                    <input type="email"
-                           class="form-control"
-                           name="email"
-                           placeholder="john@company.com">
-
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-control" name="email"
+                           placeholder="john@company.com" required>
                 </div>
 
             </div>
@@ -247,124 +153,53 @@
             <div class="row">
 
                 <div class="col-md-6 mb-3">
-
-                    <label class="form-label">
-                        Phone Number
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           name="phone"
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" class="form-control" name="phone"
                            placeholder="+91 9876543210">
-
                 </div>
 
                 <div class="col-md-6 mb-3">
-
-                    <label class="form-label">
-                        Role
-                    </label>
-
-                    <select class="form-select"
-                            name="role">
-
-                        <option value="">
-                            Select Role
-                        </option>
-
-                        <option value="EMPLOYEE">
-                            Employee
-                        </option>
-
-                        <option value="PROJECT_MANAGER">
-                            Project Manager
-                        </option>
-
-                    </select>
-
+                    <input type="hidden" name="role" value="ADMIN">
+                    <label class="form-label">Role</label>
+                    <input type="text" class="form-control" value="Administrator" readonly>
                 </div>
 
             </div>
 
             <div class="mb-3">
-
-                <label class="form-label">
-                    Password
-                </label>
-
+                <label class="form-label">Password</label>
                 <div class="input-group">
-
-                    <input type="password"
-                           id="password"
-                           class="form-control"
-                           name="password">
-
-                    <span class="input-group-text"
-                          onclick="togglePassword('password')">
-
+                    <input type="password" id="password" class="form-control"
+                           name="password" required>
+                    <span class="input-group-text" onclick="togglePassword('password')">
                         <i class="fa-solid fa-eye"></i>
-
                     </span>
-
                 </div>
-
                 <div class="strength">
-
-                    <div id="strengthBar"
-                         class="strength-bar">
-                    </div>
-
+                    <div id="strengthBar" class="strength-bar"></div>
                 </div>
-
             </div>
 
             <div class="mb-4">
-
-                <label class="form-label">
-                    Confirm Password
-                </label>
-
+                <label class="form-label">Confirm Password</label>
                 <div class="input-group">
-
-                    <input type="password"
-                           id="confirmPassword"
-                           class="form-control"
-                           name="confirmPassword">
-
-                    <span class="input-group-text"
-                          onclick="togglePassword('confirmPassword')">
-
+                    <input type="password" id="confirmPassword" class="form-control"
+                           name="confirmPassword" required>
+                    <span class="input-group-text" onclick="togglePassword('confirmPassword')">
                         <i class="fa-solid fa-eye"></i>
-
                     </span>
-
                 </div>
-
             </div>
 
-            <button class="btn btn-primary btn-register w-100">
-
+            <button type="submit" class="btn btn-primary btn-register w-100">
                 Create Account
-
             </button>
 
         </form>
 
         <div class="text-center mt-4">
-
-            <span class="text-light">
-
-                Already have an account?
-
-            </span>
-
-            <a th:href="@{/auth/login}"
-               class="login-link">
-
-                Sign In
-
-            </a>
-
+            <span class="text-light">Already have an account?</span>
+            <a th:href="@{/auth/login}" class="login-link"> Sign In</a>
         </div>
 
     </div>
@@ -374,45 +209,23 @@
 <script>
 
 function togglePassword(id){
-
-    const field =
-        document.getElementById(id);
-
-    field.type =
-        field.type === 'password'
-            ? 'text'
-            : 'password';
+    const field = document.getElementById(id);
+    field.type = field.type === 'password' ? 'text' : 'password';
 }
 
-document
-.getElementById('password')
-.addEventListener('keyup', function(){
-
+document.getElementById('password').addEventListener('keyup', function(){
     let strength = 0;
-
     const value = this.value;
-
     if(value.length >= 8) strength += 25;
     if(/[A-Z]/.test(value)) strength += 25;
     if(/[0-9]/.test(value)) strength += 25;
     if(/[^A-Za-z0-9]/.test(value)) strength += 25;
-
-    const bar =
-        document.getElementById('strengthBar');
-
+    const bar = document.getElementById('strengthBar');
     bar.style.width = strength + '%';
-
-    if(strength <= 25)
-        bar.style.background = '#ef4444';
-
-    else if(strength <= 50)
-        bar.style.background = '#f59e0b';
-
-    else if(strength <= 75)
-        bar.style.background = '#3b82f6';
-
-    else
-        bar.style.background = '#22c55e';
+    if(strength <= 25) bar.style.background = '#ef4444';
+    else if(strength <= 50) bar.style.background = '#f59e0b';
+    else if(strength <= 75) bar.style.background = '#3b82f6';
+    else bar.style.background = '#22c55e';
 });
 
 </script>

@@ -1,17 +1,18 @@
-
-CREATE DATABASE prms_db;
+CREATE DATABASE IF NOT EXISTS prms_db;
 USE prms_db;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    username VARCHAR(100) NOT NULL UNIQUE,
     email VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(15),
     password VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL,
     status VARCHAR(20) DEFAULT 'ACTIVE'
 );
 
-CREATE TABLE employees (
+CREATE TABLE IF NOT EXISTS employees (
     employee_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     employee_name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL,
@@ -23,7 +24,7 @@ CREATE TABLE employees (
     status VARCHAR(20) DEFAULT 'ACTIVE'
 );
 
-CREATE TABLE projects (
+CREATE TABLE IF NOT EXISTS projects (
     project_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     project_name VARCHAR(200) NOT NULL,
     description TEXT,
@@ -35,7 +36,7 @@ CREATE TABLE projects (
     FOREIGN KEY (manager_id) REFERENCES users(id)
 );
 
-CREATE TABLE resource_allocations (
+CREATE TABLE IF NOT EXISTS resource_allocations (
     allocation_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     employee_id BIGINT NOT NULL,
     project_id BIGINT NOT NULL,
@@ -45,7 +46,7 @@ CREATE TABLE resource_allocations (
     FOREIGN KEY (project_id) REFERENCES projects(project_id)
 );
 
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
     task_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     project_id BIGINT NOT NULL,
     employee_id BIGINT,
@@ -59,7 +60,7 @@ CREATE TABLE tasks (
     FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
 );
 
-CREATE TABLE timesheets (
+CREATE TABLE IF NOT EXISTS timesheets (
     timesheet_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     employee_id BIGINT NOT NULL,
     project_id BIGINT NOT NULL,
