@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Employee Management</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+      rel="stylesheet">
+
+<style>
+
+body{
+    background:#f4f6f9;
+}
+
+.card{
+    border:none;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+}
+
+.page-header{
+    background:linear-gradient(135deg,#5b7cfa,#7eb8f7);
+    color:white;
+    padding:25px;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.table th{
+    font-weight:600;
+}
+
+.action-btn{
+    min-width:45px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<div class="container-fluid p-4">
+
+    <div class="page-header">
+        <h3>
+            <i class="bi bi-people-fill"></i>
+            Employee Management
+        </h3>
+        <p class="mb-0">
+            Manage Employees in PRMS
+        </p>
+    </div>
+
+    <div class="mb-3">
+		<a th:href="@{/admin/dashboard}"
+		   class="btn btn-outline-dark">
+		    <i class="bi bi-arrow-left-circle me-1"></i>
+		    Back to Dashboard
+		</a>
+    </div>
+
+    <div class="card">
+
+        <div class="card-header bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    Employee List
+                </h5>
+                <a th:href="@{/employees/add}"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Add Employee
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <div th:if="${successMessage}"
+                 class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle-fill"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${errorMessage}"
+                 class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div class="alert alert-info">
+                <i class="bi bi-people-fill"></i>
+                Total Employees :
+                <strong th:text="${#lists.size(employees)}">0</strong>
+            </div>
+
+            <form th:action="@{/employees}"
+                  method="get"
+                  class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <input type="text"
+                           name="keyword"
+                           th:value="${selectedKeyword}"
+                           class="form-control"
+                           placeholder="Search Employee By Name">
+                </div>
+
+                <div class="col-md-3">
+					<select name="department" class="form-select">
+					    <option value="" th:selected="${selectedDept == null || selectedDept == ''}">All Departments</option>
+					    <option value="IT" th:selected="${selectedDept == 'IT'}">IT & Software</option>
+					    <option value="HR" th:selected="${selectedDept == 'HR'}">HR </option>
+					    <option value="Finance" th:selected="${selectedDept == 'Finance'}">Finance</option>
+					    <option value="Sales" th:selected="${selectedDept == 'Sales'}">Sales & Marketing</option>
+					</select>
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+                </div>
+
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+					<thead class="table-light">
+					<tr>
+					    <th>ID</th>
+					    <th>Name</th>
+					    <th>Email</th>
+					    <th>Department</th>
+					    <th>Designation</th>
+					    <th>Role</th>
+					    <th>Status</th>
+					    <th width="240">Actions</th>
+					</tr>
+					</thead>
+                    <tbody>
+
+						<tr th:each="emp : ${employees}">
+
+						    <td th:text="${emp.employeeId}"></td>
+
+						    <td th:text="${emp.employeeName}"></td>
+
+						    <td th:text="${emp.email}"></td>
+
+						    <td th:text="${emp.department}"></td>
+
+						    <td th:text="${emp.designation}"></td>
+
+						    <!-- Role -->
+						    <td>
+						        <span class="badge bg-primary"
+						              th:text="${emp.role}">
+						            Employee
+						        </span>
+						    </td>
+
+						    <!-- Status -->
+						    <td>
+						        <span class="badge rounded-pill bg-success"
+						              th:if="${emp.status == 'ACTIVE'}">
+						            ACTIVE
+						        </span>
+
+						        <span class="badge rounded-pill bg-danger"
+						              th:if="${emp.status == 'INACTIVE'}">
+						            INACTIVE
+						        </span>
+						    </td>
+
+						    <!-- Actions -->
+						    <td>
+
+						        <a th:href="@{/employees/profile/{id}(id=${emp.employeeId})}"
+						           class="btn btn-success btn-sm action-btn"
+						           title="View Profile">
+						            <i class="bi bi-person-badge-fill"></i>
+						        </a>
+
+						        <a th:href="@{/employees/edit/{id}(id=${emp.employeeId})}"
+						           class="btn btn-warning btn-sm action-btn"
+						           title="Edit Profile">
+						            <i class="bi bi-pencil-square"></i>
+						        </a>
+
+						        <a th:if="${emp.status == 'ACTIVE'}"
+						           th:href="@{/employees/deactivate/{id}(id=${emp.employeeId})}"
+						           class="btn btn-danger btn-sm action-btn">
+						            <i class="bi bi-person-x-fill"></i>
+						        </a>
+
+						        <a th:if="${emp.status == 'INACTIVE'}"
+						           th:href="@{/employees/activate/{id}(id=${emp.employeeId})}"
+						           class="btn btn-success btn-sm action-btn">
+						            <i class="bi bi-person-check-fill"></i>
+						        </a>
+
+						        <a th:href="@{/employees/delete/{id}(id=${emp.employeeId})}"
+						           class="btn btn-dark btn-sm action-btn">
+						            <i class="bi bi-trash-fill"></i>
+						        </a>
+
+						    </td>
+
+						</tr>
+                        
+
+                    <tr th:if="${#lists.isEmpty(employees)}">
+                        <td colspan="7" class="text-center text-muted">
+                            No Employees Found
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
