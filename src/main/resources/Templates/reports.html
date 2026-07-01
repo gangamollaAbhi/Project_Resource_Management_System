@@ -263,15 +263,15 @@ Employee Report
 Complete employee details.
 </p>
 
-<button class="btn btn-primary btn-download">
-<i class="bi bi-file-earmark-pdf"></i>
-PDF
-</button>
+<a th:href="@{/reports/employees/pdf}"
+   class="btn btn-primary btn-sm btn-download">
+    <i class="bi bi-file-earmark-pdf"></i> PDF
+</a>
 
-<button class="btn btn-success btn-download">
-<i class="bi bi-file-earmark-excel"></i>
-Excel
-</button>
+<a th:href="@{/reports/employees/excel}"
+   class="btn btn-success btn-sm btn-download">
+    <i class="bi bi-file-earmark-excel"></i> Excel
+</a>
 
 </div>
 
@@ -291,15 +291,15 @@ Project Report
 Project progress report.
 </p>
 
-<button class="btn btn-primary btn-download">
-<i class="bi bi-file-earmark-pdf"></i>
-PDF
-</button>
+<a th:href="@{/reports/projects/pdf}"
+   class="btn btn-primary btn-sm btn-download">
+    <i class="bi bi-file-earmark-pdf"></i> PDF
+</a>
 
-<button class="btn btn-success btn-download">
-<i class="bi bi-file-earmark-excel"></i>
-Excel
-</button>
+<a th:href="@{/reports/projects/excel}"
+   class="btn btn-success btn-sm btn-download">
+    <i class="bi bi-file-earmark-excel"></i> Excel
+</a>
 
 </div>
 
@@ -319,15 +319,15 @@ Task Report
 Assigned task report.
 </p>
 
-<button class="btn btn-primary btn-download">
-<i class="bi bi-file-earmark-pdf"></i>
-PDF
-</button>
+<a th:href="@{/reports/tasks/pdf}"
+   class="btn btn-primary btn-sm btn-download">
+    <i class="bi bi-file-earmark-pdf"></i> PDF
+</a>
 
-<button class="btn btn-success btn-download">
-<i class="bi bi-file-earmark-excel"></i>
-Excel
-</button>
+<a th:href="@{/reports/tasks/excel}"
+   class="btn btn-success btn-sm btn-download">
+    <i class="bi bi-file-earmark-excel"></i> Excel
+</a>
 
 </div>
 
@@ -347,16 +347,14 @@ Timesheet Report
 Employee work hours.
 </p>
 
-<a th:href="@{/reports/employees/pdf}"
+<a th:href="@{/reports/timesheets/pdf}"
    class="btn btn-primary btn-sm btn-download">
-    <i class="bi bi-file-earmark-pdf"></i>
-    PDF
+    <i class="bi bi-file-earmark-pdf"></i> PDF
 </a>
 
-<a th:href="@{/reports/employees/excel}"
+<a th:href="@{/reports/timesheets/excel}"
    class="btn btn-success btn-sm btn-download">
-    <i class="bi bi-file-earmark-excel"></i>
-    Excel
+    <i class="bi bi-file-earmark-excel"></i> Excel
 </a>
 
 </div>

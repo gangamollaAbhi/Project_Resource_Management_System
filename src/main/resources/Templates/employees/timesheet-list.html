@@ -218,28 +218,29 @@ tr:hover{
 
     <!-- Cards -->
 
-    <div class="cards">
+	<div class="cards">
 
-        <div class="card">
-            <h4>Total Hours</h4>
-            <div class="value">160</div>
-        </div>
+	    <div class="card">
+	        <h4>Total Hours</h4>
+	        <div class="value" th:text="${totalHours}">0</div>
+	    </div>
 
-        <div class="card">
-            <h4>Pending</h4>
-            <div class="value">5</div>
-        </div>
+	    <div class="card">
+	        <h4>Pending</h4>
+	        <div class="value" th:text="${pendingCount}">0</div>
+	    </div>
 
-        <div class="card">
-            <h4>Approved</h4>
-            <div class="value">22</div>
-        </div>
+	    <div class="card">
+	        <h4>Approved</h4>
+	        <div class="value" th:text="${approvedCount}">0</div>
+	    </div>
 
-        <div class="card">
-            <h4>Rejected</h4>
-            <div class="value">2</div>
-        </div>
+	    <div class="card">
+	        <h4>Rejected</h4>
+	        <div class="value" th:text="${rejectedCount}">0</div>
+	    </div>
 
+	</div>
     </div>
 
     <!-- Form -->
@@ -363,45 +364,54 @@ tr:hover{
                 </tr>
             </thead>
 
-            <tbody>
+			<tbody>
 
-                <tr>
-                    <td>25-Jun-2026</td>
-                    <td>PRMS</td>
-                    <td>Employee Module</td>
-                    <td>8</td>
-                    <td>
-                        <span class="badge approved">
-                            APPROVED
-                        </span>
-                    </td>
-                </tr>
+			    <tr th:if="${#lists.isEmpty(timesheets)}">
+			        <td colspan="5" style="text-align:center;">
+			            No Timesheets Available
+			        </td>
+			    </tr>
 
-                <tr>
-                    <td>24-Jun-2026</td>
-                    <td>PRMS</td>
-                    <td>Timesheet Module</td>
-                    <td>7.5</td>
-                    <td>
-                        <span class="badge pending">
-                            PENDING
-                        </span>
-                    </td>
-                </tr>
+			    <tr th:each="ts : ${timesheets}">
 
-                <tr>
-                    <td>23-Jun-2026</td>
-                    <td>ERP System</td>
-                    <td>Bug Fixing</td>
-                    <td>6</td>
-                    <td>
-                        <span class="badge rejected">
-                            REJECTED
-                        </span>
-                    </td>
-                </tr>
+			        <td th:text="${#temporals.format(ts.workDate,'dd-MMM-yyyy')}">
+			            25-Jun-2026
+			        </td>
 
-            </tbody>
+			        <td th:text="${ts.project.projectName}">
+			            Project Name
+			        </td>
+
+			        <td th:text="${ts.task.title}">
+			            Task Name
+			        </td>
+
+			        <td th:text="${ts.hoursWorked}">
+			            8
+			        </td>
+
+			        <td>
+
+			            <span th:if="${ts.status == 'APPROVED'}"
+			                  class="badge approved">
+			                APPROVED
+			            </span>
+
+			            <span th:if="${ts.status == 'PENDING'}"
+			                  class="badge pending">
+			                PENDING
+			            </span>
+
+			            <span th:if="${ts.status == 'REJECTED'}"
+			                  class="badge rejected">
+			                REJECTED
+			            </span>
+
+			        </td>
+
+			    </tr>
+
+			</tbody>
 
         </table>
 

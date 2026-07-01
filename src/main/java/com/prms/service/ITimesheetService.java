@@ -6,8 +6,15 @@ import com.prms.entity.Timesheet;
 
 public interface ITimesheetService {
 	   
-	    Timesheet saveTimesheet(Timesheet timesheet);
+	  List<Timesheet> getTimesheetsByEmployee(Long employeeId);
+	  List<Timesheet> getEmployeeTimesheets(Long employeeId);
+	  void saveTimesheet(Timesheet timesheet);
 
-	    List<Timesheet> getEmployeeTimesheets(Long employeeId);
+	  Double getEmployeeHours(Long employeeId);
 
+	  Long getPendingCount(Long employeeId);
+
+	  Long getApprovedCount(Long employeeId);
+
+	  Long getRejectedCount(Long employeeId);
 }

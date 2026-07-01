@@ -12,16 +12,47 @@ import com.prms.service.ITimesheetService;
 @Service
 public class TimesheetServiceImpl implements ITimesheetService {
 
-	@Autowired
+    @Autowired
     private TimesheetRepository timesheetRepository;
 
     @Override
-    public Timesheet saveTimesheet(Timesheet timesheet) {
-        return timesheetRepository.save(timesheet);
+    public List<Timesheet> getTimesheetsByEmployee(Long employeeId) {
+        return timesheetRepository.findByEmployeeEmployeeId(employeeId);
     }
 
     @Override
-    public List<Timesheet> getEmployeeTimesheets(Long employeeId) {
-        return timesheetRepository.findByEmployeeEmployeeId(employeeId);
+    public Double getEmployeeHours(Long employeeId) {
+        return timesheetRepository.getEmployeeHours(employeeId);
     }
+
+    @Override
+    public Long getPendingCount(Long employeeId) {
+        return timesheetRepository
+                .countByEmployeeEmployeeIdAndStatus(employeeId, "PENDING");
+    }
+
+    @Override
+    public Long getApprovedCount(Long employeeId) {
+        return timesheetRepository
+                .countByEmployeeEmployeeIdAndStatus(employeeId, "APPROVED");
+    }
+
+    @Override
+    public Long getRejectedCount(Long employeeId) {
+        return timesheetRepository
+                .countByEmployeeEmployeeIdAndStatus(employeeId, "REJECTED");
+    }
+    
+    @Override
+    public List<Timesheet> getEmployeeTimesheets(Long employeeId) {
+
+        return timesheetRepository
+                .findByEmployeeEmployeeId(employeeId);
+    }
+
+	
+	 @Override
+	    public void saveTimesheet(Timesheet timesheet) {
+	        timesheetRepository.save(timesheet);
+	    }
 }

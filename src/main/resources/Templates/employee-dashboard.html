@@ -612,71 +612,66 @@ In Progress
 
 <table class="table table-striped">
 
-<thead>
+	<thead>
+	                <tr>
+	                    <th>Date</th>
+	                    <th>Project</th>
+	                    <th>Task</th>
+	                    <th>Hours</th>
+	                    <th>Status</th>
+	                </tr>
+	            </thead>
 
-<tr>
-<th>Date</th>
-<th>Document</th>
-<th>Task</th>
-<th>Hours</th>
-<th>Status</th>
-</tr>
+				<tbody>
 
-</thead>
+				    <tr th:if="${#lists.isEmpty(timesheets)}">
+				        <td colspan="5" style="text-align:center;">
+				            No Timesheets Available
+				        </td>
+				    </tr>
 
-<tbody>
+				    <tr th:each="ts : ${timesheets}">
 
-<tr th:if="${#lists.isEmpty(timesheets)}">
+				        <td th:text="${#temporals.format(ts.workDate,'dd-MMM-yyyy')}">
+				            25-Jun-2026
+				        </td>
 
-    <td colspan="5"
-        class="text-center text-muted">
+				        <td th:text="${ts.project.projectName}">
+				            Project Name
+				        </td>
 
-        No Timesheets Available
+				        <td th:text="${ts.task.title}">
+				            Task Name
+				        </td>
 
-    </td>
+				        <td th:text="${ts.hoursWorked}">
+				            8
+				        </td>
 
-</tr>
+				        <td>
 
-<tr th:each="t : ${timesheets}">
+				            <span th:if="${ts.status == 'APPROVED'}"
+				                  class="badge approved">
+				                APPROVED
+				            </span>
 
-    <td th:text="${t.workDate}"></td>
+				            <span th:if="${ts.status == 'PENDING'}"
+				                  class="badge pending">
+				                PENDING
+				            </span>
 
-    <td th:text="${t.project.projectName}"></td>
+				            <span th:if="${ts.status == 'REJECTED'}"
+				                  class="badge rejected">
+				                REJECTED
+				            </span>
 
-    <td th:text="${t.task.title}"></td>
+				        </td>
 
-    <td th:text="${t.hoursWorked}"></td>
+				    </tr>
 
-    <td>
+				</tbody>
 
-        <span class="badge bg-warning"
-              th:if="${t.status=='PENDING'}">
-
-            Pending
-
-        </span>
-
-        <span class="badge bg-success"
-              th:if="${t.status=='APPROVED'}">
-
-            Approved
-
-        </span>
-
-        <span class="badge bg-danger"
-              th:if="${t.status=='REJECTED'}">
-
-            Rejected
-
-        </span>
-
-    </td>
-
-</tr>
-
-</tbody>
-
-</table>
+	        </table>
 
 </div>
 

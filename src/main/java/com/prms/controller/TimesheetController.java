@@ -42,46 +42,53 @@ public class TimesheetController {
                 .orElseThrow(() ->
                         new RuntimeException("Employee not found"));
 
-        model.addAttribute("projects", projectRepository.findAll());
+        Long employeeId = employee.getEmployeeId();
 
+        // Load Projects
+        model.addAttribute("projects",
+                projectRepository.findAll());
+
+        // Load Employee Tasks
         model.addAttribute("tasks",
-                taskRepository.findByEmployeeId(
-                        employee.getEmployeeId()));
+                taskRepository.findByEmployeeId(employeeId));
 
+        // Load Employee Timesheets
         model.addAttribute("timesheets",
-                timesheetService.getEmployeeTimesheets(
-                        employee.getEmployeeId()));
+                timesheetService.getEmployeeTimesheets(employeeId));
 
+        // Dashboard Cards
+        model.addAttribute("totalHours",
+                timesheetService.getEmployeeHours(employeeId));
+
+        model.addAttribute("pendingCount",
+                timesheetService.getPendingCount(employeeId));
+
+        model.addAttribute("approvedCount",
+                timesheetService.getApprovedCount(employeeId));
+
+        model.addAttribute("rejectedCount",
+                timesheetService.getRejectedCount(employeeId));
+
+        // Form Object
         model.addAttribute("timesheetDTO",
                 new TimesheetDTO());
+
+        // Debug Logs
+        System.out.println("=================================");
+        System.out.println("Employee ID : " + employeeId);
+        System.out.println("Total Hours : "
+                + timesheetService.getEmployeeHours(employeeId));
+        System.out.println("Pending     : "
+                + timesheetService.getPendingCount(employeeId));
+        System.out.println("Approved    : "
+                + timesheetService.getApprovedCount(employeeId));
+        System.out.println("Rejected    : "
+                + timesheetService.getRejectedCount(employeeId));
+        System.out.println("=================================");
 
         return "employees/timesheet-list";
     }
 
-	/*
-	 * @PostMapping("/timesheet/save") public String saveTimesheet(@ModelAttribute
-	 * TimesheetDTO dto, Principal principal) {
-	 * 
-	 * Employee employee = employeeRepository .findByEmail(principal.getName())
-	 * .orElseThrow(() -> new RuntimeException("Employee not found"));
-	 * 
-	 * Project project = projectRepository .findById(dto.getProjectId())
-	 * .orElseThrow(() -> new RuntimeException("Project not found"));
-	 * 
-	 * Task task = taskRepository .findById(dto.getTaskId()) .orElseThrow(() -> new
-	 * RuntimeException("Task not found"));
-	 * 
-	 * Timesheet timesheet = new Timesheet();
-	 * 
-	 * timesheet.setEmployee(employee); timesheet.setProject(project);
-	 * timesheet.setTask(task); timesheet.setHoursWorked(dto.getHoursWorked());
-	 * timesheet.setWorkDate(dto.getWorkDate());
-	 * timesheet.setRemarks(dto.getRemarks()); timesheet.setStatus("PENDING");
-	 * 
-	 * timesheetService.saveTimesheet(timesheet);
-	 * 
-	 * return "redirect:/employee/timesheet"; }
-	 */
     
     @PostMapping("/timesheet/save")
     public String saveTimesheet(@ModelAttribute TimesheetDTO dto,
@@ -134,7 +141,7 @@ public class TimesheetController {
 
         System.out.println("Timesheet Saved Successfully");
 
-        return "redirect:/employee/timesheet";
+        return "redirect:/employee/timesheet/list";
     }
     
     

@@ -83,7 +83,7 @@ public class EmployeeDashboardController {
 
         return "redirect:/employee/tasks";
     }
-
+   
     @GetMapping("/employee/dashboard")
     public String employeeDashboard(Model model) {
 
@@ -95,32 +95,31 @@ public class EmployeeDashboardController {
                         .orElse(null);
 
         if (employee == null) {
-
             return "redirect:/login";
         }
 
+        Long employeeId = employee.getEmployeeId();
+
         model.addAttribute("employee", employee);
 
+        // Employee Tasks
         List<Task> tasks =
-                taskRepository.findByEmployeeId(employee.getEmployeeId());
+                taskRepository.findByEmployeeId(employeeId);
 
         model.addAttribute("tasks", tasks);
 
-        // ===========================
         // Dashboard Cards
-        // ===========================
-
         long assignedTasks =
-                taskRepository.countByEmployeeId(employee.getEmployeeId());
+                taskRepository.countByEmployeeId(employeeId);
 
         long completedTasks =
                 taskRepository.countByEmployeeIdAndStatus(
-                        employee.getEmployeeId(),
+                        employeeId,
                         "COMPLETED");
 
         long todayTasks =
                 taskRepository.countByEmployeeIdAndDueDate(
-                        employee.getEmployeeId(),
+                        employeeId,
                         LocalDate.now());
 
         long activeProjects =
@@ -129,7 +128,6 @@ public class EmployeeDashboardController {
         int completionPercentage = 0;
 
         if (assignedTasks > 0) {
-
             completionPercentage =
                     (int) ((completedTasks * 100) / assignedTasks);
         }
@@ -139,15 +137,21 @@ public class EmployeeDashboardController {
         model.addAttribute("activeProjects", activeProjects);
         model.addAttribute("completionPercentage", completionPercentage);
 
-        // Temporary placeholders until other modules are completed
-        model.addAttribute("pendingTimesheets", 0);
-        model.addAttribute("weeklyHours", 0);
+        // Timesheet Dashboard Data
+        model.addAttribute("pendingTimesheets",
+                timesheetService.getPendingCount(employeeId));
+
+        model.addAttribute("weeklyHours",
+                timesheetService.getEmployeeHours(employeeId));
+
+        model.addAttribute("timesheets",
+                timesheetService.getEmployeeTimesheets(employeeId));
 
         // Upcoming Tasks
         List<Task> upcomingTasks =
                 taskRepository
                         .findByEmployeeIdAndDueDateGreaterThanEqualOrderByDueDateAsc(
-                                employee.getEmployeeId(),
+                                employeeId,
                                 LocalDate.now());
 
         model.addAttribute("upcomingTasks", upcomingTasks);
@@ -158,17 +162,11 @@ public class EmployeeDashboardController {
 
         model.addAttribute("projects", projects);
 
-        // Placeholder lists
+        // Notifications
         model.addAttribute("notifications", new ArrayList<>());
-        model.addAttribute("timesheets", new ArrayList<>());
 
         return "employee-dashboard";
     }
-    
-	/*
-	 * @GetMapping("/employee/timesheet/list") public String viewTimesheets(Model
-	 * model) { return "employees/timesheet-list"; }
-	 */
     
     @GetMapping("/timesheet/list")
     public String loadTimesheetPage(Model model, Principal principal) {
@@ -177,15 +175,29 @@ public class EmployeeDashboardController {
                 .findByEmail(principal.getName())
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
 
+        Long employeeId = employee.getEmployeeId();
+
         model.addAttribute("projects", projectRepository.findAll());
 
         model.addAttribute("tasks",
-                taskRepository.findByEmployeeId(employee.getEmployeeId()));
+                taskRepository.findByEmployeeId(employeeId));
 
         model.addAttribute("timesheets",
-                timesheetService.getEmployeeTimesheets(employee.getEmployeeId()));
+                timesheetService.getEmployeeTimesheets(employeeId));
 
-        // REQUIRED
+        // Dashboard Cards
+        model.addAttribute("totalHours",
+                timesheetService.getEmployeeHours(employeeId));
+
+        model.addAttribute("pendingCount",
+                timesheetService.getPendingCount(employeeId));
+
+        model.addAttribute("approvedCount",
+                timesheetService.getApprovedCount(employeeId));
+
+        model.addAttribute("rejectedCount",
+                timesheetService.getRejectedCount(employeeId));
+
         model.addAttribute("timesheetDTO", new TimesheetDTO());
 
         return "employees/timesheet-list";

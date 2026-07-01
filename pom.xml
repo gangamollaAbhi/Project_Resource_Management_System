@@ -9,17 +9,14 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.3</version>
+        <version>4.0.6</version>
         <relativePath/>
     </parent>
 
     <groupId>com.prms</groupId>
     <artifactId>Project_Resource_Management_Systems</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-
     <name>Project_Resource_Management_Systems</name>
-
-    <description>Project Resource Management System</description>
 
     <properties>
         <java.version>17</java.version>
@@ -27,19 +24,18 @@
 
     <dependencies>
 
-        <!-- Spring Boot Web -->
+        <!-- Spring Boot -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Thymeleaf -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
-        <!-- Spring Security -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
@@ -50,19 +46,23 @@
             <artifactId>thymeleaf-extras-springsecurity6</artifactId>
         </dependency>
 
-        <!-- Spring Data JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- Validation -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- MySQL -->
+
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -70,6 +70,7 @@
         </dependency>
 
         <!-- OpenPDF -->
+
         <dependency>
             <groupId>com.github.librepdf</groupId>
             <artifactId>openpdf</artifactId>
@@ -77,6 +78,7 @@
         </dependency>
 
         <!-- Apache POI -->
+
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
@@ -89,13 +91,8 @@
             <version>5.2.5</version>
         </dependency>
 
-        <!-- Mail -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-mail</artifactId>
-        </dependency>
-
         <!-- Lombok -->
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -103,6 +100,7 @@
         </dependency>
 
         <!-- DevTools -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
@@ -111,6 +109,7 @@
         </dependency>
 
         <!-- Testing -->
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -130,26 +129,35 @@
         <plugins>
 
             <plugin>
+
                 <groupId>org.springframework.boot</groupId>
+
                 <artifactId>spring-boot-maven-plugin</artifactId>
+
             </plugin>
 
             <plugin>
+
                 <groupId>org.apache.maven.plugins</groupId>
+
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
 
                 <configuration>
 
                     <source>17</source>
+
                     <target>17</target>
 
                     <annotationProcessorPaths>
 
                         <path>
+
                             <groupId>org.projectlombok</groupId>
+
                             <artifactId>lombok</artifactId>
+
                             <version>1.18.38</version>
+
                         </path>
 
                     </annotationProcessorPaths>
