@@ -16,12 +16,10 @@
 </head>
 <body>
 
-<!-- Navbar -->
 <div th:replace="~{layout/navbar :: navbar}"></div>
 
 <div class="container py-4" style="max-width: 800px;">
 
-    <!-- Page Header -->
     <div class="page-header">
         <h3 class="mb-1">
             <i class="bi bi-check2-square me-2"></i>
@@ -32,61 +30,67 @@
         </p>
     </div>
 
-    <!-- Form Card -->
     <div class="card">
         <div class="card-body p-4">
 
-			<form th:action="${task.taskId == null ? '/view/tasks/save' : '/view/tasks/update/' + task.taskId}"
-			      th:object="${task}"
-			      method="post"
-			      enctype="multipart/form-data">
+            <form th:action="${task.taskId == null ? '/view/tasks/save' : '/view/tasks/update/' + task.taskId}"
+                  th:object="${task}"
+                  method="post">
 
                 <div class="row g-3">
 
-                    <!-- Title -->
                     <div class="col-12">
                         <label class="form-label">Task Title <span class="required-star">*</span></label>
                         <input type="text" class="form-control" th:field="*{title}"
                                placeholder="Enter task title" required>
                     </div>
 
-                    <!-- Description -->
                     <div class="col-12">
                         <label class="form-label">Description</label>
                         <textarea class="form-control" th:field="*{description}"
                                   rows="3" placeholder="Describe the task in detail..."></textarea>
                     </div>
-                    
-                    
-                    
 
-                    <!-- Project ID -->
-					<div class="col-md-6">
-					    <label class="form-label">
-					        Project Document <span class="required-star">*</span>
-					    </label>
+                    <div class="col-md-6">
+                        <label class="form-label">Project <span class="required-star">*</span></label>
+                        <select class="form-select" name="projectId" id="projectSelect" required>
+                            <option value="">-- Select Project --</option>
+                            <option th:each="project : ${projects}"
+                                    th:value="${project.projectId}"
+                                    th:text="${project.projectName}"
+                                    th:attr="data-document=${project.projectDocument}"
+                                    th:selected="${task.project != null && task.project.projectId == project.projectId}">
+                            </option>
+                        </select>
+                    </div>
 
-					    <input type="file"
-					           class="form-control"
-					           name="projectFile"
-					           accept=".pdf,.doc,.docx,.xlsx,.ppt,.pptx"
-					           required>
+                    <div class="col-md-6">
+                        <label class="form-label">Project Document</label>
 
-					    <div class="form-text">
-					        Upload project/task document.
-					    </div>
-					</div>
-					
+                        <div id="documentBox">
+                            <a th:if="${task.projectDocument != null}"
+                               th:href="@{'/uploads/' + ${task.projectDocument}}"
+                               target="_blank"
+                               class="btn btn-sm btn-outline-primary">
+                                View Project Document
+                            </a>
 
-                    <!-- Employee ID -->
+                            <span th:if="${task.projectDocument == null}" class="text-muted">
+                                Select a project to view document
+                            </span>
+                        </div>
+
+                        <div class="form-text">
+                            Document is automatically taken from the selected project.
+                        </div>
+                    </div>
+
                     <div class="col-md-6">
                         <label class="form-label">Employee ID</label>
                         <input type="number" class="form-control" th:field="*{employeeId}"
-                               placeholder="Enter employee ID (optional)">
-                        <div class="form-text">Leave blank if not assigned yet.</div>
+                               placeholder="Enter employee ID">
                     </div>
 
-                    <!-- Priority -->
                     <div class="col-md-6">
                         <label class="form-label">Priority <span class="required-star">*</span></label>
                         <select class="form-select" th:field="*{priority}" required>
@@ -97,7 +101,6 @@
                         </select>
                     </div>
 
-                    <!-- Status -->
                     <div class="col-md-6">
                         <label class="form-label">Status <span class="required-star">*</span></label>
                         <select class="form-select" th:field="*{status}" required>
@@ -109,7 +112,6 @@
                         </select>
                     </div>
 
-                    <!-- Start Date -->
                     <div class="col-md-6">
                         <label class="form-label">Start Date</label>
                         <input type="date" class="form-control"
@@ -117,7 +119,6 @@
                                th:value="${task.startDate != null ? #temporals.format(task.startDate, 'yyyy-MM-dd') : ''}">
                     </div>
 
-                    <!-- Due Date -->
                     <div class="col-md-6">
                         <label class="form-label">Due Date</label>
                         <input type="date" class="form-control"
@@ -127,29 +128,22 @@
 
                 </div>
 
-                <!-- Buttons -->
-				<div class="d-flex gap-2 mt-4">
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save me-1"></i>
+                        <span th:text="${task.taskId == null ? 'Save Task' : 'Update Task'}">Save Task</span>
+                    </button>
 
-				    <button type="submit" class="btn btn-primary px-4">
-				        <i class="bi bi-save me-1"></i>
-				        <span th:text="${task.taskId == null ? 'Save Task' : 'Update Task'}">
-				            Save Task
-				        </span>
-				    </button>
+                    <a th:href="@{/view/tasks}" class="btn btn-secondary px-4">
+                        <i class="bi bi-arrow-left-circle me-1"></i>
+                        Back
+                    </a>
 
-				    <a th:href="@{/view/tasks}"
-				       class="btn btn-secondary px-4">
-				        <i class="bi bi-arrow-left-circle me-1"></i>
-				        Back
-				    </a>
-
-				    <a th:href="@{/view/tasks}"
-				       class="btn btn-outline-danger px-4">
-				        <i class="bi bi-x-circle me-1"></i>
-				        Cancel
-				    </a>
-
-				</div>
+                    <a th:href="@{/view/tasks}" class="btn btn-outline-danger px-4">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+                    </a>
+                </div>
 
             </form>
         </div>
@@ -157,6 +151,24 @@
 
 </div>
 
+<script>
+    const projectSelect = document.getElementById("projectSelect");
+    const documentBox = document.getElementById("documentBox");
+
+    projectSelect.addEventListener("change", function () {
+        const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+        const documentName = selectedOption.getAttribute("data-document");
+
+        if (documentName && documentName !== "null") {
+            documentBox.innerHTML =
+                '<a href="/uploads/' + documentName + '" target="_blank" class="btn btn-sm btn-outline-primary">View Project Document</a>';
+        } else {
+            documentBox.innerHTML = '<span class="text-muted">No document uploaded for this project</span>';
+        }
+    });
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

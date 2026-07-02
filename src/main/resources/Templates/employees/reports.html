@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports & Analytics | PRMS</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     DESIGN TOKENS
+     Ink-on-paper enterprise palette. One accent (indigo) carries
+     all interactive/emphasis states; status colors are reserved
+     strictly for status semantics so they stay meaningful.
+     ============================================================ */
+  :root{
+    --ink:#0f1729;
+    --ink-2:#334059;
+    --muted:#6b7690;
+    --faint:#9aa3b8;
+
+    --bg:#f4f5f9;
+    --surface:#ffffff;
+    --surface-2:#fafbfd;
+    --border:#e6e8f0;
+    --border-strong:#d7dae6;
+
+    --accent:#4338ca;
+    --accent-2:#5b4fe0;
+    --accent-soft:#eef0fd;
+    --accent-ring:rgba(67,56,202,.14);
+
+    --success:#0a8a5f;
+    --success-soft:#e7f7f0;
+    --warning:#b4650a;
+    --warning-soft:#fdf1e2;
+    --danger:#c22b3f;
+    --danger-soft:#fbe9ec;
+    --info:#1c64d1;
+    --info-soft:#e9f1fd;
+    --neutral-soft:#eef0f4;
+
+    --shadow-sm:0 1px 2px rgba(15,23,41,.05);
+    --shadow-md:0 4px 16px rgba(15,23,41,.06);
+    --shadow-lg:0 12px 32px rgba(15,23,41,.10);
+
+    --r-sm:8px; --r-md:10px; --r-lg:14px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{background:var(--bg);}
+  body{
+    font-family:'Inter',sans-serif;color:var(--ink);
+    font-feature-settings:"tnum" 1, "cv11" 1;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4,.brand,.kpi-value,.report-tab .ttl{font-family:'Lexend',sans-serif;}
+  .num{font-variant-numeric:tabular-nums;}
+
+  a{text-decoration:none;}
+  ::selection{background:var(--accent-ring);}
+
+  /* focus ring for accessibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px; border-radius:6px;
+  }
+
+  /* ============================================================
+     TOPBAR
+     ============================================================ */
+  .topbar{
+    background:linear-gradient(125deg,#0f1729 0%,#1c2848 55%,#232f52 100%);
+    color:#fff;padding:20px 32px;
+  }
+  .topbar-inner{max-width:1440px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;
+    font-size:1.05rem;color:#c8d0f5;flex-shrink:0;
+  }
+  .brand{font-weight:700;font-size:1.18rem;letter-spacing:-.01em;display:flex;align-items:center;gap:12px;}
+  .brand small{display:block;font-family:'Inter',sans-serif;font-weight:500;font-size:.72rem;color:#9aa6d4;text-transform:uppercase;letter-spacing:.6px;margin-top:2px;}
+
+  .live-pill{
+    display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.14);padding:7px 14px;border-radius:999px;
+    font-size:.8rem;color:#dbe1f7;font-weight:500;
+  }
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18);animation:pulse 2s infinite;}
+  .live-dot.paused{background:#7c88ab;box-shadow:none;animation:none;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.45);}70%{box-shadow:0 0 0 7px rgba(52,211,153,0);}100%{box-shadow:0 0 0 0 rgba(52,211,153,0);}}
+
+  .btn-ghost-light{
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#e7ebfa;
+    border-radius:999px;padding:7px 14px;font-size:.82rem;font-weight:500;display:inline-flex;align-items:center;gap:6px;
+    transition:.15s;
+  }
+  .btn-ghost-light:hover{background:rgba(255,255,255,.13);color:#fff;}
+
+  /* ============================================================
+     LAYOUT
+     ============================================================ */
+  .page{max-width:1440px;margin:0 auto;padding:0 32px 48px;}
+
+  /* ============================================================
+     REPORT SWITCHER — segmented control
+     ============================================================ */
+  .switcher{
+    margin-top:18px;margin-bottom:28px;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--r-lg);box-shadow:var(--shadow-md);padding:6px;display:flex;gap:4px;
+  }
+  .report-tab{
+    flex:1;border:none;background:transparent;border-radius:var(--r-md);padding:13px 18px;cursor:pointer;
+    display:flex;align-items:center;gap:12px;transition:.15s;text-align:left;
+  }
+  .report-tab:hover{background:var(--surface-2);}
+  .report-tab.active{background:var(--accent-soft);}
+  .report-tab .icon{
+    width:36px;height:36px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;
+    font-size:1.02rem;flex-shrink:0;background:var(--neutral-soft);color:var(--muted);transition:.15s;
+  }
+  .report-tab.active .icon{background:var(--accent);color:#fff;}
+  .report-tab .ttl{font-weight:600;font-size:.92rem;color:var(--ink);}
+  .report-tab.active .ttl{color:var(--accent);}
+  .report-tab .sub{font-size:.75rem;color:var(--muted);margin-top:1px;}
+
+  /* ============================================================
+     KPI ROW
+     ============================================================ */
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+  .kpi-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+    padding:18px 20px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  }
+  .kpi-card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kpi-accent,var(--accent));
+    opacity:.85;
+  }
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .kpi-icon{
+    width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:.95rem;background:var(--kpi-bg,var(--accent-soft));color:var(--kpi-fg,var(--accent));
+  }
+  .kpi-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600;}
+  .kpi-value{font-size:1.6rem;font-weight:700;color:var(--ink);line-height:1.1;letter-spacing:-.01em;}
+  .kpi-sub{font-size:.76rem;color:var(--faint);margin-top:4px;}
+
+  /* ============================================================
+     PANEL / TABLE CARD
+     ============================================================ */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-md);overflow:hidden;}
+  .panel-header{
+    padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;flex-wrap:wrap;gap:12px;
+  }
+  .panel-title{font-weight:600;font-size:1.02rem;color:var(--ink);margin:0;display:flex;align-items:center;gap:10px;}
+  .panel-title .ttl-icon{
+    width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:.88rem;
+  }
+
+  .export-group{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+  .btn{
+    font-size:.83rem;font-weight:600;border-radius:9px;padding:8px 14px;display:inline-flex;align-items:center;gap:7px;
+    border:1px solid transparent;transition:.15s;cursor:pointer;line-height:1.2;
+  }
+  .btn-outline{background:var(--surface);border-color:var(--border-strong);color:var(--ink-2);}
+  .btn-outline:hover{background:var(--surface-2);border-color:var(--faint);color:var(--ink);}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#372dae;border-color:#372dae;}
+
+  /* ---- filter bar ---- */
+  .filter-bar{padding:16px 22px;background:var(--surface-2);border-bottom:1px solid var(--border);}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.55px;}
+  .field .input-wrap{position:relative;}
+  .field .input-wrap i.search-ic{
+    position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:.85rem;pointer-events:none;
+  }
+  .field input[type="text"].with-icon{padding-left:32px;}
+  .form-control,.form-select{
+    border:1px solid var(--border-strong);border-radius:9px;font-size:.85rem;color:var(--ink);
+    padding:8px 12px;background:var(--surface);width:100%;transition:.12s;
+  }
+  .form-control:focus,.form-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);outline:none;}
+  .form-range{width:100%;accent-color:var(--accent);}
+  .range-readout{font-size:.78rem;color:var(--ink-2);font-weight:600;}
+  .btn-clear{
+    border:1px solid var(--border-strong);background:var(--surface);border-radius:9px;color:var(--muted);
+    width:100%;height:100%;min-height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;
+  }
+  .btn-clear:hover{color:var(--danger);border-color:var(--danger);background:var(--danger-soft);}
+
+  /* ---- table ---- */
+  .table-scroll{overflow-x:auto;}
+  table.report-table{width:100%;border-collapse:separate;border-spacing:0;margin:0;}
+  table.report-table thead th{
+    position:sticky;top:0;z-index:1;background:var(--surface-2);color:var(--muted);font-size:.7rem;
+    text-transform:uppercase;letter-spacing:.55px;font-weight:700;border-bottom:1px solid var(--border);
+    white-space:nowrap;cursor:pointer;user-select:none;padding:12px 16px;transition:.12s;
+  }
+  table.report-table thead th:hover{color:var(--ink);background:#f1f2f8;}
+  table.report-table thead th .sort-arrow{opacity:.3;font-size:.68rem;margin-left:5px;}
+  table.report-table thead th.sorted{color:var(--accent);}
+  table.report-table thead th.sorted .sort-arrow{opacity:1;color:var(--accent);}
+  table.report-table td{padding:13px 16px;font-size:.86rem;vertical-align:middle;border-bottom:1px solid var(--border);color:var(--ink-2);}
+  table.report-table tbody tr{transition:background .1s;}
+  table.report-table tbody tr:hover{background:var(--surface-2);}
+  table.report-table tbody tr:last-child td{border-bottom:none;}
+  .col-strong{color:var(--ink);font-weight:600;}
+  .col-num{text-align:right;font-variant-numeric:tabular-nums;}
+
+  .emp-cell{display:flex;align-items:center;gap:10px;}
+  .avatar{
+    width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.74rem;flex-shrink:0;
+  }
+  .emp-name{font-weight:600;color:var(--ink);font-size:.86rem;}
+
+  .badge-status{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+    font-size:.71rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;
+  }
+  .badge-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+  .badge-approved,.badge-completed{background:var(--success-soft);color:var(--success);}
+  .badge-pending{background:var(--warning-soft);color:var(--warning);}
+  .badge-rejected,.badge-blocked{background:var(--danger-soft);color:var(--danger);}
+  .badge-inprogress{background:var(--info-soft);color:var(--info);}
+  .badge-planned{background:var(--neutral-soft);color:var(--muted);}
+  .badge-onhold{background:var(--warning-soft);color:var(--warning);}
+  .badge-cancelled{background:var(--danger-soft);color:var(--danger);}
+  .badge-high{background:var(--danger-soft);color:var(--danger);}
+  .badge-medium{background:var(--warning-soft);color:var(--warning);}
+  .badge-low{background:var(--success-soft);color:var(--success);}
+
+  .hours-pill{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+
+  .progress-cell{display:flex;align-items:center;gap:10px;min-width:140px;}
+  .progress-track{height:6px;border-radius:99px;flex:1;background:var(--neutral-soft);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent-2),var(--accent));}
+  .progress-pct{font-size:.78rem;font-weight:700;color:var(--ink);width:36px;text-align:right;font-variant-numeric:tabular-nums;}
+
+  .empty-state{padding:64px 20px;text-align:center;color:var(--muted);}
+  .empty-state .ic{
+    width:52px;height:52px;border-radius:14px;background:var(--neutral-soft);color:var(--faint);
+    display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin:0 auto 14px;
+  }
+  .empty-state .msg{font-weight:600;color:var(--ink-2);font-size:.92rem;}
+  .empty-state .hint{font-size:.8rem;margin-top:4px;color:var(--faint);}
+
+  /* ---- footer / pagination ---- */
+  .panel-footer{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-2);
+  }
+  .footer-note{font-size:.78rem;color:var(--muted);}
+  .footer-note strong{color:var(--ink-2);}
+  .pagination{display:flex;gap:4px;list-style:none;margin:0;padding:0;}
+  .page-item .page-link{
+    display:flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;
+    border-radius:7px;font-size:.8rem;font-weight:600;color:var(--ink-2);background:transparent;border:1px solid transparent;
+    cursor:pointer;transition:.12s;
+  }
+  .page-item .page-link:hover{background:var(--surface);border-color:var(--border-strong);}
+  .page-item.active .page-link{background:var(--accent);color:#fff;}
+  .page-item.disabled .page-link{color:var(--faint);cursor:default;pointer-events:none;}
+
+  .report-view{display:none;}
+  .report-view.active{display:block;}
+
+  @media (max-width:900px){
+    .switcher{flex-direction:column;}
+    .page{padding:0 16px 32px;}
+    .topbar{padding:16px 18px;}
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark"><i class="bi bi-bar-chart-line-fill"></i></span>
+      <span>Reports &amp; Analytics
+        <small>PRMS &middot; Module 8 &middot; Tasks / Timesheets / Projects</small>
+      </span>
+    </div>
+    <div class="d-flex align-items-center gap-2" style="display:flex;">
+      <span class="live-pill" id="livePill">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="liveStatusText">Live &middot; updated just now</span>
+      </span>
+      <button class="btn-ghost-light" id="toggleLiveBtn" type="button">
+        <i class="bi bi-pause-fill"></i> Pause
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ============ REPORT SWITCHER ============ -->
+  <div class="switcher" role="tablist" aria-label="Select report">
+    <button class="report-tab active" data-report="timesheet" role="tab" aria-selected="true" type="button">
+      <span class="icon"><i class="bi bi-clock-history"></i></span>
+      <span>
+        <div class="ttl">Timesheet Report</div>
+        <div class="sub">Employee, project, hours, status</div>
+      </span>
+    </button>
+    <button class="report-tab" data-report="task" role="tab" aria-selected="false" type="button">
+      <span class="icon"><i class="bi bi-list-check"></i></span>
+      <span>
+        <div class="ttl">Task Report</div>
+        <div class="sub">Priority, status, due dates</div>
+      </span>
+    </button>
+    <button class="report-tab" data-report="project" role="tab" aria-selected="false" type="button">
+      <span class="icon"><i class="bi bi-kanban"></i></span>
+      <span>
+        <div class="ttl">Project Progress</div>
+        <div class="sub">Completion %, budget, manager</div>
+      </span>
+    </button>
+  </div>
+
+  <!-- ============ KPI CARDS (swap per report) ============ -->
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <!-- ============ TIMESHEET REPORT VIEW ============ -->
+  <div class="panel mb-4 report-view active" id="view-timesheet" style="margin-bottom:24px;">
+    <div class="panel-header">
+      <h2 class="panel-title"><span class="ttl-icon"><i class="bi bi-clock-history"></i></span> Timesheet Entries</h2>
+      <div class="export-group">
+        <a class="btn btn-outline" th:href="@{/reports/timesheet/export/excel}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <a class="btn btn-outline" th:href="@{/reports/timesheet/export/pdf}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <button class="btn btn-primary refresh-btn" data-report="timesheet" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="row g-3">
+        <div class="col-md-3 field">
+          <label>Search</label>
+          <div class="input-wrap">
+            <i class="bi bi-search search-ic"></i>
+            <input type="text" class="form-control with-icon" id="ts-search" placeholder="Employee, project or task…">
+          </div>
+        </div>
+        <div class="col-md-2 field">
+          <label>Project</label>
+          <select class="form-select" id="ts-project">
+            <option value="">All projects</option>
+            <option th:each="p : ${projects}" th:value="${p.projectId}" th:text="${p.projectName}"></option>
+          </select>
+        </div>
+        <div class="col-md-2 field">
+          <label>Status</label>
+          <select class="form-select" id="ts-status">
+            <option value="">All statuses</option>
+            <option value="APPROVED">Approved</option>
+            <option value="PENDING">Pending</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+        <div class="col-md-2 field"><label>From</label><input type="date" class="form-control" id="ts-from"></div>
+        <div class="col-md-2 field"><label>To</label><input type="date" class="form-control" id="ts-to"></div>
+        <div class="col-md-1 field"><label>&nbsp;</label><button class="btn-clear clear-btn" data-report="timesheet" type="button" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg"></i></button></div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="table report-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th data-sort="employeeName">Employee <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="projectName">Project <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="taskTitle">Task <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="hoursWorked" style="text-align:right;">Hours <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="workDate">Work Date <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="status">Status <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+          </tr>
+        </thead>
+        <tbody id="ts-tbody">
+          <tr th:each="report : ${reports}"
+              th:attr="data-employeeName=${report.employeeName},data-projectName=${report.projectName},data-taskTitle=${report.taskTitle},data-hoursWorked=${report.hoursWorked},data-workDate=${report.workDate},data-status=${report.status}">
+            <td>
+              <div class="emp-cell">
+                <div class="avatar" th:text="${#strings.substring(report.employeeName,0,1)}">E</div>
+                <div class="emp-name" th:text="${report.employeeName}">Employee</div>
+              </div>
+            </td>
+            <td th:text="${report.projectName}">Project</td>
+            <td th:text="${report.taskTitle}">Task</td>
+            <td class="col-num"><span class="hours-pill" th:text="${report.hoursWorked} + ' h'">0 h</span></td>
+            <td th:text="${report.workDate}">Date</td>
+            <td><span class="badge-status" th:classappend="${report.status == 'APPROVED'} ? 'badge-approved' : (${report.status == 'REJECTED'} ? 'badge-rejected' : 'badge-pending')" th:text="${report.status}">STATUS</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty-state" id="ts-empty" style="display:none;">
+        <div class="ic"><i class="bi bi-inbox"></i></div>
+        <div class="msg">No timesheet entries match your filters</div>
+        <div class="hint">Try widening the date range or clearing a filter</div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <div class="footer-note">Showing <strong id="ts-count">0</strong> entries &middot; Last synced <strong id="ts-synced">just now</strong></div>
+      <ul class="pagination" id="ts-pagination"></ul>
+    </div>
+  </div>
+
+  <!-- ============ TASK REPORT VIEW ============ -->
+  <div class="panel mb-4 report-view" id="view-task" style="margin-bottom:24px;">
+    <div class="panel-header">
+      <h2 class="panel-title"><span class="ttl-icon"><i class="bi bi-list-check"></i></span> Task Report</h2>
+      <div class="export-group">
+        <a class="btn btn-outline" th:href="@{/reports/task/export/excel}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <a class="btn btn-outline" th:href="@{/reports/task/export/pdf}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <button class="btn btn-primary refresh-btn" data-report="task" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="row g-3">
+        <div class="col-md-3 field">
+          <label>Search</label>
+          <div class="input-wrap">
+            <i class="bi bi-search search-ic"></i>
+            <input type="text" class="form-control with-icon" id="tk-search" placeholder="Task, project or assignee…">
+          </div>
+        </div>
+        <div class="col-md-2 field">
+          <label>Project</label>
+          <select class="form-select" id="tk-project">
+            <option value="">All projects</option>
+            <option th:each="p : ${projects}" th:value="${p.projectId}" th:text="${p.projectName}"></option>
+          </select>
+        </div>
+        <div class="col-md-2 field">
+          <label>Priority</label>
+          <select class="form-select" id="tk-priority">
+            <option value="">All priorities</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </div>
+        <div class="col-md-2 field">
+          <label>Status</label>
+          <select class="form-select" id="tk-status">
+            <option value="">All statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="BLOCKED">Blocked</option>
+          </select>
+        </div>
+        <div class="col-md-2 field"><label>Due before</label><input type="date" class="form-control" id="tk-due"></div>
+        <div class="col-md-1 field"><label>&nbsp;</label><button class="btn-clear clear-btn" data-report="task" type="button" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg"></i></button></div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="table report-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th data-sort="title">Task <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="projectName">Project <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="assigneeName">Assignee <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="priority">Priority <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="status">Status <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="dueDate">Due Date <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+          </tr>
+        </thead>
+        <tbody id="tk-tbody">
+          <tr th:each="task : ${tasks}"
+              th:attr="data-title=${task.title},data-projectName=${task.projectName},data-assigneeName=${task.assigneeName},data-priority=${task.priority},data-status=${task.status},data-dueDate=${task.dueDate}">
+            <td class="col-strong" th:text="${task.title}">Task title</td>
+            <td th:text="${task.projectName}">Project</td>
+            <td th:text="${task.assigneeName}">Assignee</td>
+            <td><span class="badge-status" th:classappend="'badge-' + ${#strings.toLowerCase(task.priority)}" th:text="${task.priority}">PRIORITY</span></td>
+            <td><span class="badge-status" th:classappend="'badge-' + ${#strings.toLowerCase(#strings.replace(task.status,'_',''))}" th:text="${task.status}">STATUS</span></td>
+            <td th:text="${task.dueDate}">Due</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty-state" id="tk-empty" style="display:none;">
+        <div class="ic"><i class="bi bi-inbox"></i></div>
+        <div class="msg">No tasks match your filters</div>
+        <div class="hint">Try a different project, priority or status</div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <div class="footer-note">Showing <strong id="tk-count">0</strong> tasks &middot; Last synced <strong id="tk-synced">just now</strong></div>
+      <ul class="pagination" id="tk-pagination"></ul>
+    </div>
+  </div>
+
+  <!-- ============ PROJECT PROGRESS REPORT VIEW ============ -->
+  <div class="panel mb-4 report-view" id="view-project" style="margin-bottom:24px;">
+    <div class="panel-header">
+      <h2 class="panel-title"><span class="ttl-icon"><i class="bi bi-kanban"></i></span> Project Progress Report</h2>
+      <div class="export-group">
+        <a class="btn btn-outline" th:href="@{/reports/project/export/excel}"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        <a class="btn btn-outline" th:href="@{/reports/project/export/pdf}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+        <button class="btn btn-primary refresh-btn" data-report="project" type="button"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="row g-3">
+        <div class="col-md-4 field">
+          <label>Search</label>
+          <div class="input-wrap">
+            <i class="bi bi-search search-ic"></i>
+            <input type="text" class="form-control with-icon" id="pj-search" placeholder="Project or manager…">
+          </div>
+        </div>
+        <div class="col-md-3 field">
+          <label>Status</label>
+          <select class="form-select" id="pj-status">
+            <option value="">All statuses</option>
+            <option value="PLANNED">Planned</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="ON_HOLD">On Hold</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+        <div class="col-md-4 field">
+          <label>Min. completion — <span class="range-readout" id="pj-minpct-readout">0%</span></label>
+          <input type="range" class="form-range" id="pj-minpct" min="0" max="100" value="0">
+        </div>
+        <div class="col-md-1 field"><label>&nbsp;</label><button class="btn-clear clear-btn" data-report="project" type="button" title="Clear filters" aria-label="Clear filters"><i class="bi bi-x-lg"></i></button></div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="table report-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th data-sort="projectName">Project <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="managerName">Manager <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="completedTasks" style="text-align:right;">Completed <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="pendingTasks" style="text-align:right;">Pending <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="completionPct">Completion <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+            <th data-sort="status">Status <i class="bi bi-arrow-down-up sort-arrow"></i></th>
+          </tr>
+        </thead>
+        <tbody id="pj-tbody">
+          <tr th:each="proj : ${projectProgress}"
+              th:attr="data-projectName=${proj.projectName},data-managerName=${proj.managerName},data-completedTasks=${proj.completedTasks},data-pendingTasks=${proj.pendingTasks},data-completionPct=${proj.completionPct},data-status=${proj.status}">
+            <td class="col-strong" th:text="${proj.projectName}">Project</td>
+            <td th:text="${proj.managerName}">Manager</td>
+            <td class="col-num" th:text="${proj.completedTasks}">0</td>
+            <td class="col-num" th:text="${proj.pendingTasks}">0</td>
+            <td>
+              <div class="progress-cell">
+                <div class="progress-track"><div class="progress-fill" th:style="'width:' + ${proj.completionPct} + '%'"></div></div>
+                <div class="progress-pct" th:text="${proj.completionPct} + '%'">0%</div>
+              </div>
+            </td>
+            <td><span class="badge-status" th:classappend="'badge-' + ${#strings.toLowerCase(#strings.replace(proj.status,'_',''))}" th:text="${proj.status}">STATUS</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="empty-state" id="pj-empty" style="display:none;">
+        <div class="ic"><i class="bi bi-inbox"></i></div>
+        <div class="msg">No projects match your filters</div>
+        <div class="hint">Try lowering the minimum completion threshold</div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <div class="footer-note">Showing <strong id="pj-count">0</strong> projects &middot; Last synced <strong id="pj-synced">just now</strong></div>
+      <ul class="pagination" id="pj-pagination"></ul>
+    </div>
+  </div>
+
+</div>
+
+<script th:inline="javascript">
+/*
+  ==========================================================================
+  Unified Reports & Analytics controller — Timesheet / Task / Project views.
+
+  Each report polls its own JSON endpoint on an interval and re-renders
+  its table + KPI cards without a full page reload. All three share the
+  same filter/sort/paginate/render engine (config-driven per report).
+
+  Backend contract expected (add to ReportController):
+
+    GET /reports/timesheet/data?status=&projectId=&from=&to=
+    -> { "rows": [ { employeeName, projectName, taskTitle, hoursWorked,
+                      workDate, status }, ... ],
+         "summary": { totalHours, employeeCount, approvedCount, approvedHours,
+                       pendingCount, pendingHours, rejectedCount, rejectedHours } }
+
+    GET /reports/task/data?status=&priority=&projectId=&dueBefore=
+    -> { "rows": [ { title, projectName, assigneeName, priority, status,
+                      dueDate }, ... ],
+         "summary": { totalTasks, completed, inProgress, pending, blocked } }
+
+    GET /reports/project/data?status=&minCompletion=
+    -> { "rows": [ { projectName, managerName, completedTasks, pendingTasks,
+                      completionPct, status }, ... ],
+         "summary": { totalProjects, active, completed, avgCompletionPct } }
+
+  If an endpoint isn't wired up yet, that report keeps showing its
+  server-rendered (Thymeleaf) rows and retries silently on each poll.
+  ==========================================================================
+*/
+
+const POLL_INTERVAL_MS = 15000;
+const PAGE_SIZE = 10;
+
+const REPORTS = {
+  timesheet: {
+    endpoint: /*[[@{/reports/timesheet/data}]]*/ '/reports/timesheet/data',
+    tbody: 'ts-tbody', empty: 'ts-empty', count: 'ts-count', synced: 'ts-synced', pagination: 'ts-pagination',
+    fields: ['employeeName','projectName','taskTitle','hoursWorked','workDate','status'],
+    sortKey: 'workDate', sortDir: 'desc',
+    accent: { bg:'var(--accent-soft)', fg:'var(--accent)' },
+    filters: () => ({
+      search: val('ts-search').toLowerCase(), project: val('ts-project'), status: val('ts-status'),
+      from: val('ts-from'), to: val('ts-to')
+    }),
+    matches: (r, f) => {
+      if (f.search && !`${r.employeeName} ${r.projectName} ${r.taskTitle}`.toLowerCase().includes(f.search)) return false;
+      if (f.status && r.status !== f.status) return false;
+      if (f.project && String(r.projectId ?? '') !== f.project) return false;
+      if (f.from && r.workDate < f.from) return false;
+      if (f.to && r.workDate > f.to) return false;
+      return true;
+    },
+    rowHtml: r => `
+      <tr data-employeeName="${esc(r.employeeName)}" data-projectName="${esc(r.projectName)}" data-taskTitle="${esc(r.taskTitle)}" data-hoursWorked="${r.hoursWorked}" data-workDate="${r.workDate}" data-status="${r.status}">
+        <td><div class="emp-cell"><div class="avatar">${initials(r.employeeName)}</div><div class="emp-name">${esc(r.employeeName)}</div></div></td>
+        <td>${esc(r.projectName)}</td>
+        <td>${esc(r.taskTitle)}</td>
+        <td class="col-num"><span class="hours-pill">${Number(r.hoursWorked).toFixed(1)} h</span></td>
+        <td>${r.workDate}</td>
+        <td><span class="badge-status ${statusClass(r.status)}">${r.status}</span></td>
+      </tr>`,
+    kpis: (rows, summary) => {
+      const s = summary || deriveTimesheetSummary(rows);
+      return [
+        ['bi-clock-history', 'var(--accent-soft)', 'var(--accent)', 'Total Hours', s.totalHours, 'This period'],
+        ['bi-people', 'var(--neutral-soft)', 'var(--ink-2)', 'Employees', s.employeeCount, 'Reporting'],
+        ['bi-check2-circle', 'var(--success-soft)', 'var(--success)', 'Approved', s.approvedCount, s.approvedHours + ' hrs'],
+        ['bi-hourglass-split', 'var(--warning-soft)', 'var(--warning)', 'Pending', s.pendingCount, s.pendingHours + ' hrs'],
+        ['bi-x-circle', 'var(--danger-soft)', 'var(--danger)', 'Rejected', s.rejectedCount, s.rejectedHours + ' hrs'],
+      ];
+    }
+  },
+
+  task: {
+    endpoint: /*[[@{/reports/task/data}]]*/ '/reports/task/data',
+    tbody: 'tk-tbody', empty: 'tk-empty', count: 'tk-count', synced: 'tk-synced', pagination: 'tk-pagination',
+    fields: ['title','projectName','assigneeName','priority','status','dueDate'],
+    sortKey: 'dueDate', sortDir: 'asc',
+    filters: () => ({
+      search: val('tk-search').toLowerCase(), project: val('tk-project'), priority: val('tk-priority'),
+      status: val('tk-status'), due: val('tk-due')
+    }),
+    matches: (r, f) => {
+      if (f.search && !`${r.title} ${r.projectName} ${r.assigneeName}`.toLowerCase().includes(f.search)) return false;
+      if (f.priority && r.priority !== f.priority) return false;
+      if (f.status && r.status !== f.status) return false;
+      if (f.project && String(r.projectId ?? '') !== f.project) return false;
+      if (f.due && r.dueDate > f.due) return false;
+      return true;
+    },
+    rowHtml: r => `
+      <tr data-title="${esc(r.title)}" data-projectName="${esc(r.projectName)}" data-assigneeName="${esc(r.assigneeName)}" data-priority="${r.priority}" data-status="${r.status}" data-dueDate="${r.dueDate}">
+        <td class="col-strong">${esc(r.title)}</td>
+        <td>${esc(r.projectName)}</td>
+        <td>${esc(r.assigneeName)}</td>
+        <td><span class="badge-status ${'badge-' + r.priority.toLowerCase()}">${r.priority}</span></td>
+        <td><span class="badge-status ${statusClass(r.status)}">${r.status}</span></td>
+        <td>${r.dueDate}</td>
+      </tr>`,
+    kpis: (rows, summary) => {
+      const s = summary || deriveTaskSummary(rows);
+      return [
+        ['bi-list-check', 'var(--accent-soft)', 'var(--accent)', 'Total Tasks', s.totalTasks, 'Across all projects'],
+        ['bi-check2-circle', 'var(--success-soft)', 'var(--success)', 'Completed', s.completed, ''],
+        ['bi-arrow-repeat', 'var(--info-soft)', 'var(--info)', 'In Progress', s.inProgress, ''],
+        ['bi-hourglass-split', 'var(--warning-soft)', 'var(--warning)', 'Pending', s.pending, ''],
+        ['bi-slash-circle', 'var(--danger-soft)', 'var(--danger)', 'Blocked', s.blocked, ''],
+      ];
+    }
+  },
+
+  project: {
+    endpoint: /*[[@{/reports/project/data}]]*/ '/reports/project/data',
+    tbody: 'pj-tbody', empty: 'pj-empty', count: 'pj-count', synced: 'pj-synced', pagination: 'pj-pagination',
+    fields: ['projectName','managerName','completedTasks','pendingTasks','completionPct','status'],
+    sortKey: 'completionPct', sortDir: 'desc',
+    filters: () => ({
+      search: val('pj-search').toLowerCase(), status: val('pj-status'), minPct: Number(val('pj-minpct') || 0)
+    }),
+    matches: (r, f) => {
+      if (f.search && !`${r.projectName} ${r.managerName}`.toLowerCase().includes(f.search)) return false;
+      if (f.status && r.status !== f.status) return false;
+      if (Number(r.completionPct) < f.minPct) return false;
+      return true;
+    },
+    rowHtml: r => `
+      <tr data-projectName="${esc(r.projectName)}" data-managerName="${esc(r.managerName)}" data-completedTasks="${r.completedTasks}" data-pendingTasks="${r.pendingTasks}" data-completionPct="${r.completionPct}" data-status="${r.status}">
+        <td class="col-strong">${esc(r.projectName)}</td>
+        <td>${esc(r.managerName)}</td>
+        <td class="col-num">${r.completedTasks}</td>
+        <td class="col-num">${r.pendingTasks}</td>
+        <td><div class="progress-cell"><div class="progress-track"><div class="progress-fill" style="width:${r.completionPct}%"></div></div><div class="progress-pct">${r.completionPct}%</div></div></td>
+        <td><span class="badge-status ${statusClass(r.status)}">${r.status}</span></td>
+      </tr>`,
+    kpis: (rows, summary) => {
+      const s = summary || deriveProjectSummary(rows);
+      return [
+        ['bi-kanban', 'var(--accent-soft)', 'var(--accent)', 'Total Projects', s.totalProjects, ''],
+        ['bi-play-circle', 'var(--info-soft)', 'var(--info)', 'Active', s.active, ''],
+        ['bi-check2-circle', 'var(--success-soft)', 'var(--success)', 'Completed', s.completed, ''],
+        ['bi-graph-up-arrow', 'var(--accent-soft)', 'var(--accent)', 'Avg. Completion', s.avgCompletionPct + '%', ''],
+      ];
+    }
+  }
+};
+
+let activeReport = 'timesheet';
+let state = {}; // per-report runtime state: { rows, currentPage, sortKey, sortDir, summary }
+let liveEnabled = true;
+let pollTimer = null;
+
+function val(id){ return document.getElementById(id).value.trim(); }
+function esc(s){ if (s === null || s === undefined) return ''; return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function initials(name){ return name ? name.trim().charAt(0).toUpperCase() : '?'; }
+function statusClass(status){
+  const key = String(status || '').toLowerCase().replace(/_/g, '');
+  return 'badge-' + key;
+}
+
+function deriveTimesheetSummary(rows){
+  const total = rows.reduce((s,r)=>s+Number(r.hoursWorked||0),0);
+  const employees = new Set(rows.map(r=>r.employeeName)).size;
+  const approved = rows.filter(r=>r.status==='APPROVED');
+  const pending = rows.filter(r=>r.status==='PENDING');
+  const rejected = rows.filter(r=>r.status==='REJECTED');
+  return {
+    totalHours: total.toFixed(1), employeeCount: employees,
+    approvedCount: approved.length, approvedHours: approved.reduce((s,r)=>s+Number(r.hoursWorked||0),0).toFixed(1),
+    pendingCount: pending.length, pendingHours: pending.reduce((s,r)=>s+Number(r.hoursWorked||0),0).toFixed(1),
+    rejectedCount: rejected.length, rejectedHours: rejected.reduce((s,r)=>s+Number(r.hoursWorked||0),0).toFixed(1)
+  };
+}
+function deriveTaskSummary(rows){
+  return {
+    totalTasks: rows.length,
+    completed: rows.filter(r=>r.status==='COMPLETED').length,
+    inProgress: rows.filter(r=>r.status==='IN_PROGRESS').length,
+    pending: rows.filter(r=>r.status==='PENDING').length,
+    blocked: rows.filter(r=>r.status==='BLOCKED').length
+  };
+}
+function deriveProjectSummary(rows){
+  const active = rows.filter(r=>r.status==='IN_PROGRESS').length;
+  const completed = rows.filter(r=>r.status==='COMPLETED').length;
+  const avg = rows.length ? (rows.reduce((s,r)=>s+Number(r.completionPct||0),0)/rows.length).toFixed(1) : '0.0';
+  return { totalProjects: rows.length, active, completed, avgCompletionPct: avg };
+}
+
+// ---- seed all three reports from their server-rendered DOM rows ----
+function seedAll(){
+  Object.keys(REPORTS).forEach(key => {
+    const cfg = REPORTS[key];
+    const trs = document.getElementById(cfg.tbody).querySelectorAll('tr[data-' + cfg.fields[0] + ']');
+    const rows = Array.from(trs).map(tr => {
+      const obj = {};
+      cfg.fields.forEach(f => obj[f] = tr.dataset[f]);
+      if ('hoursWorked' in obj) obj.hoursWorked = parseFloat(obj.hoursWorked) || 0;
+      if ('completionPct' in obj) obj.completionPct = parseFloat(obj.completionPct) || 0;
+      if ('completedTasks' in obj) obj.completedTasks = parseInt(obj.completedTasks) || 0;
+      if ('pendingTasks' in obj) obj.pendingTasks = parseInt(obj.pendingTasks) || 0;
+      return obj;
+    });
+    state[key] = { rows, currentPage: 1, sortKey: cfg.sortKey, sortDir: cfg.sortDir, summary: null };
+  });
+}
+
+function renderKpis(key){
+  const cfg = REPORTS[key];
+  const st = state[key];
+  const kpis = cfg.kpis(st.rows, st.summary);
+  const kpiRow = document.getElementById('kpiRow');
+  kpiRow.innerHTML = kpis.map(([icon, bg, fg, label, value, sub]) => `
+    <div class="kpi-card" style="--kpi-bg:${bg};--kpi-fg:${fg};--kpi-accent:${fg};">
+      <div class="kpi-top">
+        <div class="kpi-icon"><i class="bi ${icon}"></i></div>
+      </div>
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-value num">${value}</div>
+      <div class="kpi-sub">${sub}</div>
+    </div>`).join('');
+}
+
+function renderReport(key){
+  const cfg = REPORTS[key];
+  const st = state[key];
+  const f = cfg.filters();
+
+  if (key === 'project') {
+    const readout = document.getElementById('pj-minpct-readout');
+    if (readout) readout.textContent = f.minPct + '%';
+  }
+
+  let rows = st.rows.filter(r => cfg.matches(r, f));
+  rows.sort((a,b) => {
+    let av = a[st.sortKey], bv = b[st.sortKey];
+    if (['hoursWorked','completionPct','completedTasks','pendingTasks'].includes(st.sortKey)) { av = Number(av); bv = Number(bv); }
+    if (av < bv) return st.sortDir === 'asc' ? -1 : 1;
+    if (av > bv) return st.sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  document.getElementById(cfg.count).textContent = rows.length;
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (st.currentPage > totalPages) st.currentPage = totalPages;
+  const start = (st.currentPage - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(start, start + PAGE_SIZE);
+
+  const tbody = document.getElementById(cfg.tbody);
+  const empty = document.getElementById(cfg.empty);
+  if (pageRows.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = pageRows.map(cfg.rowHtml).join('');
+  }
+
+  renderPagination(key, totalPages);
+  updateSortHeaders(key);
+  renderKpis(key);
+}
+
+function renderPagination(key, totalPages){
+  const cfg = REPORTS[key];
+  const st = state[key];
+  const el = document.getElementById(cfg.pagination);
+  el.innerHTML = '';
+  if (totalPages <= 1) return;
+  const addItem = (label, page, disabled, active) => {
+    const li = document.createElement('li');
+    li.className = `page-item ${disabled ? 'disabled' : ''} ${active ? 'active' : ''}`;
+    const a = document.createElement('a');
+    a.className = 'page-link'; a.href = '#'; a.textContent = label;
+    a.addEventListener('click', e => { e.preventDefault(); if (!disabled) { st.currentPage = page; renderReport(key); } });
+    li.appendChild(a); el.appendChild(li);
+  };
+  addItem('«', st.currentPage - 1, st.currentPage === 1, false);
+  for (let p = 1; p <= totalPages; p++) addItem(String(p), p, false, p === st.currentPage);
+  addItem('»', st.currentPage + 1, st.currentPage === totalPages, false);
+}
+
+function updateSortHeaders(key){
+  const view = document.getElementById('view-' + key);
+  view.querySelectorAll('th[data-sort]').forEach(th => {
+    const st = state[key];
+    th.classList.toggle('sorted', th.dataset.sort === st.sortKey);
+    const arrow = th.querySelector('.sort-arrow');
+    arrow.className = 'bi sort-arrow ' + (th.dataset.sort === st.sortKey ? (st.sortDir === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down') : 'bi-arrow-down-up');
+  });
+}
+
+// ---- live polling per report ----
+async function fetchLive(key){
+  const cfg = REPORTS[key];
+  const f = cfg.filters();
+  const qs = new URLSearchParams();
+  Object.entries(f).forEach(([k, v]) => { if (v) qs.set(k, v); });
+
+  try{
+    const res = await fetch(`${cfg.endpoint}?${qs.toString()}`, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    state[key].rows = data.rows || state[key].rows;
+    state[key].summary = data.summary || null;
+    state[key].currentPage = 1;
+    renderReport(key);
+    markSynced(key, true);
+  }catch(err){
+    state[key].summary = null;
+    renderReport(key);
+    markSynced(key, false);
+  }
+}
+
+function markSynced(key, success){
+  const cfg = REPORTS[key];
+  document.getElementById(cfg.synced).textContent = new Date().toLocaleTimeString();
+  document.getElementById('liveStatusText').textContent = success ? 'Live · updated just now' : 'Live · using cached data';
+}
+
+function startPolling(){
+  stopPolling();
+  pollTimer = setInterval(() => fetchLive(activeReport), POLL_INTERVAL_MS);
+}
+function stopPolling(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+
+// ---- tab switching ----
+document.querySelectorAll('.report-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const key = tab.dataset.report;
+    if (key === activeReport) return;
+    document.querySelectorAll('.report-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+    tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+    document.querySelectorAll('.report-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + key).classList.add('active');
+    activeReport = key;
+    renderReport(key);
+    fetchLive(key);
+  });
+});
+
+// ---- filter/sort/refresh wiring ----
+document.querySelectorAll('.filter-bar input, .filter-bar select').forEach(el => {
+  el.addEventListener('input', () => {
+    const key = el.closest('.report-view').id.replace('view-', '');
+    state[key].currentPage = 1;
+    renderReport(key);
+  });
+});
+
+document.querySelectorAll('.clear-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.report;
+    document.getElementById('view-' + key).querySelectorAll('.filter-bar input, .filter-bar select').forEach(el => {
+      if (el.type === 'range') el.value = 0; else el.value = '';
+    });
+    state[key].currentPage = 1;
+    renderReport(key);
+  });
+});
+
+document.querySelectorAll('.refresh-btn').forEach(btn => {
+  btn.addEventListener('click', () => fetchLive(btn.dataset.report));
+});
+
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.closest('.report-view').id.replace('view-', '');
+    const st = state[key];
+    if (st.sortKey === th.dataset.sort) st.sortDir = st.sortDir === 'asc' ? 'desc' : 'asc';
+    else { st.sortKey = th.dataset.sort; st.sortDir = 'asc'; }
+    renderReport(key);
+  });
+});
+
+document.getElementById('toggleLiveBtn').addEventListener('click', () => {
+  liveEnabled = !liveEnabled;
+  const dot = document.getElementById('liveDot');
+  const txt = document.getElementById('liveStatusText');
+  const btn = document.getElementById('toggleLiveBtn');
+  if (liveEnabled) {
+    dot.classList.remove('paused'); txt.textContent = 'Live · updated just now';
+    btn.innerHTML = '<i class="bi bi-pause-fill"></i> Pause'; startPolling();
+  } else {
+    dot.classList.add('paused'); txt.textContent = 'Paused';
+    btn.innerHTML = '<i class="bi bi-play-fill"></i> Resume'; stopPolling();
+  }
+});
+
+// ---- init ----
+seedAll();
+renderReport(activeReport);
+fetchLive(activeReport);
+startPolling();
+</script>
+</body>
+</html>

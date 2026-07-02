@@ -37,6 +37,7 @@
                     <th>Project Name</th>
                     <th>Status</th>
                     <th>Progress</th>
+                    <th>Document</th>
                     <th>Start Date</th>
                     <th>End Date</th>
                     <th>Budget</th>
@@ -57,6 +58,15 @@
                             </div>
                         </div>
                     </td>
+                    <td>
+                        <a th:if="${project.projectDocument != null}"
+                           th:href="@{'/uploads/' + ${project.projectDocument}}"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
+                        <span th:if="${project.projectDocument == null}" class="text-muted">No Document</span>
+                    </td>
                     <td th:text="${project.startDate}"></td>
                     <td th:text="${project.endDate}"></td>
                     <td th:text="${project.budget}"></td>
@@ -71,7 +81,7 @@
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(projects)}">
-                    <td colspan="9" class="text-center text-muted">No projects found</td>
+                    <td colspan="10" class="text-center text-muted">No projects found</td>
                 </tr>
                 </tbody>
             </table>

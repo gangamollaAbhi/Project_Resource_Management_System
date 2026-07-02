@@ -17,7 +17,7 @@
         </div>
 
         <div class="card-body">
-            <form th:action="@{/admin/projects/save}" th:object="${project}" method="post">
+            <form th:action="@{/admin/projects/save}" th:object="${project}" method="post" enctype="multipart/form-data">
 
                 <input type="hidden" th:field="*{projectId}">
 
@@ -29,6 +29,19 @@
                 <div class="mb-3">
                     <label class="form-label">Description</label>
                     <textarea th:field="*{description}" class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Project Document</label>
+                    <input type="file" name="projectFile" class="form-control" accept=".pdf,.doc,.docx,.xlsx,.xls,.ppt,.pptx,.png,.jpg,.jpeg">
+
+                    <div class="mt-2" th:if="${project.projectDocument != null}">
+                        <span class="text-muted">Current Document:</span>
+                        <a th:href="@{'/uploads/' + ${project.projectDocument}}"
+                           target="_blank"
+                           th:text="${project.projectDocument}">
+                        </a>
+                    </div>
                 </div>
 
                 <div class="row">
