@@ -425,15 +425,17 @@ Recent Reports
 
 </tbody>
 
-<tr>
+</table>
 
-	<div class="card mt-4">
+</div>
 
-	<div class="card-header">
+</div>
 
-	<h4>Project Report</h4>
+<div class="card mt-4">
 
-	</div>
+<div class="card-header">
+
+<h4>Project Report</h4>
 
 	<div class="card-body">
 
@@ -511,7 +513,7 @@ Recent Reports
 
 	<td th:text="${task.title}"></td>
 
-	<td th:text="${task.employeeId}"></td>
+	<td th:text="${task.assigneeName}"></td>
 
 	<td th:text="${task.priority}"></td>
 
@@ -557,17 +559,17 @@ Recent Reports
 
 	<tbody>
 
-	<tr th:each="time : ${timesheets}">
+		<tr th:each="time : ${timesheets}">
 
-	<td th:text="${time.workDate}"></td>
+		    <td th:text="${time.workDate}"></td>
 
-	<td th:text="${time.employeeId}"></td>
+		    <td th:text="${time.employee != null ? time.employee.employeeName : 'N/A'}"></td>
 
-	<td th:text="${time.hoursWorked}"></td>
+		    <td th:text="${time.hoursWorked}"></td>
 
-	<td th:text="${time.status}"></td>
+		    <td th:text="${time.status}"></td>
 
-	</tr>
+		</tr>
 
 	</tbody>
 
@@ -577,9 +579,7 @@ Recent Reports
 
 	</div>
 
-</tbody>
 
-</table>
 
 </div>
 

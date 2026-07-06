@@ -22,7 +22,6 @@ import com.prms.repository.TaskRepository;
 import com.prms.repository.TimesheetRepository;
 
 @Controller
-@RequestMapping("/employee")
 public class ReportController {
 
     @Autowired
@@ -37,9 +36,9 @@ public class ReportController {
     @Autowired
     private TimesheetRepository timesheetRepository;
 
-    @GetMapping("/reports")
+    @GetMapping({"/admin/reports", "/employee/reports"})
     public String reports(Model model) {
-
+    	
         // Projects dropdown
         model.addAttribute("projects",
                 projectRepository.findAll());
@@ -191,7 +190,16 @@ public class ReportController {
 
         model.addAttribute("projectProgress",
                 projectProgress);
+        
+        model.addAttribute("totalEmployees", employeeRepository.count());
+        model.addAttribute("totalProjects", projectRepository.count());
+        model.addAttribute("totalTasks", taskRepository.count());
+        model.addAttribute("totalTimesheets", timesheetRepository.count());
 
-        return "employees/reports";
+        model.addAttribute("employees", employeeRepository.findAll());
+        model.addAttribute("projects", projectRepository.findAll());
+        model.addAttribute("timesheets", timesheetRepository.findAll());
+
+        return "reports";
     }
 }
