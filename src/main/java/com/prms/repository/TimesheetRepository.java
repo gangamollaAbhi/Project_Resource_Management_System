@@ -36,4 +36,12 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
                                             String status);
 
     List<Timesheet> findTop10ByOrderByWorkDateDesc();
+    
+    
+    List<Timesheet> findByProject_ManagerId(Long managerId);
+
+    Long countByProject_ManagerIdAndStatus(Long managerId,
+                                           String status);
+    
+    List<Timesheet> findByProject_ManagerIdAndStatus(Long managerId, String status);
 }

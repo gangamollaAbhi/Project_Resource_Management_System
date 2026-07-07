@@ -36,4 +36,9 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     long countByProject_ManagerId(Long managerId);
 
     long countByProject_ManagerIdAndStatus(Long managerId, String status);
+    
+    List<Task> findByProject_ManagerIdOrderByDueDateAsc(Long managerId);
+
+    List<Task> findByProject_ManagerIdAndStatus(Long managerId, String status);
+    
 }

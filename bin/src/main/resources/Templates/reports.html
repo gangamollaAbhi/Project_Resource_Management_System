@@ -263,12 +263,12 @@ Employee Report
 Complete employee details.
 </p>
 
-<a th:href="@{/reports/employees/pdf}"
+<a th:href="@{/admin/reports/employees/pdf}"
    class="btn btn-primary btn-sm btn-download">
     <i class="bi bi-file-earmark-pdf"></i> PDF
 </a>
 
-<a th:href="@{/reports/employees/excel}"
+<a th:href="@{/admin/reports/employees/excel}"
    class="btn btn-success btn-sm btn-download">
     <i class="bi bi-file-earmark-excel"></i> Excel
 </a>
@@ -291,12 +291,12 @@ Project Report
 Project progress report.
 </p>
 
-<a th:href="@{/reports/projects/pdf}"
+<a th:href="@{/admin/reports/projects/pdf}"
    class="btn btn-primary btn-sm btn-download">
     <i class="bi bi-file-earmark-pdf"></i> PDF
 </a>
 
-<a th:href="@{/reports/projects/excel}"
+<a th:href="@{/admin/reports/projects/excel}"
    class="btn btn-success btn-sm btn-download">
     <i class="bi bi-file-earmark-excel"></i> Excel
 </a>
@@ -319,12 +319,12 @@ Task Report
 Assigned task report.
 </p>
 
-<a th:href="@{/reports/tasks/pdf}"
+<a th:href="@{/admin/reports/tasks/pdf}"
    class="btn btn-primary btn-sm btn-download">
     <i class="bi bi-file-earmark-pdf"></i> PDF
 </a>
 
-<a th:href="@{/reports/tasks/excel}"
+<a th:href="@{/admin/reports/tasks/excel}"
    class="btn btn-success btn-sm btn-download">
     <i class="bi bi-file-earmark-excel"></i> Excel
 </a>
@@ -347,12 +347,12 @@ Timesheet Report
 Employee work hours.
 </p>
 
-<a th:href="@{/reports/timesheets/pdf}"
+<a th:href="@{/admin/reports/timesheets/pdf}"
    class="btn btn-primary btn-sm btn-download">
     <i class="bi bi-file-earmark-pdf"></i> PDF
 </a>
 
-<a th:href="@{/reports/timesheets/excel}"
+<a th:href="@{/admin/reports/timesheets/excel}"
    class="btn btn-success btn-sm btn-download">
     <i class="bi bi-file-earmark-excel"></i> Excel
 </a>
@@ -415,27 +415,33 @@ Recent Reports
 
 <td>
 
-<span class="badge bg-success"
-      th:text="${employee.status}">
-</span>
+	<span class="badge bg-success"
+	      th:text="${employee.status}">
+	</span>
 
-</td>
+	</td>
 
-</tr>
+	</tr>
 
-</tbody>
+	</tbody>
 
-</table>
+	</table>
 
-</div>
+	</div>
 
-</div>
+	</div>
 
-<div class="card mt-4">
+	<!-- Project Report -->
 
-<div class="card-header">
+	<div class="card mt-4">
 
-<h4>Project Report</h4>
+	<div class="card mt-4">
+
+	<div class="card-header">
+
+	<h4>Project Report</h4>
+
+	</div>
 
 	<div class="card-body">
 
@@ -559,17 +565,17 @@ Recent Reports
 
 	<tbody>
 
-		<tr th:each="time : ${timesheets}">
+	<tr th:each="time : ${timesheets}">
 
-		    <td th:text="${time.workDate}"></td>
+	<td th:text="${time.workDate}"></td>
 
-		    <td th:text="${time.employee != null ? time.employee.employeeName : 'N/A'}"></td>
+	<td th:text="${time.employee != null ? time.employee.employeeName : 'N/A'}"></td>
 
-		    <td th:text="${time.hoursWorked}"></td>
+	<td th:text="${time.hoursWorked}"></td>
 
-		    <td th:text="${time.status}"></td>
+	<td th:text="${time.status}"></td>
 
-		</tr>
+	</tr>
 
 	</tbody>
 
@@ -579,13 +585,6 @@ Recent Reports
 
 	</div>
 
-
-
-</div>
-
-</div>
-
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 

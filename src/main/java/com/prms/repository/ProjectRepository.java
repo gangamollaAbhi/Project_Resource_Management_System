@@ -23,4 +23,8 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     long countByManagerId(Long managerId);
 
     long countByManagerIdAndStatus(Long managerId, String status);
+    
+    List<Project> findByManagerIdOrderByStartDateDesc(Long managerId);
+    
+    List<Project> findByManagerIdOrderByProjectNameAsc(Long managerId);
 }
