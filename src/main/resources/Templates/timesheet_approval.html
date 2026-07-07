@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Manager | Timesheet Review</title>
 
-    <!-- Font Awesome & Typography -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,12 +39,38 @@
             z-index: 100;
         }
 
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
         .header h2 {
             font-size: 22px;
             font-weight: 600;
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+
+        /* Home Dashboard Button Styling */
+        .dashboard-home-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard-home-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
         }
 
         .header .profile {
@@ -405,6 +430,8 @@
             .search input { width: 100%; }
             .toolbar { flex-direction: column; align-items: stretch; }
             .export-btn { justify-content: center; }
+            .header-left { gap: 10px; }
+            .dashboard-home-btn { padding: 6px 12px; font-size: 13px; }
         }
     </style>
 </head>
@@ -412,37 +439,43 @@
 <body>
 
 <div class="header">
-    <h2><i class="fa-solid fa-user-tie"></i> Project Manager Dashboard</h2>
+    <div class="header-left">
+        <h2><i class="fa-solid fa-user-tie"></i> Project Manager Dashboard</h2>
+        <a th:href="@{/manager/dashboard}" class="dashboard-home-btn">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+    </div>
     <div class="profile">
-        <!-- Dynamic Manager Name Binder -->
         <i class="fa-regular fa-user" style="margin-right: 6px;"></i> Welcome, <span th:text="${managerName != null ? managerName : 'Manager'}">Manager</span>
     </div>
 </div>
 
 <div class="container">
 
-    <!-- Summary Metrics Grid (Dynamically Computed from Backend collection) -->
     <div class="cards">
+
         <div class="card" style="border-top: 4px solid #064ddb;">
             <h3>Total Timesheets</h3>
-            <h1 th:text="${timesheets != null ? timesheets.size() : 0}">0</h1>
+            <h1 th:text="${totalTimesheets}">0</h1>
         </div>
+
         <div class="card" style="border-top: 4px solid #d97706;">
             <h3>Pending Review</h3>
-            <!-- Dynamically filters and counts entries matching 'PENDING' state -->
-            <h1 style="color: #d97706;" th:text="${timesheets != null ? #lists.size(timesheets.?[#strings.toUpperCase(status) == 'PENDING']) : 0}">0</h1>
+            <h1 style="color:#d97706;" th:text="${pendingCount}">0</h1>
         </div>
+
         <div class="card" style="border-top: 4px solid #15803d;">
             <h3>Approved</h3>
-            <h1 style="color: #15803d;" th:text="${timesheets != null ? #lists.size(timesheets.?[#strings.toUpperCase(status) == 'APPROVED']) : 0}">0</h1>
+            <h1 style="color:#15803d;" th:text="${approvedCount}">0</h1>
         </div>
+
         <div class="card" style="border-top: 4px solid #b91c1c;">
             <h3>Rejected</h3>
-            <h1 style="color: #b91c1c;" th:text="${timesheets != null ? #lists.size(timesheets.?[#strings.toUpperCase(status) == 'REJECTED']) : 0}">0</h1>
+            <h1 style="color:#b91c1c;" th:text="${rejectedCount}">0</h1>
         </div>
+
     </div>
 
-    <!-- Search & Functional Utilities Bar -->
     <div class="toolbar">
         <div class="search">
             <i class="fa fa-search"></i>
@@ -453,7 +486,6 @@
         </button>
     </div>
 
-    <!-- Bulk Operations Overlay Action Bar -->
     <div class="bulk-action-bar" id="bulkActionBar">
         <div class="bulk-info">
             <i class="fa-solid fa-circle-info" style="color: #38bdf8; margin-right: 6px;"></i>
@@ -471,80 +503,117 @@
         </div>
     </div>
 
-    <!-- Live Data Grid Matrix -->
     <div class="table-box">
         <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 40px; text-align: center;">
-                            <input type="checkbox" id="selectAll" class="custom-checkbox">
-                        </th>
-                        <th>Employee</th>
-                        <th>Project</th>
-                        <th>Task</th>
-                        <th>Work Date</th>
-                        <th>Hours Worked</th>
-                        <th>Remarks (Click to View)</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="timesheetTableBody">
-                    <!-- Safe handling of empty states -->
-                    <tr th:if="${timesheets == null || timesheets.isEmpty()}">
-                        <td colspan="9" style="text-align: center; color: #94a3b8; font-style: italic; padding: 40px;">No timesheets entries available for review.</td>
-                    </tr>
-                    <tr th:each="t : ${timesheets}">
-                        <td style="text-align: center;">
-                            <input type="checkbox" th:if="${#strings.toUpperCase(t.status) == 'PENDING'}" 
-                                   th:value="${t.timesheetId}" class="row-checkbox custom-checkbox">
-                        </td>
-                        <td style="font-weight: 500; color: #0f172a;" th:text="${t.employee != null ? t.employee.employeeName : 'Unknown'}">Jane Doe</td>
-                        <td th:text="${t.project != null ? t.project.projectName : 'N/A'}">Alpha Platform</td>
-                        <td th:text="${t.task != null ? t.task.taskName : 'N/A'}">Backend Optimization</td>
-                        <td th:text="${t.workDate}">2026-07-06</td>
-                        <td>
-                            <span style="font-weight: 600;" th:text="${t.hoursWorked}">8.00</span> 
-                            <span style="color: #94a3b8; font-size: 12px;">hrs</span>
-                        </td>
-                        <!-- Dynamic arguments passed into JS using Thymeleaf structural literal bracket system -->
-                        <td class="remarks-clickable" th:text="${t.remarks != null && !t.remarks.isEmpty() ? t.remarks : 'No Remarks Provided'}" 
-                            th:data-id="${t.timesheetId}"
-                            th:data-name="${t.employee != null ? t.employee.employeeName : 'Unknown'}"
-                            th:data-remarks="${t.remarks}"
-                            th:data-status="${#strings.toUpperCase(t.status)}"
-                            onclick="handleModalOpenClick(this)">
-                            Refactored authentication layers
-                        </td>
-                        <td>
-                            <span class="badge" 
-                                  th:classappend="${#strings.toLowerCase(t.status)}" 
-                                  th:text="${t.status}">
-                                PENDING
-                            </span>
-                        </td>
-                        <td>
-                            <div class="btn-group" th:if="${#strings.toUpperCase(t.status) == 'PENDING'}">
-                                <a th:href="@{/manager/timesheet/approve/{id}(id=${t.timesheetId})}" class="btn approve-btn">
-                                    <i class="fa-solid fa-check"></i> Approve
-                                </a>
-                                <a th:href="@{/manager/timesheet/reject/{id}(id=${t.timesheetId})}" class="btn reject-btn">
-                                    <i class="fa-solid fa-xmark"></i> Reject
-                                </a>
-                            </div>
-                            <span class="txt-muted" th:unless="${#strings.toUpperCase(t.status) == 'PENDING'}">
-                                Processed
-                            </span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+			<table>
+			    <thead>
+			        <tr>
+			            <th style="width:40px;text-align:center;">
+			                <input type="checkbox" id="selectAll" class="custom-checkbox">
+			            </th>
+			            <th>Employee</th>
+			            <th>Project</th>
+			            <th>Task</th>
+			            <th>Work Date</th>
+			            <th>Hours Worked</th>
+			            <th>Remarks (Click to View)</th>
+			            <th>Status</th>
+			            <th>Action</th>
+			        </tr>
+			    </thead>
+
+			    <tbody id="timesheetTableBody">
+
+			        <tr th:if="${timesheets == null || timesheets.isEmpty()}">
+			            <td colspan="9" style="text-align:center;color:#94a3b8;font-style:italic;padding:40px;">
+			                No Timesheet Records Found
+			            </td>
+			        </tr>
+
+			        <tr th:each="t : ${timesheets}">
+
+			            <td style="text-align:center">
+			                <input type="checkbox"
+			                       class="row-checkbox custom-checkbox"
+			                       th:if="${#strings.toUpperCase(t.status)=='PENDING'}"
+			                       th:value="${t.timesheetId}">
+			            </td>
+
+			            <td style="font-weight:500;color:#0f172a"
+			                th:text="${t.employee != null ? t.employee.employeeName : 'Unknown'}">
+			                Employee
+			            </td>
+
+			            <td th:text="${t.project != null ? t.project.projectName : 'N/A'}">
+			                Project
+			            </td>
+
+			            <td th:text="${t.task != null ? t.task.title : 'N/A'}">
+			                Task
+			            </td>
+
+			            <td th:text="${t.workDate}">
+			                2026-07-06
+			            </td>
+
+			            <td>
+			                <span style="font-weight:600"
+			                      th:text="${t.hoursWorked}">8</span>
+			                <span style="font-size:12px;color:#94a3b8;">hrs</span>
+			            </td>
+
+			            <td class="remarks-clickable"
+			                th:text="${t.remarks != null && !t.remarks.isEmpty() ? t.remarks : 'No Remarks'}"
+			                th:data-id="${t.timesheetId}"
+			                th:data-name="${t.employee != null ? t.employee.employeeName : 'Unknown'}"
+			                th:data-remarks="${t.remarks}"
+			                th:data-status="${#strings.toUpperCase(t.status)}"
+			                onclick="handleModalOpenClick(this)">
+			                Remarks
+			            </td>
+
+			            <td>
+			                <span class="badge"
+			                      th:classappend="${#strings.toLowerCase(t.status)}"
+			                      th:text="${t.status}">
+			                    PENDING
+			                </span>
+			            </td>
+
+			            <td>
+
+			                <div class="btn-group"
+			                     th:if="${#strings.toUpperCase(t.status)=='PENDING'}">
+
+								 <a th:href="@{/approve/{id}(id=${t.timesheetId})}"
+								    class="btn approve-btn">
+								     <i class="fa-solid fa-check"></i>
+								     Approve
+								 </a>
+
+								 <a th:href="@{/reject/{id}(id=${t.timesheetId})}"
+								    class="btn reject-btn">
+								     <i class="fa-solid fa-xmark"></i>
+								     Reject
+								 </a>
+
+			                </div>
+
+			                <span class="txt-muted"
+			                      th:unless="${#strings.toUpperCase(t.status)=='PENDING'}">
+			                    Processed
+			                </span>
+
+			            </td>
+
+			        </tr>
+
+			    </tbody>
+			</table>
         </div>
     </div>
 </div>
 
-<!-- Review & Feedback Popup Modal Overlay Container -->
 <div class="modal-overlay" id="reviewModal">
     <div class="modal-window">
         <div class="modal-header">
@@ -560,8 +629,7 @@
                 <textarea id="managerComment" name="comment" placeholder="Provide context, operational adjustment logs, or feedback parameters here..."></textarea>
                 
                 <div class="modal-footer" id="modalFooterActions">
-                    <!-- Dynamic evaluation buttons are injected here -->
-                </div>
+                    </div>
             </form>
         </div>
     </div>

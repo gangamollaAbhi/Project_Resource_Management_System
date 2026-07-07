@@ -17,4 +17,10 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     List<Project> findByProjectNameContainingIgnoreCaseOrStatusContainingIgnoreCase(
             String projectName,
             String status);
+
+    List<Project> findByManagerId(Long managerId);
+
+    long countByManagerId(Long managerId);
+
+    long countByManagerIdAndStatus(Long managerId, String status);
 }
