@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Manager | Timesheet Review</title>
+
+    <!-- Font Awesome & Typography -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #eef2f7; 
+            color: #1e293b;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        .header {
+            height: 70px;
+            background: #064ddb; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(6, 77, 219, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header .profile {
+            font-size: 14px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Main Container */
+        .container {
+            padding: 35px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* Metrics Cards Grid */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1f736c;
+        }
+
+        /* Search & Utility Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search {
+            position: relative;
+        }
+
+        .search input {
+            width: 340px;
+            padding: 12px 16px 12px 44px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search input:focus {
+            border-color: #064ddb;
+            box-shadow: 0 0 0 3px rgba(6, 77, 219, 0.15);
+        }
+
+        .search i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .export-btn {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .export-btn:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        /* Bulk Action Bar Panel */
+        .bulk-action-bar {
+            display: none; 
+            background: #0f172a;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideInBar 0.2s ease-out;
+        }
+
+        @keyframes slideInBar {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .bulk-info {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .bulk-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Modern Table Canvas */
+        .table-box {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2e8f0;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead {
+            background: #0b07f7; 
+            color: white;
+        }
+
+        th {
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        td {
+            padding: 18px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+            vertical-align: middle;
+        }
+
+        .custom-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #064ddb;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .remarks-clickable {
+            max-width: 200px; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis;
+            cursor: pointer;
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        .remarks-clickable:hover {
+            text-decoration: underline;
+        }
+
+        /* Context-Aware Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .pending { background: #fef3c7; color: #d97706; }
+        .approved { background: #dcfce7; color: #15803d; }
+        .rejected { background: #fee2e2; color: #b91c1c; }
+
+        /* Buttons styles */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-start;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: white;
+            transition: background 0.2s ease, transform 0.1s ease;
+            text-decoration: none;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .approve-btn { background: #10b981; }
+        .approve-btn:hover { background: #059669; }
+        .reject-btn { background: #ef4444; }
+        .reject-btn:hover { background: #dc2626; }
+        
+        .txt-muted {
+            font-size: 13px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        /* Review Details Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-window {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: modalScale 0.15s ease-out;
+        }
+
+        @keyframes modalScale {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+
+        .modal-body label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            margin: 12px 0 6px 0;
+            text-transform: uppercase;
+        }
+
+        .modal-body p {
+            font-size: 14px;
+            color: #334155;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            line-height: 1.5;
+        }
+
+        .modal-body textarea {
+            width: 100%;
+            height: 100px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+        }
+
+        .modal-body textarea:focus {
+            border-color: #064ddb;
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        @media(max-width: 900px){
+            .container { padding: 20px; }
+            .search input { width: 100%; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .export-btn { justify-content: center; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2><i class="fa-solid fa-user-tie"></i> Project Manager Dashboard</h2>
+    <div class="profile">
+        <!-- Dynamic Manager Name Binder -->
+        <i class="fa-regular fa-user" style="margin-right: 6px;"></i> Welcome, <span th:text="${managerName != null ? managerName : 'Manager'}">Manager</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Summary Metrics Grid (Dynamically Computed from Backend collection) -->
+    <div class="cards">
+        <div class="card" style="border-top: 4px solid #064ddb;">
+            <h3>Total Timesheets</h3>
+            <h1 th:text="${timesheets != null ? timesheets.size() : 0}">0</h1>
+        </div>
+        <div class="card" style="border-top: 4px solid #d97706;">
+            <h3>Pending Review</h3>
+            <!-- Dynamically filters and counts entries matching 'PENDING' state -->
+            <h1 style="color: #d97706;" th:text="${timesheets != null ? #lists.size(timesheets.?[#strings.toUpperCase(status) == 'PENDING']) : 0}">0</h1>
+        </div>
+        <div class="card" style="border-top: 4px solid #15803d;">
+            <h3>Approved</h3>
+            <h1 style="color: #15803d;" th:text="${timesheets != null ? #lists.size(timesheets.?[#strings.toUpperCase(status) == 'APPROVED']) : 0}">0</h1>
+        </div>
+        <div class="card" style="border-top: 4px solid #b91c1c;">
+            <h3>Rejected</h3>
+            <h1 style="color: #b91c1c;" th:text="${timesheets != null ? #lists.size(timesheets.?[#strings.toUpperCase(status) == 'REJECTED']) : 0}">0</h1>
+        </div>
+    </div>
+
+    <!-- Search & Functional Utilities Bar -->
+    <div class="toolbar">
+        <div class="search">
+            <i class="fa fa-search"></i>
+            <input type="text" id="tableSearch" placeholder="Search employee, project or task...">
+        </div>
+        <button class="export-btn" onclick="exportTableToCSV('timesheets-export.csv')">
+            <i class="fa-solid fa-file-csv" style="font-size: 16px; color: #15803d;"></i> Export CSV
+        </button>
+    </div>
+
+    <!-- Bulk Operations Overlay Action Bar -->
+    <div class="bulk-action-bar" id="bulkActionBar">
+        <div class="bulk-info">
+            <i class="fa-solid fa-circle-info" style="color: #38bdf8; margin-right: 6px;"></i>
+            <span id="selectedCount">0</span> row(s) selected
+        </div>
+        <div class="bulk-buttons">
+            <form id="bulkApproveForm" th:action="@{/manager/timesheet/bulk-approve}" method="POST" style="display:inline;">
+                <input type="hidden" name="selectedIds" id="bulkApproveIds">
+                <button type="submit" class="btn approve-btn"><i class="fa-solid fa-check"></i> Bulk Approve</button>
+            </form>
+            <form id="bulkRejectForm" th:action="@{/manager/timesheet/bulk-reject}" method="POST" style="display:inline;">
+                <input type="hidden" name="selectedIds" id="bulkRejectIds">
+                <button type="submit" class="btn reject-btn"><i class="fa-solid fa-xmark"></i> Bulk Reject</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Live Data Grid Matrix -->
+    <div class="table-box">
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">
+                            <input type="checkbox" id="selectAll" class="custom-checkbox">
+                        </th>
+                        <th>Employee</th>
+                        <th>Project</th>
+                        <th>Task</th>
+                        <th>Work Date</th>
+                        <th>Hours Worked</th>
+                        <th>Remarks (Click to View)</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="timesheetTableBody">
+                    <!-- Safe handling of empty states -->
+                    <tr th:if="${timesheets == null || timesheets.isEmpty()}">
+                        <td colspan="9" style="text-align: center; color: #94a3b8; font-style: italic; padding: 40px;">No timesheets entries available for review.</td>
+                    </tr>
+                    <tr th:each="t : ${timesheets}">
+                        <td style="text-align: center;">
+                            <input type="checkbox" th:if="${#strings.toUpperCase(t.status) == 'PENDING'}" 
+                                   th:value="${t.timesheetId}" class="row-checkbox custom-checkbox">
+                        </td>
+                        <td style="font-weight: 500; color: #0f172a;" th:text="${t.employee != null ? t.employee.employeeName : 'Unknown'}">Jane Doe</td>
+                        <td th:text="${t.project != null ? t.project.projectName : 'N/A'}">Alpha Platform</td>
+                        <td th:text="${t.task != null ? t.task.taskName : 'N/A'}">Backend Optimization</td>
+                        <td th:text="${t.workDate}">2026-07-06</td>
+                        <td>
+                            <span style="font-weight: 600;" th:text="${t.hoursWorked}">8.00</span> 
+                            <span style="color: #94a3b8; font-size: 12px;">hrs</span>
+                        </td>
+                        <!-- Dynamic arguments passed into JS using Thymeleaf structural literal bracket system -->
+                        <td class="remarks-clickable" th:text="${t.remarks != null && !t.remarks.isEmpty() ? t.remarks : 'No Remarks Provided'}" 
+                            th:data-id="${t.timesheetId}"
+                            th:data-name="${t.employee != null ? t.employee.employeeName : 'Unknown'}"
+                            th:data-remarks="${t.remarks}"
+                            th:data-status="${#strings.toUpperCase(t.status)}"
+                            onclick="handleModalOpenClick(this)">
+                            Refactored authentication layers
+                        </td>
+                        <td>
+                            <span class="badge" 
+                                  th:classappend="${#strings.toLowerCase(t.status)}" 
+                                  th:text="${t.status}">
+                                PENDING
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group" th:if="${#strings.toUpperCase(t.status) == 'PENDING'}">
+                                <a th:href="@{/manager/timesheet/approve/{id}(id=${t.timesheetId})}" class="btn approve-btn">
+                                    <i class="fa-solid fa-check"></i> Approve
+                                </a>
+                                <a th:href="@{/manager/timesheet/reject/{id}(id=${t.timesheetId})}" class="btn reject-btn">
+                                    <i class="fa-solid fa-xmark"></i> Reject
+                                </a>
+                            </div>
+                            <span class="txt-muted" th:unless="${#strings.toUpperCase(t.status) == 'PENDING'}">
+                                Processed
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Review & Feedback Popup Modal Overlay Container -->
+<div class="modal-overlay" id="reviewModal">
+    <div class="modal-window">
+        <div class="modal-header">
+            <h3 id="modalEmployeeName">Review Timesheet Entry</h3>
+            <button class="modal-close" onclick="closeReviewModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <label>Employee Submission Remarks</label>
+            <p id="modalRemarks">Remarks details load here...</p>
+            
+            <form id="modalActionForm" method="POST" action="">
+                <label for="managerComment">Review Comments / Rejection Reasoning</label>
+                <textarea id="managerComment" name="comment" placeholder="Provide context, operational adjustment logs, or feedback parameters here..."></textarea>
+                
+                <div class="modal-footer" id="modalFooterActions">
+                    <!-- Dynamic evaluation buttons are injected here -->
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Dynamic Live Filtering System
+    document.getElementById('tableSearch').addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#timesheetTableBody tr');
+        
+        rows.forEach(row => {
+            // Guard clause for empty message state row
+            if(row.children.length < 4) return;
+            
+            const employeeName = row.children[1].textContent.toLowerCase();
+            const projectName = row.children[2].textContent.toLowerCase();
+            const taskName = row.children[3].textContent.toLowerCase();
+            
+            if (employeeName.includes(query) || projectName.includes(query) || taskName.includes(query)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+
+    // 2. Multi-Select Bulk Actions Logic Matrix
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const bulkActionBar = document.getElementById('bulkActionBar');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    const bulkApproveIdsInput = document.getElementById('bulkApproveIds');
+    const bulkRejectIdsInput = document.getElementById('bulkRejectIds');
+
+    function updateBulkActionBar() {
+        const checkedBoxes = document.querySelectorAll('.row-checkbox:checked');
+        const count = checkedBoxes.length;
+        
+        if (count > 0) {
+            bulkActionBar.style.display = "flex";
+            selectedCountSpan.textContent = count;
+            
+            const ids = Array.from(checkedBoxes).map(cb => cb.value).join(',');
+            bulkApproveIdsInput.value = ids;
+            bulkRejectIdsInput.value = ids;
+        } else {
+            bulkActionBar.style.display = "none";
+        }
+    }
+
+    if(selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            const activeRowCheckboxes = document.querySelectorAll('.row-checkbox');
+            activeRowCheckboxes.forEach(cb => {
+                if (cb.closest('tr').style.display !== "none") {
+                    cb.checked = selectAllCheckbox.checked;
+                }
+            });
+            updateBulkActionBar();
+        });
+    }
+
+    // Attach listener dynamically using delegation to catch layout adjustments safely
+    document.getElementById('timesheetTableBody').addEventListener('change', function(e) {
+        if(e.target && e.target.classList.contains('row-checkbox')) {
+            updateBulkActionBar();
+        }
+    });
+
+    // 3. Client-Side Export Pipeline Layout Configuration
+    function exportTableToCSV(filename) {
+        let csv = [];
+        const rows = document.querySelectorAll("table tr");
+        
+        for (let i = 0; i < rows.length; i++) {
+            let row = [], cols = rows[i].querySelectorAll("td, th");
+            if(cols.length <= 1) continue; // Skip empty row fallback
+            
+            for (let j = 1; j < cols.length - 1; j++) {
+                let cleanText = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, "").replace(/"/g, '""');
+                row.push('"' + cleanText + '"');
+            }
+            csv.push(row.join(","));
+        }
+
+        let csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+        let downloadLink = document.createElement("a");
+        downloadLink.download = filename;
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    }
+
+    // 4. Modal Window Review Handler Sub-routines
+    const modalOverlay = document.getElementById('reviewModal');
+    const modalEmployeeName = document.getElementById('modalEmployeeName');
+    const modalRemarks = document.getElementById('modalRemarks');
+    const modalFooterActions = document.getElementById('modalFooterActions');
+    const modalActionForm = document.getElementById('modalActionForm');
+
+    function handleModalOpenClick(element) {
+        const id = element.getAttribute('data-id');
+        const name = element.getAttribute('data-name');
+        const remarks = element.getAttribute('data-remarks');
+        const status = element.getAttribute('data-status');
+        openReviewModal(id, name, remarks, status);
+    }
+
+    function openReviewModal(timesheetId, employee, remarks, status) {
+        modalEmployeeName.textContent = "Review: " + employee;
+        modalRemarks.textContent = (remarks && remarks.trim() !== 'null' && remarks.trim() !== '') ? remarks : 'No remarks recorded for this submission.';
+        modalFooterActions.innerHTML = '';
+        
+        if(status === 'PENDING') {
+            document.getElementById('managerComment').style.display = "block";
+            document.querySelector('label[for="managerComment"]').style.display = "block";
+            
+            modalFooterActions.innerHTML = `
+                <button type="button" class="btn reject-btn" onclick="submitModalAction('reject', ${timesheetId})"><i class="fa-solid fa-xmark"></i> Reject</button>
+                <button type="button" class="btn approve-btn" onclick="submitModalAction('approve', ${timesheetId})"><i class="fa-solid fa-check"></i> Approve</button>
+            `;
+        } else {
+            document.getElementById('managerComment').style.display = "none";
+            document.querySelector('label[for="managerComment"]').style.display = "none";
+            modalFooterActions.innerHTML = `<span class="txt-muted">This entry has already been processed (${status}).</span>`;
+        }
+        
+        modalOverlay.style.display = "flex";
+    }
+
+    function closeReviewModal() {
+        modalOverlay.style.display = "none";
+        document.getElementById('managerComment').value = '';
+    }
+
+    function submitModalAction(actionType, timesheetId) {
+        modalActionForm.action = `/manager/timesheet/${actionType}/${timesheetId}`;
+        modalActionForm.submit();
+    }
+</script>
+
+</body>
+</html>

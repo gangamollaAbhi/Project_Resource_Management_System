@@ -70,6 +70,9 @@ public class EmployeeServiceImpl implements IEmployeeService {
                             generatedPassword));
 
             userRepository.save(user);
+            
+            
+            System.out.println("Sending email to: " + employee.getEmail());
 
             emailService.sendEmployeeCredentials(
                     employee.getEmail(),
