@@ -18,14 +18,16 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     long countByStatus(String status);
 
     Optional<Employee> findByEmail(String email);
-    
- // Custom query to handle keyword searching AND optional department filtering
+
+    // ADD THIS METHOD
+    List<Employee> findByEmployeeIdIn(List<Long> employeeIds);
+
     @Query("SELECT e FROM Employee e WHERE " +
             "(:keyword IS NULL OR :keyword = '' OR LOWER(e.employeeName) LIKE LOWER(CONCAT('%', :keyword, '%'))) " +
             "AND (:department IS NULL OR :department = '' " +
             "OR e.department = :department " +
             "OR (:department = 'HR' AND (e.department = 'Human Resource' OR e.department = 'Human Resources')))")
-     List<Employee> searchEmployees(@Param("keyword") String keyword, 
-                                    @Param("department") String department);
- 
+    List<Employee> searchEmployees(@Param("keyword") String keyword,
+                                   @Param("department") String department);
+
 }

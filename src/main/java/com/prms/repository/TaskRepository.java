@@ -11,24 +11,13 @@ import com.prms.entity.Task;
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
-    // Employee Tasks
     List<Task> findByEmployeeId(Long employeeId);
 
-    // Status
     List<Task> findByStatus(String status);
 
-    // Priority
     List<Task> findByPriority(String priority);
 
-    // ==========================
-    // Admin Dashboard
-    // ==========================
-
     long countByStatus(String status);
-
-    // ==========================
-    // Employee Dashboard
-    // ==========================
 
     long countByEmployeeId(Long employeeId);
 
@@ -36,8 +25,15 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     long countByEmployeeIdAndDueDate(Long employeeId, LocalDate dueDate);
 
+    void deleteByProject_ProjectId(Long projectId);
+
     List<Task> findByEmployeeIdAndDueDateGreaterThanEqualOrderByDueDateAsc(
             Long employeeId,
             LocalDate dueDate);
 
+    List<Task> findByProject_ManagerId(Long managerId);
+
+    long countByProject_ManagerId(Long managerId);
+
+    long countByProject_ManagerIdAndStatus(Long managerId, String status);
 }
