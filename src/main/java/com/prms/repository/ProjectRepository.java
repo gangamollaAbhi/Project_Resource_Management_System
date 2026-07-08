@@ -1,12 +1,13 @@
 package com.prms.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.prms.entity.Project;
-import java.time.LocalDate;
+
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Long> {
 
@@ -23,12 +24,11 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     long countByManagerId(Long managerId);
 
     long countByManagerIdAndStatus(Long managerId, String status);
-    
+
     List<Project> findByManagerIdOrderByStartDateDesc(Long managerId);
-    
+
     List<Project> findByManagerIdOrderByProjectNameAsc(Long managerId);
-    
-    
+
     List<Project> findByManagerIdAndProjectId(Long managerId, Long projectId);
 
     List<Project> findByManagerIdAndStatus(Long managerId, String status);

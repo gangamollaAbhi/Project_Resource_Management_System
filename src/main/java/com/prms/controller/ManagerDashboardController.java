@@ -2,14 +2,16 @@ package com.prms.controller;
 
 import java.lang.ProcessBuilder.Redirect;
 import java.security.Principal;
+import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.prms.entity.Task;
 import com.prms.entity.User;
+import com.prms.repository.EmployeeRepository;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.UserRepository;
@@ -18,21 +20,26 @@ import com.prms.service.ITimesheetService_Manager;
 @Controller
 public class ManagerDashboardController {
 
-    private final UserRepository userRepository;
-    private final ProjectRepository projectRepository;
-    private final TaskRepository taskRepository;
-    
-    private final ITimesheetService_Manager timesheetService_Manager;
+	private final UserRepository userRepository;
+	private final ProjectRepository projectRepository;
+	private final TaskRepository taskRepository;
+	private final EmployeeRepository employeeRepository;
+	private final ITimesheetService_Manager timesheetService_Manager;
 
-    public ManagerDashboardController(UserRepository userRepository,
-                                      ProjectRepository projectRepository,
-                                      TaskRepository taskRepository,
-                                      ITimesheetService_Manager timesheetService_Manager) {
-        this.userRepository = userRepository;
-        this.projectRepository = projectRepository;
-        this.taskRepository = taskRepository;
-        this.timesheetService_Manager=timesheetService_Manager;
-    }
+	public ManagerDashboardController(
+	        UserRepository userRepository,
+	        ProjectRepository projectRepository,
+	        TaskRepository taskRepository,
+	        EmployeeRepository employeeRepository,
+	        ITimesheetService_Manager timesheetService_Manager) {
+
+	    this.userRepository = userRepository;
+	    this.projectRepository = projectRepository;
+	    this.taskRepository = taskRepository;
+	    this.employeeRepository = employeeRepository;
+	    this.timesheetService_Manager = timesheetService_Manager;
+	}
+
 
     @GetMapping("/manager/dashboard")
     public String managerDashboard(Model model, Principal principal) {
@@ -93,10 +100,59 @@ public class ManagerDashboardController {
     	
     }
     
+
     @GetMapping("/reject/{id}")
     public String rejectTimesheet(@PathVariable Long id) {
     	timesheetService_Manager.rejectTimesheet(id);
         return "redirect:/manager/timesheet_approval";
     }
     
+
+    @GetMapping("/manager/profile")
+    public String managerProfile(Model model, Principal principal) {
+
+        User manager = userRepository
+                .findByEmailOrUsername(principal.getName(), principal.getName())
+                .orElse(null);
+
+        if (manager == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("manager", manager);
+
+        return "manager/manager-profile";
+    }
+    
+    @GetMapping("/manager/team-members")
+    public String teamMembers(Model model, Principal principal) {
+
+        User manager = userRepository
+                .findByEmailOrUsername(principal.getName(), principal.getName())
+                .orElse(null);
+
+        if (manager == null) {
+            return "redirect:/login";
+        }
+
+        Long managerId = manager.getId();
+        
+        System.out.println("Logged in User = " + principal.getName());
+        System.out.println("Manager ID = " + managerId);
+
+        List<Task> tasks = taskRepository.findByProject_ManagerId(managerId);
+
+        List<Long> employeeIds = tasks.stream()
+                .map(Task::getEmployeeId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+
+        model.addAttribute("employees",
+                employeeRepository.findByEmployeeIdIn(employeeIds));
+
+        return "manager/team-members";
+    }
+    
+
 }
