@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.prms.entity.Project;
-
+import java.time.LocalDate;
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Long> {
 
@@ -27,4 +27,19 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     List<Project> findByManagerIdOrderByStartDateDesc(Long managerId);
     
     List<Project> findByManagerIdOrderByProjectNameAsc(Long managerId);
+    
+    
+    List<Project> findByManagerIdAndProjectId(Long managerId, Long projectId);
+
+    List<Project> findByManagerIdAndStatus(Long managerId, String status);
+
+    List<Project> findByManagerIdAndStartDateBetween(
+            Long managerId,
+            LocalDate from,
+            LocalDate to);
+
+    List<Project> findByManagerIdAndProjectIdAndStatus(
+            Long managerId,
+            Long projectId,
+            String status);
 }

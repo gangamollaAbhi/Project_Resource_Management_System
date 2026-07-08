@@ -1,5 +1,6 @@
 package com.prms.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import com.prms.dto.ManagerReportDTO;
@@ -12,12 +13,34 @@ public interface IManagerReportService {
 
     ManagerReportDTO getDashboard(Long managerId);
 
-    List<Project> getProjects(Long managerId);
+    List<Project> getProjects(
+            Long managerId,
+            Long projectId,
+            String status,
+            LocalDate fromDate,
+            LocalDate toDate);
 
     List<ProjectMember> getProjectMembers(Long managerId);
 
-    List<Task> getTasks(Long managerId);
+    List<Task> getTasks(
+            Long managerId,
+            Long projectId,
+            String status,
+            LocalDate fromDate,
+            LocalDate toDate);
 
-    List<Timesheet> getPendingTimesheets(Long managerId);
+    List<Timesheet> getPendingTimesheets(
+            Long managerId,
+            Long projectId,
+            LocalDate fromDate,
+            LocalDate toDate);
+    
+    
+    ManagerReportDTO getFilteredDashboard(
+            Long managerId,
+            Long projectId,
+            String status,
+            LocalDate fromDate,
+            LocalDate toDate);
 
 }

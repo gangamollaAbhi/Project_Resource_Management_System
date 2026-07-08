@@ -20,6 +20,32 @@ body{background:#f4f7fc;font-family:'Segoe UI',sans-serif;margin:0}
 .hero{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff;border-radius:18px;padding:28px;margin-bottom:24px}
 .kpi{padding:20px;border-left:5px solid #2563eb}
 .kpi i{font-size:28px}
+/* ============================
+   Quick Actions
+============================ */
+
+.btn-lg {
+    padding: 14px 18px;
+    font-weight: 600;
+    transition: all .3s ease;
+}
+
+.btn-lg:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,.15);
+}
+
+.card {
+    transition: all .3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+}
+
+.btn i {
+    font-size: 1.1rem;
+}
 </style>
 </head>
 <body>
@@ -82,47 +108,43 @@ Soon
 <canvas id="utilizationChart" height="110"></canvas>
 </div>
 </div>
+<!-- Quick Actions -->
 <div class="col-lg-4">
-<div class="card p-4">
+    <div class="card border-0 shadow-lg rounded-4 h-100">
+        <div class="card-body p-4">
 
-<h5 class="fw-bold mb-3">
+            <h5 class="fw-bold text-dark mb-4">
+                <i class="bi bi-lightning-charge-fill text-warning me-2"></i>
+                Quick Actions
+            </h5>
 
-Quick Actions
+            <div class="d-grid gap-3">
 
-</h5>
+                <!-- Add Employee -->
+                <a th:href="@{/employees/add}"
+                   class="btn btn-primary btn-lg rounded-3 shadow-sm">
+                    <i class="bi bi-person-plus-fill me-2"></i>
+                    Add Employee
+                </a>
 
-<div class="d-grid gap-2">
+                <!-- Add Project -->
+                <a th:href="@{/admin/projects/add}"
+                   class="btn btn-success btn-lg rounded-3 shadow-sm">
+                    <i class="bi bi-folder-plus me-2"></i>
+                    Add New Project
+                </a>
 
-<a th:href="@{/employees/add}"
-   class="btn btn-primary">
+                <!-- Assign Task -->
+                <a th:href="@{/view/tasks/new}"
+                   class="btn btn-warning btn-lg rounded-3 shadow-sm text-dark fw-semibold">
+                    <i class="bi bi-list-check me-2"></i>
+                    Assign Task
+                </a>
 
-<i class="bi bi-person-plus-fill"></i>
+            </div>
 
-Add Employee
-
-</a>
-
-<button
-class="btn btn-success"
-disabled>
-
-<i class="bi bi-folder-plus"></i>
-
-Create Project
-
-<span class="badge bg-light text-dark ms-2">
-
-Soon
-
-</span>
-
-</button>
-
-<a th:href="@{/view/tasks/new}" class="btn btn-warning">Assign Task</a>
-
-</div>
-
-</div>
+        </div>
+    </div>
 </div>
 
 </div>

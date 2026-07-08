@@ -47,14 +47,23 @@ public class EmployeeController {
     @GetMapping
     public String viewEmployees(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String department, // ✅ Added department parameter
+            @RequestParam(required = false) String department,
             Model model) {
 
-        // 1. Fetch filtered records directly using both inputs
+        // Get employees
         List<Employee> employeeList = employeeService.getAllEmployees(keyword, department);
+
+        // Send employee list
         model.addAttribute("employees", employeeList);
 
-        // 2. Send selection states back to the UI so form values don't reset
+        // Active Employees Count
+        long activeEmployees = employeeList.stream()
+                .filter(emp -> "ACTIVE".equalsIgnoreCase(emp.getStatus()))
+                .count();
+
+        model.addAttribute("activeEmployees", activeEmployees);
+
+        // Search values
         model.addAttribute("selectedKeyword", keyword);
         model.addAttribute("selectedDept", department);
 
@@ -130,14 +139,21 @@ public class EmployeeController {
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "department", required = false) String department,
             Model model) {
-        
+
         List<Employee> employeeList = employeeService.getAllEmployees(keyword, department);
+
         model.addAttribute("employees", employeeList);
-        
+
+        long activeEmployees = employeeList.stream()
+                .filter(emp -> "ACTIVE".equalsIgnoreCase(emp.getStatus()))
+                .count();
+
+        model.addAttribute("activeEmployees", activeEmployees);
+
         model.addAttribute("selectedKeyword", keyword);
         model.addAttribute("selectedDept", department);
-        
-        return "employees/employee-list"; 
+
+        return "employees/employee-list";
     }
     
     @GetMapping("/deactivate/{id}")

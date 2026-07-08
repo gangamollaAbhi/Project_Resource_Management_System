@@ -36,8 +36,17 @@ body{margin:0;background:#f4f7fc}
     <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
     <a href="javascript:void(0)"><i class="bi bi-folder"></i>My Projects</a>
     <a href="javascript:void(0)"><i class="bi bi-people-fill"></i>Team Members</a>
-    <a href="javascript:void(0)"><i class="bi bi-clock-history"></i>Timesheets</a>
-    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+	
+	<a th:href="@{/manager/timesheet_approval}">
+	    <i class="bi bi-clock-history"></i> Timesheets
+	</a>
+	
+	<a th:href="@{/manager/reports}" class="sidebar-link">
+    <i class="fas fa-chart-line"></i>
+    <span>Reports</span>
+</a>
+	 
+	<a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
 </div>
 
 <div class="main-content">

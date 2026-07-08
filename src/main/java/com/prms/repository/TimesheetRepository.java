@@ -44,4 +44,21 @@ public interface TimesheetRepository extends JpaRepository<Timesheet, Long> {
                                            String status);
     
     List<Timesheet> findByProject_ManagerIdAndStatus(Long managerId, String status);
+    
+    
+    
+    List<Timesheet> findByProject_ManagerIdAndProject_ProjectId(
+            Long managerId,
+            Long projectId);
+
+    List<Timesheet> findByProject_ManagerIdAndWorkDateBetween(
+            Long managerId,
+            LocalDate from,
+            LocalDate to);
+
+    List<Timesheet> findByProject_ManagerIdAndProject_ProjectIdAndWorkDateBetween(
+            Long managerId,
+            Long projectId,
+            LocalDate from,
+            LocalDate to);
 }

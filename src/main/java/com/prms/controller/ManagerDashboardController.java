@@ -1,15 +1,19 @@
 package com.prms.controller;
 
+import java.lang.ProcessBuilder.Redirect;
 import java.security.Principal;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import com.prms.entity.User;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.UserRepository;
+import com.prms.service.ITimesheetService_Manager;
 
 @Controller
 public class ManagerDashboardController {
@@ -17,13 +21,17 @@ public class ManagerDashboardController {
     private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
     private final TaskRepository taskRepository;
+    
+    private final ITimesheetService_Manager timesheetService_Manager;
 
     public ManagerDashboardController(UserRepository userRepository,
                                       ProjectRepository projectRepository,
-                                      TaskRepository taskRepository) {
+                                      TaskRepository taskRepository,
+                                      ITimesheetService_Manager timesheetService_Manager) {
         this.userRepository = userRepository;
         this.projectRepository = projectRepository;
         this.taskRepository = taskRepository;
+        this.timesheetService_Manager=timesheetService_Manager;
     }
 
     @GetMapping("/manager/dashboard")
@@ -54,4 +62,41 @@ public class ManagerDashboardController {
 
         return "manager/manager-dashboard";
     }
+    
+    
+
+    @GetMapping("/manager/timesheet_approval")
+    public String timesheetApproval(Model model) {
+
+        model.addAttribute("timesheets",
+        		timesheetService_Manager.getAllTimesheets());
+
+        model.addAttribute("totalTimesheets",
+        		timesheetService_Manager.getTotalTimesheets());
+
+        model.addAttribute("pendingCount",
+        		timesheetService_Manager.getPendingTimesheets());
+
+        model.addAttribute("approvedCount",
+        		timesheetService_Manager.getApprovedTimesheets());
+
+        model.addAttribute("rejectedCount",
+        		timesheetService_Manager.getRejectedTimesheets());
+
+        return "timesheet_approval";
+    }
+    
+    @GetMapping("/approve/{id}")
+    public String approveTimesheet(@PathVariable Long id) {
+    	timesheetService_Manager.approveTimesheet(id);
+    	return "redirect:/manager/timesheet_approval";
+    	
+    }
+    
+    @GetMapping("/reject/{id}")
+    public String rejectTimesheet(@PathVariable Long id) {
+    	timesheetService_Manager.rejectTimesheet(id);
+        return "redirect:/manager/timesheet_approval";
+    }
+    
 }

@@ -41,4 +41,25 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     List<Task> findByProject_ManagerIdAndStatus(Long managerId, String status);
     
+    
+    List<Task> findByProject_ManagerIdAndProject_ProjectId(
+            Long managerId,
+            Long projectId);
+
+    List<Task> findByProject_ManagerIdAndProject_ProjectIdAndStatus(
+            Long managerId,
+            Long projectId,
+            String status);
+
+    List<Task> findByProject_ManagerIdAndDueDateBetween(
+            Long managerId,
+            LocalDate from,
+            LocalDate to);
+
+    List<Task> findByProject_ManagerIdAndProject_ProjectIdAndDueDateBetween(
+            Long managerId,
+            Long projectId,
+            LocalDate from,
+            LocalDate to);
+    
 }

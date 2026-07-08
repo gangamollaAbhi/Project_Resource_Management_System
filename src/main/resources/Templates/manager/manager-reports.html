@@ -15,6 +15,10 @@
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -36,15 +40,15 @@ top:0;
 
 left:0;
 
-width:250px;
+width:260px;
 
 height:100vh;
 
-background:#1f2937;
+background:linear-gradient(180deg,#0f172a,#1e293b);
 
-padding-top:20px;
+overflow-y:auto;
 
-overflow:auto;
+box-shadow:5px 0 18px rgba(0,0,0,.15);
 
 }
 
@@ -60,29 +64,38 @@ margin-bottom:30px;
 
 .sidebar a{
 
-display:block;
+display:flex;
 
-color:white;
+align-items:center;
 
-padding:14px 25px;
+gap:12px;
+
+padding:15px 24px;
+
+color:#cbd5e1;
 
 text-decoration:none;
 
 transition:.3s;
 
+font-size:17px;
+
 }
 
-.sidebar a:hover{
+.sidebar a:hover,
+.sidebar a.active{
 
 background:#2563eb;
 
-padding-left:35px;
+color:white;
+
+padding-left:24px;
 
 }
 
 .content{
 
-margin-left:250px;
+margin-left:260px;
 
 padding:30px;
 
@@ -181,6 +194,38 @@ margin-top:35px;
 
 }
 
+
+.sidebar-header{
+
+    padding:25px;
+
+    font-size:28px;
+
+    font-weight:700;
+
+    color:white;
+
+    border-bottom:1px solid rgba(255,255,255,.12);
+
+    text-align:center;
+
+}
+
+.sidebar-header i{
+
+color:white;
+
+margin-right:10px;
+
+}
+
+.btn{
+
+border-radius:10px;
+
+font-weight:600;
+
+padding:10px 18px;
 </style>
 
 </head>
@@ -189,40 +234,37 @@ margin-top:35px;
 
 <div class="sidebar">
 
-<h3>PRMS</h3>
+<div class="sidebar-header">
+    <i class="fa-solid fa-cubes"></i>PRMS
+</div>
 
 <a th:href="@{/manager/dashboard}">
-<i class="fa-solid fa-gauge"></i>
-Dashboard
+    <i class="fa-solid fa-chart-line"></i> Dashboard
 </a>
 
-<a href="#">
-<i class="fa-solid fa-folder"></i>
-Projects
+<a th:href="@{/view/tasks}">
+    <i class="fa-solid fa-list-check"></i> Tasks
 </a>
 
-<a href="#">
-<i class="fa-solid fa-list-check"></i>
-Tasks
+<a href="javascript:void(0)">
+    <i class="bi bi-folder"></i> My Projects
 </a>
 
-<a href="#">
-<i class="fa-solid fa-clock"></i>
-Timesheets
+<a href="javascript:void(0)">
+    <i class="bi bi-people-fill"></i> Team Members
 </a>
 
-<a class="bg-primary"
+<a th:href="@{/manager/timesheet_approval}">
+    <i class="bi bi-clock-history"></i> Timesheets
+</a>
+
+<a class="active"
    th:href="@{/manager/reports}">
-
-<i class="fa-solid fa-chart-column"></i>
-
-Reports
-
+    <i class="fas fa-chart-line"></i> Reports
 </a>
 
 <a th:href="@{/logout}">
-<i class="fa-solid fa-right-from-bracket"></i>
-Logout
+    <i class="fa-solid fa-right-from-bracket"></i> Logout
 </a>
 
 </div>
@@ -251,7 +293,7 @@ Welcome,
 
 <div>
 
-<div class="d-flex gap-2">
+<div class="d-flex gap-2 mb-3 justify-content-end">
 
 <a class="btn btn-success"
    th:href="@{/manager/reports/export/projects/excel}">
@@ -517,95 +559,114 @@ th:text="${dashboard.completionPercentage}+' %'">
 </div>
 
 
-<div class="filter-box">
+<form th:action="@{/manager/reports}" method="get">
 
-<h5 class="mb-4">
+    <div class="filter-box">
 
-<i class="fa-solid fa-filter"></i>
+        <h5 class="mb-4">
+            <i class="fa-solid fa-filter"></i>
+            Report Filters
+        </h5>
 
-Report Filters
+        <div class="row">
 
-</h5>
+            <div class="col-md-3">
 
-<div class="row">
+                <label>Project</label>
 
-<div class="col-md-3">
+                <select class="form-select" name="projectId">
 
-<label>Project</label>
+                    <option value="">All Projects</option>
 
-<select class="form-select">
+                    <option
+                        th:each="p : ${projects}"
+                        th:value="${p.projectId}"
+                        th:text="${p.projectName}"
+                        th:selected="${projectId != null and projectId == p.projectId}">
+                    </option>
 
-<option>All Projects</option>
+                </select>
 
-<option th:each="p:${projects}"
+            </div>
 
-th:text="${p.projectName}">
+            <div class="col-md-3">
 
-</option>
+                <label>Status</label>
 
-</select>
+                <select class="form-select" name="status">
 
-</div>
+                    <option value="">All</option>
 
-<div class="col-md-3">
+                    <option value="PLANNED"
+                            th:selected="${status=='PLANNED'}">
+                        Planned
+                    </option>
 
-<label>Status</label>
+                    <option value="IN_PROGRESS"
+                            th:selected="${status=='IN_PROGRESS'}">
+                        In Progress
+                    </option>
 
-<select class="form-select">
+                    <option value="COMPLETED"
+                            th:selected="${status=='COMPLETED'}">
+                        Completed
+                    </option>
 
-<option>All</option>
+                    <option value="ON_HOLD"
+                            th:selected="${status=='ON_HOLD'}">
+                        On Hold
+                    </option>
 
-<option>PENDING</option>
+                </select>
 
-<option>IN_PROGRESS</option>
+            </div>
 
-<option>COMPLETED</option>
+            <div class="col-md-3">
 
-<option>BLOCKED</option>
+                <label>From</label>
 
-</select>
+                <input type="date"
+                       class="form-control"
+                       name="fromDate"
+                       th:value="${fromDate}">
 
-</div>
+            </div>
 
-<div class="col-md-3">
+            <div class="col-md-3">
 
-<label>From</label>
+                <label>To</label>
 
-<input type="date"
-class="form-control">
+                <input type="date"
+                       class="form-control"
+                       name="toDate"
+                       th:value="${toDate}">
 
-</div>
+            </div>
 
-<div class="col-md-3">
+        </div>
 
-<label>To</label>
+        <div class="mt-4">
 
-<input type="date"
-class="form-control">
+            <button class="btn btn-primary" type="submit">
 
-</div>
+                <i class="fa-solid fa-magnifying-glass"></i>
 
-</div>
+                Search
 
-<div class="mt-4">
+            </button>
 
-<button class="btn btn-primary">
+            <a th:href="@{/manager/reports}"
+               class="btn btn-secondary">
 
-<i class="fa-solid fa-magnifying-glass"></i>
+                Reset
 
-Search
+            </a>
 
-</button>
+        </div>
 
-<button class="btn btn-secondary">
+    </div>
 
-Reset
-
-</button>
-
-</div>
-
-</div>
+</form>
 
 
 <!-- Analytics Dashboard -->
@@ -1342,11 +1403,6 @@ Project Resource Management System
 
 </p>
 
-<p class="text-muted">
-
-Manager Reports Dashboard
-
-</p>
 
 </footer>
 
@@ -1367,7 +1423,6 @@ console.log("Reports Updated");
 },60000);
 
 </script>
-
 </body>
 
 </html>
