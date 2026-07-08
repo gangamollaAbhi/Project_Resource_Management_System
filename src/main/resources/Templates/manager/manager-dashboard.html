@@ -203,10 +203,7 @@ body{margin:0;background:#f4f7fc}
                             <td th:text="${task.project != null ? task.project.projectName : '-'}">Project</td>
                             <td th:text="${task.employeeId != null ? task.employeeId : '-'}">-</td>
                             <td><span class="badge bg-secondary" th:text="${task.status}">Status</span></td>
-<<<<<<< HEAD
-=======
-							
->>>>>>> 187e428e78926dacef7379ee4bf6a7a1c93ca98b
+
                         </tr>
 
                         <tr th:if="${myTasks == null || myTasks.isEmpty()}">
