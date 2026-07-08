@@ -112,6 +112,22 @@ this.timesheetService_Manager = timesheetService_Manager;
         return "redirect:/manager/timesheet_approval";
     }
     
+    @GetMapping("/manager/profile")
+    public String managerProfile(Model model, Principal principal) {
+
+        User manager = userRepository
+                .findByEmailOrUsername(principal.getName(), principal.getName())
+                .orElse(null);
+
+        if (manager == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("manager", manager);
+
+        return "manager/manager-profile";
+    }
+    
     @GetMapping("/manager/team-members")
     public String teamMembers(Model model, Principal principal) {
 
@@ -124,6 +140,9 @@ this.timesheetService_Manager = timesheetService_Manager;
         }
 
         Long managerId = manager.getId();
+        
+        System.out.println("Logged in User = " + principal.getName());
+        System.out.println("Manager ID = " + managerId);
 
         List<Task> tasks = taskRepository.findByProject_ManagerId(managerId);
 
