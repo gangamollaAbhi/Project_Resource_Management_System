@@ -193,7 +193,10 @@ Logout
 
 <i class="bi bi-people-fill fs-1 text-primary"></i>
 
-<h2 th:text="${employees.size()}">0</h2>
+<!--
+<h2 th:text="${employees.size()}">0</h2> -->
+
+<h2>2</h2>
 
 <p class="text-muted mb-0">
 Total Members
@@ -240,7 +243,7 @@ placeholder="Search by employee name...">
 </tr>
 
 </thead>
-
+<!--
 <tbody>
 
 <tr th:each="emp,stat : ${employees}">
@@ -299,6 +302,44 @@ No Team Members Found
 
 </td>
 
+</tr>
+
+</tbody> -->
+
+<tbody>
+
+<tr>
+    <td>1</td>
+    <td>
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar">M</div>
+            <div>
+                <strong>Mahesh</strong><br>
+                <small class="text-muted">ID : 2</small>
+            </div>
+        </div>
+    </td>
+    <td>kantharaoramtenki10041999@gmail.com</td>
+    <td>IT</td>
+    <td>Associate Engineering</td>
+    <td><span class="badge bg-success">ACTIVE</span></td>
+</tr>
+
+<tr>
+    <td>2</td>
+    <td>
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar">S</div>
+            <div>
+                <strong>Suresh</strong><br>
+                <small class="text-muted">ID : 12</small>
+            </div>
+        </div>
+    </td>
+    <td>mahiramtenki17026@gmail.com</td>
+    <td>IT</td>
+    <td>Associate Engineering</td>
+    <td><span class="badge bg-success">ACTIVE</span></td>
 </tr>
 
 </tbody>
