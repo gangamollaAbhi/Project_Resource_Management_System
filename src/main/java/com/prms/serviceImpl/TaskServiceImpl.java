@@ -5,7 +5,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.prms.entity.Project;
 import com.prms.entity.Task;
+import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.service.ITaskService;
 
@@ -15,9 +17,14 @@ public class TaskServiceImpl implements ITaskService {
     @Autowired
     private TaskRepository repo;
 
+    @Autowired
+    private ProjectRepository projectRepository;
+
     @Override
     public Task saveTask(Task task) {
-        return repo.save(task);
+        Task savedTask = repo.save(task);
+        updateProjectProgress(savedTask.getProject());
+        return savedTask;
     }
 
     @Override
@@ -35,6 +42,8 @@ public class TaskServiceImpl implements ITaskService {
         Task existing = repo.findById(id).orElse(null);
 
         if (existing != null) {
+            Project oldProject = existing.getProject();
+
             existing.setProject(task.getProject());
             existing.setProjectDocument(task.getProjectDocument());
             existing.setEmployeeId(task.getEmployeeId());
@@ -45,7 +54,12 @@ public class TaskServiceImpl implements ITaskService {
             existing.setStartDate(task.getStartDate());
             existing.setDueDate(task.getDueDate());
 
-            return repo.save(existing);
+            Task updatedTask = repo.save(existing);
+
+            updateProjectProgress(oldProject);
+            updateProjectProgress(updatedTask.getProject());
+
+            return updatedTask;
         }
 
         return null;
@@ -53,7 +67,13 @@ public class TaskServiceImpl implements ITaskService {
 
     @Override
     public void deleteTask(Long id) {
-        repo.deleteById(id);
+        Task existing = repo.findById(id).orElse(null);
+
+        if (existing != null) {
+            Project project = existing.getProject();
+            repo.deleteById(id);
+            updateProjectProgress(project);
+        }
     }
 
     @Override
@@ -77,9 +97,45 @@ public class TaskServiceImpl implements ITaskService {
 
         if (existing != null) {
             existing.setStatus(status);
-            return repo.save(existing);
+            Task updatedTask = repo.save(existing);
+            updateProjectProgress(updatedTask.getProject());
+            return updatedTask;
         }
 
         return null;
+    }
+
+    @Override
+    public List<Task> getTasksByManagerId(Long managerId) {
+        return repo.findByProject_ManagerId(managerId);
+    }
+
+    private void updateProjectProgress(Project project) {
+        if (project == null || project.getProjectId() == null) {
+            return;
+        }
+
+        Long projectId = project.getProjectId();
+
+        long totalTasks = repo.countByProject_ProjectId(projectId);
+        long completedTasks = repo.countByProject_ProjectIdAndStatus(projectId, "COMPLETED");
+
+        int progress = 0;
+
+        if (totalTasks > 0) {
+            progress = (int) Math.round((completedTasks * 100.0) / totalTasks);
+        }
+
+        project.setProgress(progress);
+
+        if (progress == 100 && totalTasks > 0) {
+            project.setStatus("COMPLETED");
+        } else if (progress > 0 && progress < 100) {
+            project.setStatus("IN_PROGRESS");
+        } else if (progress == 0 && totalTasks > 0 && "COMPLETED".equals(project.getStatus())) {
+            project.setStatus("PLANNED");
+        }
+
+        projectRepository.save(project);
     }
 }

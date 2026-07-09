@@ -7,7 +7,6 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.UserDetailsPasswordService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -18,10 +17,8 @@ public class SecurityConfig {
     private final CustomAuthenticationSuccessHandler successHandler;
     private final CustomUserDetailsService customUserDetailsService;
 
-    public SecurityConfig(
-            CustomAuthenticationSuccessHandler successHandler,
-            CustomUserDetailsService customUserDetailsService) {
-
+    public SecurityConfig(CustomAuthenticationSuccessHandler successHandler,
+                          CustomUserDetailsService customUserDetailsService) {
         this.successHandler = successHandler;
         this.customUserDetailsService = customUserDetailsService;
     }
@@ -33,12 +30,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(customUserDetailsService);
-
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
-
         return provider;
     }
 
@@ -60,13 +53,14 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**",
                                 "/webjars/**",
-                                "/view/**",
-                                "/api/**"
+                                "/uploads/**"
                         ).permitAll()
 
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/manager/**").hasRole("PROJECT_MANAGER")
                         .requestMatchers("/employee/**").hasRole("EMPLOYEE")
+                        .requestMatchers("/view/tasks/**").hasAnyRole("ADMIN", "PROJECT_MANAGER", "EMPLOYEE")
+                        .requestMatchers("/api/**").authenticated()
 
                         .anyRequest().authenticated()
                 )

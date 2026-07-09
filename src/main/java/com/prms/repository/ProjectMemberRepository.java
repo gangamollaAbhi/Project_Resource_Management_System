@@ -12,6 +12,8 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, Lo
 
     List<ProjectMember> findByProject_ProjectId(Long projectId);
 
+    List<ProjectMember> findByUser_Id(Long userId);
+
     void deleteByProject_ProjectId(Long projectId);
 
 

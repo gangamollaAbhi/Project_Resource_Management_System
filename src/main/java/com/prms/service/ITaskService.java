@@ -1,6 +1,7 @@
 package com.prms.service;
 
 import java.util.List;
+
 import com.prms.entity.Task;
 
 public interface ITaskService {
@@ -22,4 +23,6 @@ public interface ITaskService {
     List<Task> getTasksByPriority(String priority);
 
     Task updateTaskStatus(Long id, String status);
+
+    List<Task> getTasksByManagerId(Long managerId);
 }
