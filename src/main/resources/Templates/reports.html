@@ -1,592 +1,562 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRMS | Reports</title>
 
-<title>Reports | PRMS</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-
+:root{
+  --bg:#060b18;
+  --surface:rgba(17,25,45,.62);
+  --surface-solid:#101a30;
+  --field-bg:rgba(255,255,255,.03);
+  --border:rgba(148,163,184,.12);
+  --border-soft:rgba(148,163,184,.07);
+  --accent-1:#22d3ee;
+  --accent-2:#6366f1;
+  --accent-grad:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+  --success:#34d399;
+  --warning:#fbbf24;
+  --danger:#fb7185;
+  --text:#e7ecfb;
+  --text-dim:#8a95bd;
+  --text-faint:#5a6690;
+  --radius:18px;
+}
+*{box-sizing:border-box;font-family:'Inter',sans-serif}
+h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
 body{
-    background:#f4f6f9;
-    font-family:'Segoe UI',sans-serif;
+  margin:0;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(99,102,241,.18), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(34,211,238,.12), transparent 45%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
 }
 
-.page-header{
-    background:linear-gradient(135deg,#2563eb,#60a5fa);
-    color:white;
-    padding:35px;
-    border-radius:18px;
-    margin-bottom:25px;
-    box-shadow:0 10px 30px rgba(0,0,0,.15);
+/* ---------- Sidebar (shared) ---------- */
+.sidebar{
+  position:fixed;left:0;top:0;width:260px;height:100vh;
+  background:linear-gradient(180deg,#0b1120,#0a0f1e 55%,#080c18);
+  border-right:1px solid var(--border-soft);
+  color:#fff;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+  /* Firefox scrollbar */
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
+}
+.sidebar-header{
+  padding:26px 24px;font-size:22px;font-weight:800;letter-spacing:.5px;
+  border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:12px;
+}
+.sidebar-header .mark{
+  width:38px;height:38px;border-radius:11px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:#04121c;
+  box-shadow:0 0 22px rgba(34,211,238,.45);
+}
+.sidebar-header .sub{display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;color:var(--text-faint);margin-top:1px}
+.nav-group{
+  padding:18px 14px;flex:1;overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
+}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-faint);padding:8px 12px 6px}
+.sidebar a{
+  display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+  color:var(--text-dim);text-decoration:none;border-radius:12px;font-size:14.5px;font-weight:500;
+  position:relative;transition:.2s ease;
+}
+.sidebar a i{width:18px;text-align:center;font-size:15px}
+.sidebar a:hover{background:rgba(148,163,184,.08);color:#fff}
+.sidebar a.active{
+  background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(99,102,241,.10));
+  color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.25);
+}
+.sidebar a.active::before{
+  content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
+  background:var(--accent-grad);
+}
+.sidebar a.disabled{opacity:.45;cursor:not-allowed}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border-soft)}
+.menu-toggle{display:none}
+
+/* ---------- Sidebar scrollbar (WebKit) ---------- */
+.sidebar::-webkit-scrollbar,
+.nav-group::-webkit-scrollbar{
+  width:6px;
+}
+.sidebar::-webkit-scrollbar-track,
+.nav-group::-webkit-scrollbar-track{
+  background:transparent;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.nav-group::-webkit-scrollbar-thumb{
+  background:rgba(34,211,238,.3);
+  border-radius:8px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover,
+.nav-group::-webkit-scrollbar-thumb:hover{
+  background:rgba(34,211,238,.55);
 }
 
-.card{
-    border:none;
-    border-radius:18px;
-    box-shadow:0 5px 18px rgba(0,0,0,.08);
-    transition:.3s;
-}
+/* ---------- Main ---------- */
+.prms-main{margin-left:260px;padding:22px 28px 40px;max-width:1500px}
 
-.card:hover{
-    transform:translateY(-5px);
-    box-shadow:0 15px 30px rgba(0,0,0,.12);
-}
+.mobile-topbar{display:none}
 
-.stat-card{
-    padding:25px;
+/* ---------- Hero ---------- */
+.prms-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#0e1730,#0a1128 60%,#0c1730);
+  border:1px solid var(--border);color:var(--text);padding:30px 32px;
+  border-radius:var(--radius);margin-bottom:24px;
 }
+.prms-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 15%, rgba(34,211,238,.16), transparent 55%);
+  pointer-events:none;
+}
+.prms-hero h2,.prms-hero p,.prms-hero .btn{position:relative;z-index:1}
+.prms-hero p{color:var(--text-dim)}
+.prms-hero .btn-light{
+  background:var(--accent-grad);border:none;color:#04121c;font-weight:700;
+  border-radius:11px;transition:.2s ease;
+}
+.prms-hero .btn-light:hover{box-shadow:0 10px 24px rgba(34,211,238,.35);transform:translateY(-2px);color:#04121c}
 
+/* ---------- Cards ---------- */
+.prms-card,.prms-stat-card{
+  background:var(--surface);border-radius:var(--radius);box-shadow:none;
+  padding:22px;border:1px solid var(--border);backdrop-filter:blur(16px);
+}
+.prms-stat-card{position:relative;overflow:hidden;transition:transform .25s ease, box-shadow .25s ease}
+.prms-stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-grad);opacity:.85;
+}
+.prms-stat-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.prms-stat-card h6{color:var(--text-faint);font-size:12px;text-transform:uppercase;letter-spacing:.3px;font-weight:600;margin-bottom:8px}
+.prms-stat-card h2{font-family:'JetBrains Mono',monospace;font-size:26px;margin:0;font-weight:700}
 .stat-icon{
-    width:60px;
-    height:60px;
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:white;
-    font-size:28px;
+  width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
 }
+.bg-blue{background:rgba(99,102,241,.16);color:#a5b4fc}
+.bg-green{background:rgba(52,211,153,.16);color:#6ee7b7}
+.bg-orange{background:rgba(251,191,36,.16);color:#fcd34d}
+.bg-purple{background:rgba(192,132,252,.16);color:#e9d5ff}
 
-.bg-blue{
-    background:#2563eb;
+/* ---------- Report action cards ---------- */
+.report-card{padding:26px;text-align:center;transition:transform .25s ease, box-shadow .25s ease}
+.report-card:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.report-card .report-icon{
+  width:68px;height:68px;border-radius:16px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.2);color:var(--accent-1);font-size:30px;
 }
-
-.bg-green{
-    background:#16a34a;
-}
-
-.bg-orange{
-    background:#ea580c;
-}
-
-.bg-purple{
-    background:#7c3aed;
-}
-
-.report-card{
-    padding:25px;
-}
-
-.report-card i{
-    font-size:45px;
-    color:#2563eb;
-}
-
-.table th{
-    font-weight:600;
-}
+.report-card h4{font-size:17px;font-weight:700;margin-bottom:4px}
+.report-card p{color:var(--text-faint);font-size:13px;margin-bottom:18px}
+.report-card .btn-group-report{display:flex;gap:8px;justify-content:center}
 
 .btn-download{
-    border-radius:20px;
-    padding:4px 12px;
-    font-size:13px;
-    font-weight:500;
+  border-radius:20px;padding:7px 16px;font-size:13px;font-weight:600;border:none;
+  display:inline-flex;align-items:center;gap:6px;transition:.2s ease;
+}
+.btn-download.btn-primary{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#04121c;box-shadow:0 2px 10px rgba(34,211,238,.35)}
+.btn-download.btn-primary:hover{filter:brightness(1.08);box-shadow:0 6px 16px rgba(34,211,238,.5);transform:translateY(-2px);color:#04121c}
+.btn-download.btn-success{background:linear-gradient(135deg,#34d399,#10b981);color:#04160f;box-shadow:0 2px 10px rgba(52,211,153,.35)}
+.btn-download.btn-success:hover{filter:brightness(1.08);box-shadow:0 6px 16px rgba(52,211,153,.5);transform:translateY(-2px);color:#04160f}
+
+/* ---------- Card header ---------- */
+.prms-card-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;
+  border-bottom:1px solid var(--border-soft);
+}
+.prms-card-header i{color:var(--accent-1);font-size:19px}
+.prms-card-header h4{font-size:16.5px;font-weight:700;margin:0}
+
+/* ---------- Table ---------- */
+.table{color:var(--text);vertical-align:middle;margin-bottom:0}
+.table thead{background:rgba(255,255,255,.03)}
+.table thead th{
+  color:var(--text-faint);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;
+  border-bottom:1px solid var(--border);padding:14px 10px;white-space:nowrap;
+}
+.table tbody td{border-bottom:1px solid var(--border-soft);padding:14px 10px;font-size:13.5px;white-space:nowrap}
+.table-hover tbody tr:hover{background:rgba(34,211,238,.05)}
+.table tbody tr:last-child td{border-bottom:none}
+
+/* ---------- Table horizontal scroll wrapper ---------- */
+.table-responsive{
+  border-radius:14px;
+  border:1px solid var(--border-soft);
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.table-responsive table{min-width:640px}
+
+.table-responsive{
+  scrollbar-width:thin;
+  scrollbar-color:var(--accent-1) rgba(255,255,255,.04);
+}
+.table-responsive::-webkit-scrollbar{height:11px;width:11px}
+.table-responsive::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:0 0 14px 14px}
+.table-responsive::-webkit-scrollbar-thumb{
+  background:var(--accent-grad);border-radius:8px;border:2px solid transparent;background-clip:padding-box;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(135deg,#67e8f9,#818cf8);background-clip:padding-box;
 }
 
-</style>
+.badge{font-weight:600;letter-spacing:.2px;border:1px solid transparent;padding:6px 12px;border-radius:8px}
+.bg-success{background-color:rgba(52,211,153,.16)!important;color:#6ee7b7!important;border-color:rgba(52,211,153,.3)}
 
+.text-muted{color:var(--text-faint)!important}
+
+/* Page-level scrollbar */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
+
+@media(max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .prms-main{margin-left:0;padding:16px}
+  .menu-toggle{display:flex}
+  .mobile-topbar{
+    display:flex;align-items:center;gap:12px;margin-bottom:16px;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 16px;backdrop-filter:blur(16px);
+  }
+  .mobile-topbar strong{font-size:14.5px}
+}
+</style>
 </head>
 
 <body>
 
-<div class="container-fluid p-4">
-
-<div class="page-header">
-
-<div class="d-flex justify-content-between align-items-center">
-
-<div>
-
-<h2>
-<i class="bi bi-bar-chart-line-fill"></i>
-Reports Dashboard
-</h2>
-
-<p class="mb-0">
-Generate and download project reports
-</p>
-
-</div>
-
-<a th:href="@{/employee/dashboard}"
-class="btn btn-light">
-
-<i class="bi bi-arrow-left-circle"></i>
-
-Back to Dashboard
-
-</a>
-
-</div>
-
-</div>
-
-<!-- Summary -->
-
-<div class="row g-4 mb-4">
-
-<div class="col-lg-3">
-
-<div class="card stat-card">
-
-<div class="d-flex justify-content-between">
-
-<div>
-
-<h6>Total Employees</h6>
-
-<h2 th:text="${totalEmployees!=null?totalEmployees:0}">
-0
-</h2>
-
-</div>
-
-<div class="stat-icon bg-blue">
-
-<i class="bi bi-people-fill"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-3">
-
-<div class="card stat-card">
-
-<div class="d-flex justify-content-between">
-
-<div>
-
-<h6>Total Projects</h6>
-
-<h2 th:text="${totalProjects!=null?totalProjects:0}">
-0
-</h2>
-
-</div>
-
-<div class="stat-icon bg-green">
-
-<i class="bi bi-folder-fill"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-3">
-
-<div class="card stat-card">
-
-<div class="d-flex justify-content-between">
-
-<div>
-
-<h6>Total Tasks</h6>
-
-<h2 th:text="${totalTasks!=null?totalTasks:0}">
-0
-</h2>
-
-</div>
-
-<div class="stat-icon bg-orange">
-
-<i class="bi bi-list-check"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-3">
-
-<div class="card stat-card">
-
-<div class="d-flex justify-content-between">
-
-<div>
-
-<h6>Timesheets</h6>
-
-<h2 th:text="${totalTimesheets!=null?totalTimesheets:0}">
-0
-</h2>
-
-</div>
-
-<div class="stat-icon bg-purple">
-
-<i class="bi bi-clock-history"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- Report Cards -->
-
-<div class="row g-4">
-
-<div class="col-lg-3">
-
-<div class="card report-card text-center">
-
-<i class="bi bi-people-fill"></i>
-
-<h4 class="mt-3">
-Employee Report
-</h4>
-
-<p class="text-muted">
-Complete employee details.
-</p>
-
-<a th:href="@{/admin/reports/employees/pdf}"
-   class="btn btn-primary btn-sm btn-download">
-    <i class="bi bi-file-earmark-pdf"></i> PDF
-</a>
-
-<a th:href="@{/admin/reports/employees/excel}"
-   class="btn btn-success btn-sm btn-download">
-    <i class="bi bi-file-earmark-excel"></i> Excel
-</a>
-
-</div>
-
-</div>
-
-<div class="col-lg-3">
-
-<div class="card report-card text-center">
-
-<i class="bi bi-folder-fill"></i>
-
-<h4 class="mt-3">
-Project Report
-</h4>
-
-<p class="text-muted">
-Project progress report.
-</p>
-
-<a th:href="@{/admin/reports/projects/pdf}"
-   class="btn btn-primary btn-sm btn-download">
-    <i class="bi bi-file-earmark-pdf"></i> PDF
-</a>
-
-<a th:href="@{/admin/reports/projects/excel}"
-   class="btn btn-success btn-sm btn-download">
-    <i class="bi bi-file-earmark-excel"></i> Excel
-</a>
-
-</div>
-
-</div>
-
-<div class="col-lg-3">
-
-<div class="card report-card text-center">
-
-<i class="bi bi-list-check"></i>
-
-<h4 class="mt-3">
-Task Report
-</h4>
-
-<p class="text-muted">
-Assigned task report.
-</p>
-
-<a th:href="@{/admin/reports/tasks/pdf}"
-   class="btn btn-primary btn-sm btn-download">
-    <i class="bi bi-file-earmark-pdf"></i> PDF
-</a>
-
-<a th:href="@{/admin/reports/tasks/excel}"
-   class="btn btn-success btn-sm btn-download">
-    <i class="bi bi-file-earmark-excel"></i> Excel
-</a>
-
-</div>
-
-</div>
-
-<div class="col-lg-3">
-
-<div class="card report-card text-center">
-
-<i class="bi bi-clock-history"></i>
-
-<h4 class="mt-3">
-Timesheet Report
-</h4>
-
-<p class="text-muted">
-Employee work hours.
-</p>
-
-<a th:href="@{/admin/reports/timesheets/pdf}"
-   class="btn btn-primary btn-sm btn-download">
-    <i class="bi bi-file-earmark-pdf"></i> PDF
-</a>
-
-<a th:href="@{/admin/reports/timesheets/excel}"
-   class="btn btn-success btn-sm btn-download">
-    <i class="bi bi-file-earmark-excel"></i> Excel
-</a>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- Recent Reports -->
-
-<div class="card mt-5">
-
-<div class="card-header bg-white">
-
-<h4>
-
-<i class="bi bi-file-earmark-bar-graph"></i>
-
-Recent Reports
-
-</h4>
-
-</div>
-
-<div class="card-body">
-
-<table class="table table-hover">
-
-<thead class="table-light">
-
-<tr>
-
-<th>Report Name</th>
-
-<th>Generated By</th>
-
-<th>Date</th>
-
-<th>Format</th>
-
-<th>Status</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr th:each="employee : ${employees}">
-
-<td th:text="${employee.employeeName}"></td>
-
-<td th:text="${employee.department}"></td>
-
-<td th:text="${employee.designation}"></td>
-
-<td th:text="${employee.role}"></td>
-
-<td>
-
-	<span class="badge bg-success"
-	      th:text="${employee.status}">
-	</span>
-
-	</td>
-
-	</tr>
-
-	</tbody>
-
-	</table>
-
+	<!-- ========================= SIDEBAR ========================= -->
+
+	<div class="sidebar" id="sidebar">
+	  <div class="sidebar-header">
+	    <div class="mark"><i class="fa-solid fa-cubes"></i></div>
+	    <div>PRMS<span class="sub">MISSION CONTROL</span></div>
+	  </div>
+	  <div class="nav-group">
+	    <div class="nav-label">Overview</div>
+	    <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+
+	    <div class="nav-label">Manage</div>
+	    <a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
+	    <a th:href="@{/admin/projects}"><i class="bi bi-folder"></i>Projects</a>
+	    <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
+
+	    <div class="nav-label">Insights</div>
+	    <a class="active" th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line-fill"></i>Reports</a>
+	    <a href="javascript:void(0)" class="disabled"><i class="bi bi-gear"></i>Settings<span class="badge bg-warning text-dark ms-auto" style="font-size:10px">Soon</span></a>
+	  </div>
+	  <div class="sidebar-footer">
+	    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+	  </div>
 	</div>
 
-	</div>
-
-	<!-- Project Report -->
-
-	<div class="card mt-4">
-
-	<div class="card mt-4">
-
-	<div class="card-header">
-
-	<h4>Project Report</h4>
-
-	</div>
-
-	<div class="card-body">
-
-	<table class="table table-hover">
-
-	<thead>
-
-	<tr>
-
-	<th>ID</th>
-
-	<th>Project</th>
-
-	<th>Status</th>
-
-	<th>Budget</th>
-
-	</tr>
-
-	</thead>
-
-	<tbody>
-
-	<tr th:each="project : ${projects}">
-
-	<td th:text="${project.projectId}"></td>
-
-	<td th:text="${project.projectName}"></td>
-
-	<td th:text="${project.status}"></td>
-
-	<td th:text="${project.budget}"></td>
-
-	</tr>
-
-	</tbody>
-
-	</table>
-
-	</div>
-
-	</div>
-
-	<div class="card mt-4">
-
-	<div class="card-header">
-
-	<h4>Task Report</h4>
-
-	</div>
-
-	<div class="card-body">
-
-	<table class="table">
-
-	<thead>
-
-	<tr>
-
-	<th>Task</th>
-
-	<th>Employee</th>
-
-	<th>Priority</th>
-
-	<th>Status</th>
-
-	</tr>
-
-	</thead>
-
-	<tbody>
-
-	<tr th:each="task : ${tasks}">
-
-	<td th:text="${task.title}"></td>
-
-	<td th:text="${task.assigneeName}"></td>
-
-	<td th:text="${task.priority}"></td>
-
-	<td th:text="${task.status}"></td>
-
-	</tr>
-
-	</tbody>
-
-	</table>
-
-	</div>
-
-	</div>
-
-	<div class="card mt-4">
-
-	<div class="card-header">
-
-	<h4>Timesheet Report</h4>
-
-	</div>
-
-	<div class="card-body">
-
-	<table class="table">
-
-	<thead>
-
-	<tr>
-
-	<th>Date</th>
-
-	<th>Employee</th>
-
-	<th>Hours</th>
-
-	<th>Status</th>
-
-	</tr>
-
-	</thead>
-
-	<tbody>
-
-	<tr th:each="time : ${timesheets}">
-
-	<td th:text="${time.workDate}"></td>
-
-	<td th:text="${time.employee != null ? time.employee.employeeName : 'N/A'}"></td>
-
-	<td th:text="${time.hoursWorked}"></td>
-
-	<td th:text="${time.status}"></td>
-
-	</tr>
-
-	</tbody>
-
-	</table>
-
-	</div>
-
-	</div>
-
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div class="prms-main">
+
+    <div class="mobile-topbar">
+        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:#fff;border:1px solid var(--border-soft)"><i class="bi bi-list"></i></button>
+        <strong>Reports</strong>
+    </div>
+
+    <div class="prms-hero">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="mb-2">
+                    <i class="bi bi-bar-chart-line-fill me-2"></i>Reports Dashboard
+                </h2>
+                <p class="mb-0">Generate and download project reports</p>
+            </div>
+
+            <a th:href="@{/employee/dashboard}" class="btn btn-light">
+                <i class="bi bi-arrow-left-circle"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Total Employees</h6>
+                        <h2 th:text="${totalEmployees != null ? totalEmployees : 0}">0</h2>
+                    </div>
+                    <div class="stat-icon bg-blue">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Total Projects</h6>
+                        <h2 th:text="${totalProjects != null ? totalProjects : 0}">0</h2>
+                    </div>
+                    <div class="stat-icon bg-green">
+                        <i class="bi bi-folder-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Total Tasks</h6>
+                        <h2 th:text="${totalTasks != null ? totalTasks : 0}">0</h2>
+                    </div>
+                    <div class="stat-icon bg-orange">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>Timesheets</h6>
+                        <h2 th:text="${totalTimesheets != null ? totalTimesheets : 0}">0</h2>
+                    </div>
+                    <div class="stat-icon bg-purple">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Report Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-card report-card">
+                <div class="report-icon"><i class="bi bi-people-fill"></i></div>
+                <h4>Employee Report</h4>
+                <p>Complete employee details.</p>
+                <div class="btn-group-report">
+                    <a th:href="@{/admin/reports/employees/pdf}" class="btn-download btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                    <a th:href="@{/admin/reports/employees/excel}" class="btn-download btn-success">
+                        <i class="bi bi-file-earmark-excel"></i> Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-card report-card">
+                <div class="report-icon"><i class="bi bi-folder-fill"></i></div>
+                <h4>Project Report</h4>
+                <p>Project progress report.</p>
+                <div class="btn-group-report">
+                    <a th:href="@{/admin/reports/projects/pdf}" class="btn-download btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                    <a th:href="@{/admin/reports/projects/excel}" class="btn-download btn-success">
+                        <i class="bi bi-file-earmark-excel"></i> Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-card report-card">
+                <div class="report-icon"><i class="bi bi-list-check"></i></div>
+                <h4>Task Report</h4>
+                <p>Assigned task report.</p>
+                <div class="btn-group-report">
+                    <a th:href="@{/admin/reports/tasks/pdf}" class="btn-download btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                    <a th:href="@{/admin/reports/tasks/excel}" class="btn-download btn-success">
+                        <i class="bi bi-file-earmark-excel"></i> Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="prms-card report-card">
+                <div class="report-icon"><i class="bi bi-clock-history"></i></div>
+                <h4>Timesheet Report</h4>
+                <p>Employee work hours.</p>
+                <div class="btn-group-report">
+                    <a th:href="@{/admin/reports/timesheets/pdf}" class="btn-download btn-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                    <a th:href="@{/admin/reports/timesheets/excel}" class="btn-download btn-success">
+                        <i class="bi bi-file-earmark-excel"></i> Excel
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Employee Report Table -->
+    <div class="prms-card mb-4">
+        <div class="prms-card-header">
+            <i class="bi bi-file-earmark-bar-graph"></i>
+            <h4>Recent Reports — Employees</h4>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>Report Name</th>
+                    <th>Generated By</th>
+                    <th>Date</th>
+                    <th>Format</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="employee : ${employees}">
+                    <td th:text="${employee.employeeName}"></td>
+                    <td th:text="${employee.department}"></td>
+                    <td th:text="${employee.designation}"></td>
+                    <td th:text="${employee.role}"></td>
+                    <td>
+                        <span class="badge bg-success" th:text="${employee.status}"></span>
+                    </td>
+                </tr>
+
+                <tr th:if="${employees == null || #lists.isEmpty(employees)}">
+                    <td colspan="5" class="text-center py-4" style="color:var(--text-faint)">No records found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Project Report Table -->
+    <div class="prms-card mb-4">
+        <div class="prms-card-header">
+            <i class="bi bi-folder-fill"></i>
+            <h4>Project Report</h4>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Project</th>
+                    <th>Status</th>
+                    <th>Budget</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="project : ${projects}">
+                    <td class="mono" th:text="${project.projectId}"></td>
+                    <td th:text="${project.projectName}"></td>
+                    <td th:text="${project.status}"></td>
+                    <td class="mono" th:text="${project.budget}"></td>
+                </tr>
+
+                <tr th:if="${projects == null || #lists.isEmpty(projects)}">
+                    <td colspan="4" class="text-center py-4" style="color:var(--text-faint)">No records found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Task Report Table -->
+    <div class="prms-card mb-4">
+        <div class="prms-card-header">
+            <i class="bi bi-list-check"></i>
+            <h4>Task Report</h4>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Employee</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="task : ${tasks}">
+                    <td th:text="${task.title}"></td>
+                    <td th:text="${task.assigneeName}"></td>
+                    <td th:text="${task.priority}"></td>
+                    <td th:text="${task.status}"></td>
+                </tr>
+
+                <tr th:if="${tasks == null || #lists.isEmpty(tasks)}">
+                    <td colspan="4" class="text-center py-4" style="color:var(--text-faint)">No records found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Timesheet Report Table -->
+    <div class="prms-card mb-4">
+        <div class="prms-card-header">
+            <i class="bi bi-clock-history"></i>
+            <h4>Timesheet Report</h4>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="time : ${timesheets}">
+                    <td th:text="${time.workDate}"></td>
+                    <td th:text="${time.employee != null ? time.employee.employeeName : 'N/A'}"></td>
+                    <td class="mono" th:text="${time.hoursWorked}"></td>
+                    <td th:text="${time.status}"></td>
+                </tr>
+
+                <tr th:if="${timesheets == null || #lists.isEmpty(timesheets)}">
+                    <td colspan="4" class="text-center py-4" style="color:var(--text-faint)">No records found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

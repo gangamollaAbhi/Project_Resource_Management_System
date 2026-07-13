@@ -8,188 +8,257 @@
 <title>PRMS | Employee Management</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-
-*{
-    font-family:'Segoe UI',sans-serif;
+:root{
+  --bg:#060b18;
+  --surface:rgba(17,25,45,.62);
+  --surface-solid:#101a30;
+  --field-bg:rgba(255,255,255,.03);
+  --border:rgba(148,163,184,.12);
+  --border-soft:rgba(148,163,184,.07);
+  --accent-1:#22d3ee;
+  --accent-2:#6366f1;
+  --accent-grad:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+  --success:#34d399;
+  --warning:#fbbf24;
+  --danger:#fb7185;
+  --text:#e7ecfb;
+  --text-dim:#8a95bd;
+  --text-faint:#5a6690;
+  --radius:18px;
 }
-
+*{box-sizing:border-box;font-family:'Inter',sans-serif}
+h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
 body{
-    margin:0;
-    background:#f4f7fc;
+  margin:0;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(99,102,241,.18), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(34,211,238,.12), transparent 45%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
 }
 
+/* ---------- Sidebar (shared) ---------- */
 .sidebar{
-    position:fixed;
-    left:0;
-    top:0;
-    width:260px;
-    height:100vh;
-    background:linear-gradient(180deg,#0f172a,#1e293b);
-    color:white;
-    overflow-y:auto;
-    box-shadow:5px 0 18px rgba(0,0,0,.15);
+  position:fixed;left:0;top:0;width:260px;height:100vh;
+  background:linear-gradient(180deg,#0b1120,#0a0f1e 55%,#080c18);
+  border-right:1px solid var(--border-soft);
+  color:#fff;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+  /* Firefox scrollbar */
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
 }
-
 .sidebar-header{
-    padding:25px;
-    font-size:28px;
-    font-weight:700;
-    border-bottom:1px solid rgba(255,255,255,.1);
+  padding:26px 24px;font-size:22px;font-weight:800;letter-spacing:.5px;
+  border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:12px;
 }
-
+.sidebar-header .mark{
+  width:38px;height:38px;border-radius:11px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:#04121c;
+  box-shadow:0 0 22px rgba(34,211,238,.45);
+}
+.sidebar-header .sub{display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;color:var(--text-faint);margin-top:1px}
+.nav-group{
+  padding:18px 14px;flex:1;overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
+}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-faint);padding:8px 12px 6px}
 .sidebar a{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:15px 24px;
-    color:#cbd5e1;
-    text-decoration:none;
-    transition:.3s;
+  display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+  color:var(--text-dim);text-decoration:none;border-radius:12px;font-size:14.5px;font-weight:500;
+  position:relative;transition:.2s ease;
 }
-
-.sidebar a:hover,
+.sidebar a i{width:18px;text-align:center;font-size:15px}
+.sidebar a:hover{background:rgba(148,163,184,.08);color:#fff}
 .sidebar a.active{
-    background:#2563eb;
-    color:white;
+  background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(99,102,241,.10));
+  color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.25);
+}
+.sidebar a.active::before{
+  content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
+  background:var(--accent-grad);
+}
+.sidebar a.disabled{opacity:.45;cursor:not-allowed}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border-soft)}
+.menu-toggle{display:none}
+
+/* ---------- Sidebar scrollbar (WebKit) ---------- */
+.sidebar::-webkit-scrollbar,
+.nav-group::-webkit-scrollbar{
+  width:6px;
+}
+.sidebar::-webkit-scrollbar-track,
+.nav-group::-webkit-scrollbar-track{
+  background:transparent;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.nav-group::-webkit-scrollbar-thumb{
+  background:rgba(34,211,238,.3);
+  border-radius:8px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover,
+.nav-group::-webkit-scrollbar-thumb:hover{
+  background:rgba(34,211,238,.55);
 }
 
-.main-content{
-    margin-left:260px;
-    padding:25px;
-}
+/* ---------- Main ---------- */
+.main-content{margin-left:260px;padding:22px 28px 40px;max-width:1500px}
 
 .topbar{
-    background:white;
-    border-radius:18px;
-    padding:18px 25px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    box-shadow:0 3px 15px rgba(0,0,0,.08);
-    margin-bottom:25px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(16px);
+  padding:16px 24px;display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:22px;gap:16px;flex-wrap:wrap;
 }
+.topbar h4{margin:0;font-weight:700;font-size:19px}
+.profile{display:flex;align-items:center;gap:12px}
+.profile img{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);object-fit:cover}
 
-.profile{
-    display:flex;
-    align-items:center;
-    gap:15px;
-}
-
-.profile img{
-    width:45px;
-    height:45px;
-    border-radius:50%;
-}
-
+/* ---------- Hero ---------- */
 .hero{
-    background:linear-gradient(135deg,#2563eb,#60a5fa);
-    color:white;
-    padding:30px;
-    border-radius:18px;
-    margin-bottom:25px;
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#0e1730,#0a1128 60%,#0c1730);
+  border:1px solid var(--border);
+  border-radius:var(--radius);padding:30px 32px;margin-bottom:22px;
 }
-
-.hero h2{
-    font-weight:700;
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 15%, rgba(34,211,238,.16), transparent 55%);
+  pointer-events:none;
 }
-
-.dashboard-card{
-    background:white;
-    border-radius:18px;
-    box-shadow:0 3px 15px rgba(0,0,0,.08);
-    padding:20px;
+.hero h2{position:relative;z-index:1;font-size:26px;font-weight:800;margin:0 0 12px}
+.hero p{position:relative;z-index:1;color:var(--text-dim);margin:0 0 18px;font-size:14.5px;max-width:600px}
+.hero .btn-hero{
+  position:relative;z-index:1;background:var(--accent-grad);border:none;color:#04121c;font-weight:700;
+  border-radius:11px;padding:11px 22px;transition:.2s ease;
 }
+.hero .btn-hero:hover{box-shadow:0 10px 24px rgba(34,211,238,.35);transform:translateY(-2px);color:#04121c}
+.hero-icon{position:relative;z-index:1;opacity:.18;font-size:120px;color:var(--accent-1)}
 
+/* ---------- KPI cards ---------- */
 .stat-card{
-    background:white;
-    border-radius:18px;
-    padding:22px;
-    box-shadow:0 3px 15px rgba(0,0,0,.08);
-    transition:.3s;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:20px;position:relative;overflow:hidden;backdrop-filter:blur(16px);transition:.25s ease;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-grad);opacity:.85}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.stat-card h2{font-family:'JetBrains Mono',monospace;font-size:26px;margin:6px 0 0;font-weight:700}
+.stat-card small{color:var(--text-faint);font-size:12px;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.stat-icon{
+  width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
 }
 
-.stat-card:hover{
-    transform:translateY(-5px);
+/* ---------- Panels / card ---------- */
+.card,.dashboard-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(16px);
+}
+.card-header{background:transparent!important;border-bottom:1px solid var(--border-soft)!important;padding:18px 22px}
+.card-header h5{margin:0;font-weight:700;font-size:15.5px}
+.card-body{padding:22px}
+.dashboard-card{padding:22px}
+
+/* ---------- Form controls ---------- */
+.form-control,.form-select{
+  border-radius:11px;min-height:46px;
+  background:var(--field-bg);border:1px solid var(--border);color:var(--text);font-size:14px;
+}
+.form-control::placeholder{color:var(--text-faint)}
+.form-control:focus,.form-select:focus{
+  background:rgba(255,255,255,.045);border-color:var(--accent-1);
+  box-shadow:0 0 0 .18rem rgba(34,211,238,.18);color:var(--text);
+}
+.form-select option{background:var(--surface-solid);color:var(--text)}
+.input-group-text{background:var(--field-bg);border:1px solid var(--border);color:var(--text-dim)}
+
+.btn-primary{background:var(--accent-grad);border:none;color:#04121c;font-weight:700;border-radius:11px}
+.btn-primary:hover{box-shadow:0 8px 20px rgba(34,211,238,.3);color:#04121c}
+.btn-outline-secondary{border-radius:11px;border-color:var(--border);color:var(--text-dim)}
+.btn-outline-secondary:hover{background:rgba(255,255,255,.06);color:#fff;border-color:var(--border)}
+
+/* ---------- Table ---------- */
+.table{color:var(--text);vertical-align:middle;margin-bottom:0}
+.table thead{background:rgba(255,255,255,.03)}
+.table thead th{
+  color:var(--text-faint);font-size:11.5px;text-transform:uppercase;letter-spacing:1px;font-weight:600;
+  border-bottom:1px solid var(--border);padding:14px 12px;
+}
+.table tbody td{border-bottom:1px solid var(--border-soft);padding:14px 12px;font-size:13.8px}
+.table tbody tr{transition:.15s ease}
+.table-hover tbody tr:hover{background:rgba(34,211,238,.05)}
+.table-responsive{border-radius:14px;overflow:hidden;border:1px solid var(--border-soft)}
+
+.avatar-chip{
+  width:42px;height:42px;border-radius:11px;background:var(--accent-grad);color:#04121c;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
 }
 
-.stat-card i{
-    font-size:30px;
-    color:#2563eb;
+.badge{font-weight:600;letter-spacing:.2px}
+.badge-dept{background:rgba(34,211,238,.15);color:#67e8f9;border:1px solid rgba(34,211,238,.25)}
+.badge-role{background:rgba(99,102,241,.18);color:#a5b4fc;border:1px solid rgba(99,102,241,.28)}
+.badge-active{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.badge-inactive{background:rgba(251,113,133,.15);color:#fda4af;border:1px solid rgba(251,113,133,.3)}
+
+.action-btn{min-width:38px;border-radius:9px!important;border:1px solid transparent}
+.btn-group .btn{margin-right:2px}
+.btn-success.action-btn{background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.25)}
+.btn-success.action-btn:hover{background:#34d399;color:#04121c}
+.btn-warning.action-btn{background:rgba(251,191,36,.15);color:#fcd34d;border-color:rgba(251,191,36,.25)}
+.btn-warning.action-btn:hover{background:#fbbf24;color:#04121c}
+.btn-danger.action-btn{background:rgba(251,113,133,.15);color:#fda4af;border-color:rgba(251,113,133,.25)}
+.btn-danger.action-btn:hover{background:#fb7185;color:#04121c}
+.btn-dark.action-btn{background:rgba(148,163,184,.12);color:var(--text-dim);border-color:var(--border)}
+.btn-dark.action-btn:hover{background:#475569;color:#fff}
+
+footer{color:var(--text-faint);font-size:12.5px}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
+
+@media(max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0;padding:16px}
+  .menu-toggle{display:flex}
 }
-
-.table{
-    vertical-align:middle;
-}
-
-.table thead{
-    background:#eef4ff;
-}
-
-.action-btn{
-    min-width:42px;
-}
-
-.badge-role{
-    background:#2563eb;
-}
-
-.toast-container{
-    position:fixed;
-    top:20px;
-    right:20px;
-    z-index:9999;
-}
-
-
-
 </style>
 
 </head>
 
 <body>
 
-
-
 <!-- ========================= SIDEBAR ========================= -->
 
-<div class="sidebar">
-<div class="sidebar-header"><i class="fa-solid fa-cubes"></i> PRMS</div>
-<a class="active" th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
-<a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="mark"><i class="fa-solid fa-cubes"></i></div>
+    <div>PRMS<span class="sub">MISSION CONTROL</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Overview</div>
+    <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
 
-                <a th:href="@{/admin/projects}" class="nav-link">
-                <i class="bi bi-folder"></i>
-                Projects
-                </a>
-   
-<a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
-<a href="/admin/reports"
-   class="nav-link">
+    <div class="nav-label">Manage</div>
+    <a class="active" th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
+    <a th:href="@{/admin/projects}"><i class="bi bi-folder"></i>Projects</a>
+    <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
 
-    <i class="bi bi-bar-chart-line-fill me-2"></i>
-
-    Reports
-
-</a>
-
-
-<a href="javascript:void(0)"
-   class="nav-link disabled text-secondary">
-
-Settings
-
-<span class="badge bg-warning ms-2">
-Soon
-</span>
-
-</a>
-<a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+    <div class="nav-label">Insights</div>
+    <a th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line-fill"></i>Reports</a>
+    <a href="javascript:void(0)" class="disabled"><i class="bi bi-gear"></i>Settings<span class="badge bg-warning text-dark ms-auto" style="font-size:10px">Soon</span></a>
+  </div>
+  <div class="sidebar-footer">
+    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+  </div>
 </div>
 
 
@@ -200,97 +269,36 @@ Soon
 <!-- ========================= TOP BAR ========================= -->
 
 <div class="topbar">
-
+    <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:#fff;border:1px solid var(--border-soft)"><i class="bi bi-list"></i></button>
     <div>
-
-        <h4 class="mb-0 fw-bold">
-
-            Employee Management
-
-        </h4>
-
-        <small class="text-muted">
-
-            Project Resource Management System
-
-        </small>
-
+        <h4 class="mb-0 fw-bold">Employee Management</h4>
+        <small class="text-muted" style="color:var(--text-faint)!important">Project Resource Management System</small>
     </div>
-
     <div class="profile">
-
-
-
-           
-
-        </button>
-
         <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
-
         <div>
-
             <strong>Administrator</strong>
-
             <br>
-
-            <small class="text-muted">
-
-                System Admin
-
-            </small>
-
+            <small class="text-muted" style="color:var(--text-faint)!important">System Admin</small>
         </div>
-
     </div>
-
 </div>
 
 <!-- ================= HERO SECTION ================= -->
 
 <div class="hero">
-
     <div class="row align-items-center">
-
         <div class="col-lg-8">
-
-            <h2 class="mb-3">
-
-                <i class="bi bi-people-fill me-2"></i>
-
-                Employee Management
-
-            </h2>
-
-            <p class="mb-4">
-
-                Manage employee records, update profiles,
-                activate/deactivate employees and monitor
-                organization resources from one place.
-
-            </p>
-
-            <a th:href="@{/employees/add}"
-               class="btn btn-light btn-lg">
-
-                <i class="bi bi-person-plus-fill"></i>
-
-                Add New Employee
-
+            <h2><i class="bi bi-people-fill me-2"></i>Employee Management</h2>
+            <p>Manage employee records, update profiles, activate/deactivate employees and monitor organization resources from one place.</p>
+            <a th:href="@{/employees/add}" class="btn btn-hero">
+                <i class="bi bi-person-plus-fill"></i> Add New Employee
             </a>
-
         </div>
-
         <div class="col-lg-4 text-end">
-
-            <i class="bi bi-people-fill"
-               style="font-size:120px;
-               opacity:.25;">
-            </i>
-
+            <i class="bi bi-people-fill hero-icon"></i>
         </div>
-
     </div>
-
 </div>
 
 <!-- ================= KPI CARDS ================= -->
@@ -298,136 +306,72 @@ Soon
 <div class="row g-4 mb-4">
 
     <!-- Total Employees -->
-
     <div class="col-xl-3 col-md-6">
-
         <div class="stat-card">
-
-            <div class="d-flex justify-content-between">
-
+            <div class="d-flex justify-content-between align-items-start">
                 <div>
-
-                    <small class="text-muted">
-
-                        Total Employees
-
-                    </small>
-
-                    <h2 class="fw-bold mt-2"
-                        th:text="${#lists.size(employees)}">
-
-                        0
-
-                    </h2>
-
+                    <small>Total Employees</small>
+                    <h2 th:text="${#lists.size(employees)}">0</h2>
                 </div>
-
-                <i class="bi bi-people-fill"></i>
-
+                <div class="stat-icon" style="background:rgba(99,102,241,.15);color:#a5b4fc">
+                    <i class="bi bi-people-fill"></i>
+                </div>
             </div>
-
-        </div>
-
-    </div>
-
-<!-- Active Employees -->
-<div class="col-xl-3 col-md-6">
-    <div class="stat-card">
-        <div class="d-flex justify-content-between align-items-center">
-
-            <div>
-                <small class="text-muted">
-                    Active Employees
-                </small>
-
-                <h2 class="fw-bold mt-2 text-success"
-                    th:text="${activeEmployees}">
-                    0
-                </h2>
-            </div>
-
-            <div class="icon-box bg-success-subtle text-success">
-                <i class="bi bi-person-check-fill"></i>
-            </div>
-
         </div>
     </div>
-</div>
+
+    <!-- Active Employees -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small>Active Employees</small>
+                    <h2 style="color:#6ee7b7" th:text="${activeEmployees}">0</h2>
+                </div>
+                <div class="stat-icon" style="background:rgba(52,211,153,.15);color:#6ee7b7">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Departments -->
-
     <div class="col-xl-3 col-md-6">
-
         <div class="stat-card">
-
-            <div class="d-flex justify-content-between">
-
+            <div class="d-flex justify-content-between align-items-start">
                 <div>
-
-                    <small class="text-muted">
-
-                        Departments
-
-                    </small>
-
-                    <h2 class="fw-bold mt-2 text-primary">
-
-                        4
-
-                    </h2>
-
+                    <small>Departments</small>
+                    <h2 style="color:#67e8f9">4</h2>
                 </div>
-
-                <i class="bi bi-building-fill"></i>
-
+                <div class="stat-icon" style="background:rgba(34,211,238,.15);color:#67e8f9">
+                    <i class="bi bi-building-fill"></i>
+                </div>
             </div>
-
         </div>
-
     </div>
 
     <!-- Roles -->
-
     <div class="col-xl-3 col-md-6">
-
         <div class="stat-card">
-
-            <div class="d-flex justify-content-between">
-
+            <div class="d-flex justify-content-between align-items-start">
                 <div>
-
-                    <small class="text-muted">
-
-                        Roles
-
-                    </small>
-
-                    <h2 class="fw-bold mt-2 text-warning">
-
-                        3
-
-                    </h2>
-
+                    <small>Roles</small>
+                    <h2 style="color:#fcd34d">3</h2>
                 </div>
-
-                <i class="bi bi-award-fill text-warning"></i>
-
+                <div class="stat-icon" style="background:rgba(251,191,36,.15);color:#fcd34d">
+                    <i class="bi bi-award-fill"></i>
+                </div>
             </div>
-
         </div>
-
     </div>
 
 </div>
 
     <div class="card">
 
-        <div class="card-header bg-white">
+        <div class="card-header">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    Employee List
-                </h5>
-
+                <h5><i class="bi bi-table me-2"></i>Employee List</h5>
             </div>
         </div>
 
@@ -439,213 +383,83 @@ Soon
 
 <!-- ================= SUCCESS TOAST ================= -->
 
-<div class="toast-container">
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999">
 
     <div class="toast text-bg-success border-0"
-
          th:if="${successMessage}"
-
          id="successToast">
-
         <div class="d-flex">
-
             <div class="toast-body">
-
                 <i class="bi bi-check-circle-fill me-2"></i>
-
                 <span th:text="${successMessage}"></span>
-
             </div>
-
-            <button class="btn-close btn-close-white me-2 m-auto"
-
-                    data-bs-dismiss="toast">
-
-            </button>
-
+            <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
-
     </div>
 
     <div class="toast text-bg-danger border-0"
-
          th:if="${errorMessage}"
-
          id="errorToast">
-
         <div class="d-flex">
-
             <div class="toast-body">
-
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-
                 <span th:text="${errorMessage}"></span>
-
             </div>
-
-            <button class="btn-close btn-close-white me-2 m-auto"
-
-                    data-bs-dismiss="toast">
-
-            </button>
-
+            <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
-
     </div>
 
 </div>
 
     <div class="row align-items-center mb-4">
-
         <div class="col-lg-6">
-
-            <h5 class="fw-bold mb-1">
-
-                <i class="bi bi-search me-2"></i>
-
-                Search Employees
-
-            </h5>
-
-            <small class="text-muted">
-
-                Search by employee name or filter
-                by department.
-
-            </small>
-
+            <h5 class="fw-bold mb-1"><i class="bi bi-search me-2"></i>Search Employees</h5>
+            <small style="color:var(--text-faint)">Search by employee name or filter by department.</small>
         </div>
-
         <div class="col-lg-6 text-end">
-
-            <span class="badge bg-primary fs-6">
-
+            <span class="badge fs-6 px-3 py-2" style="background:rgba(34,211,238,.14);color:#67e8f9;border:1px solid rgba(34,211,238,.25)">
                 Total Employees :
-
-                <span th:text="${#lists.size(employees)}">
-
-                    0
-
-                </span>
-
+                <span class="mono" th:text="${#lists.size(employees)}">0</span>
             </span>
-
         </div>
-
     </div>
 
-    <form th:action="@{/employees}"
-          method="get">
-
+    <form th:action="@{/employees}" method="get">
         <div class="row g-3">
 
             <!-- Search -->
-
             <div class="col-lg-5">
-
                 <div class="input-group">
-
-                    <span class="input-group-text">
-
-                        <i class="bi bi-search"></i>
-
-                    </span>
-
-                    <input
-                            type="text"
-                            class="form-control"
-                            name="keyword"
-                            th:value="${selectedKeyword}"
-                            placeholder="Search Employee Name">
-
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="keyword"
+                           th:value="${selectedKeyword}" placeholder="Search Employee Name">
                 </div>
-
             </div>
 
             <!-- Department -->
-
             <div class="col-lg-3">
-
-                <select
-                        class="form-select"
-                        name="department">
-
-                    <option
-                            value=""
-                            th:selected="${selectedDept == null || selectedDept == ''}">
-
-                        All Departments
-
-                    </option>
-
-                    <option
-                            value="IT"
-                            th:selected="${selectedDept=='IT'}">
-
-                        IT & Software
-
-                    </option>
-
-                    <option
-                            value="HR"
-                            th:selected="${selectedDept=='HR'}">
-
-                        Human Resources
-
-                    </option>
-
-                    <option
-                            value="Finance"
-                            th:selected="${selectedDept=='Finance'}">
-
-                        Finance
-
-                    </option>
-
-                    <option
-                            value="Sales"
-                            th:selected="${selectedDept=='Sales'}">
-
-                        Sales & Marketing
-
-                    </option>
-
+                <select class="form-select" name="department">
+                    <option value="" th:selected="${selectedDept == null || selectedDept == ''}">All Departments</option>
+                    <option value="IT" th:selected="${selectedDept=='IT'}">IT &amp; Software</option>
+                    <option value="HR" th:selected="${selectedDept=='HR'}">Human Resources</option>
+                    <option value="Finance" th:selected="${selectedDept=='Finance'}">Finance</option>
+                    <option value="Sales" th:selected="${selectedDept=='Sales'}">Sales &amp; Marketing</option>
                 </select>
-
             </div>
 
             <!-- Search -->
-
             <div class="col-lg-2">
-
-                <button
-                        class="btn btn-primary w-100">
-
-                    <i class="bi bi-search"></i>
-
-                    Search
-
-                </button>
-
+                <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
             </div>
 
             <!-- Reset -->
-
             <div class="col-lg-2">
-
-                <a th:href="@{/employees}"
-                   class="btn btn-outline-secondary w-100">
-
-                    <i class="bi bi-arrow-clockwise"></i>
-
-                    Reset
-
+                <a th:href="@{/employees}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
                 </a>
-
             </div>
 
         </div>
-
     </form>
 
 </div>
@@ -655,27 +469,16 @@ Soon
 <table class="table align-middle table-hover">
 
     <thead>
-
     <tr>
-
         <th width="70">ID</th>
-
         <th width="280">Employee</th>
-
         <th>Email</th>
-
         <th>Department</th>
-
         <th>Designation</th>
-
         <th>Role</th>
-
         <th>Status</th>
-
         <th width="230">Actions</th>
-
     </tr>
-
     </thead>
 
     <tbody>
@@ -683,234 +486,92 @@ Soon
     <tr th:each="emp : ${employees}">
 
         <!-- Employee ID -->
-
-        <td>
-
-            <span class="fw-bold text-primary"
-
-                  th:text="${emp.employeeId}">
-
-            </span>
-
-        </td>
+        <td><span class="fw-bold mono" style="color:var(--accent-1)" th:text="${emp.employeeId}"></span></td>
 
         <!-- Employee -->
-
         <td>
-
             <div class="d-flex align-items-center">
-
-                <div class="rounded-circle bg-primary text-white
-                            d-flex align-items-center
-                            justify-content-center
-                            fw-bold me-3"
-
-                     style="width:45px;height:45px;">
-
-                    <span th:text="${#strings.substring(emp.employeeName,0,1)}">
-
-                        A
-
-                    </span>
-
+                <div class="avatar-chip me-3">
+                    <span th:text="${#strings.substring(emp.employeeName,0,1)}">A</span>
                 </div>
-
                 <div>
-
-                    <div class="fw-semibold"
-
-                         th:text="${emp.employeeName}">
-
-                    </div>
-
-                    <small class="text-muted">
-
-                        Employee
-
-                    </small>
-
+                    <div class="fw-semibold" th:text="${emp.employeeName}"></div>
+                    <small style="color:var(--text-faint)">Employee</small>
                 </div>
-
             </div>
-
         </td>
 
         <!-- Email -->
-
         <td>
-
-            <i class="bi bi-envelope-fill text-secondary me-2"></i>
-
+            <i class="bi bi-envelope-fill me-2" style="color:var(--text-faint)"></i>
             <span th:text="${emp.email}"></span>
-
         </td>
 
         <!-- Department -->
-
-        <td>
-
-            <span class="badge bg-info text-dark px-3 py-2"
-
-                  th:text="${emp.department}">
-
-            </span>
-
-        </td>
+        <td><span class="badge badge-dept px-3 py-2" th:text="${emp.department}"></span></td>
 
         <!-- Designation -->
-
-        <td>
-
-            <span th:text="${emp.designation}"></span>
-
-        </td>
+        <td><span th:text="${emp.designation}"></span></td>
 
         <!-- Role -->
-
-        <td>
-
-            <span class="badge bg-primary px-3 py-2"
-
-                  th:text="${emp.role}">
-
-            </span>
-
-        </td>
+        <td><span class="badge badge-role px-3 py-2" th:text="${emp.role}"></span></td>
 
         <!-- Status -->
-
         <td>
-
-            <span
-                    class="badge rounded-pill bg-success px-3 py-2"
-
-                    th:if="${emp.status=='ACTIVE'}">
-
-                ACTIVE
-
-            </span>
-
-            <span
-                    class="badge rounded-pill bg-danger px-3 py-2"
-
-                    th:if="${emp.status=='INACTIVE'}">
-
-                INACTIVE
-
-            </span>
-
+            <span class="badge rounded-pill badge-active px-3 py-2" th:if="${emp.status=='ACTIVE'}">ACTIVE</span>
+            <span class="badge rounded-pill badge-inactive px-3 py-2" th:if="${emp.status=='INACTIVE'}">INACTIVE</span>
         </td>
 
         <!-- CRUD Buttons -->
-
         <td>
-
             <div class="btn-group">
 
                 <!-- Profile -->
-
-                <a
-
-                th:href="@{/employees/profile/{id}(id=${emp.employeeId})}"
-
-                class="btn btn-success btn-sm"
-
-                title="Profile">
-
+                <a th:href="@{/employees/profile/{id}(id=${emp.employeeId})}"
+                   class="btn btn-success btn-sm action-btn" title="Profile">
                     <i class="bi bi-person-badge-fill"></i>
-
                 </a>
 
                 <!-- Edit -->
-
-                <a
-
-                th:href="@{/employees/edit/{id}(id=${emp.employeeId})}"
-
-                class="btn btn-warning btn-sm"
-
-                title="Edit">
-
+                <a th:href="@{/employees/edit/{id}(id=${emp.employeeId})}"
+                   class="btn btn-warning btn-sm action-btn" title="Edit">
                     <i class="bi bi-pencil-square"></i>
-
                 </a>
 
                 <!-- Deactivate -->
-
-                <a
-
-                th:if="${emp.status=='ACTIVE'}"
-
-                th:href="@{/employees/deactivate/{id}(id=${emp.employeeId})}"
-
-                class="btn btn-danger btn-sm"
-
-                title="Deactivate">
-
+                <a th:if="${emp.status=='ACTIVE'}"
+                   th:href="@{/employees/deactivate/{id}(id=${emp.employeeId})}"
+                   class="btn btn-danger btn-sm action-btn" title="Deactivate">
                     <i class="bi bi-person-x-fill"></i>
-
                 </a>
 
                 <!-- Activate -->
-
-                <a
-
-                th:if="${emp.status=='INACTIVE'}"
-
-                th:href="@{/employees/activate/{id}(id=${emp.employeeId})}"
-
-                class="btn btn-success btn-sm"
-
-                title="Activate">
-
+                <a th:if="${emp.status=='INACTIVE'}"
+                   th:href="@{/employees/activate/{id}(id=${emp.employeeId})}"
+                   class="btn btn-success btn-sm action-btn" title="Activate">
                     <i class="bi bi-person-check-fill"></i>
-
                 </a>
 
                 <!-- Delete -->
-
-                <a
-
-                th:href="@{/employees/delete/{id}(id=${emp.employeeId})}"
-
-                class="btn btn-dark btn-sm"
-
-                title="Delete"
-
-                onclick="return confirmDelete(event)">
-
+                <a th:href="@{/employees/delete/{id}(id=${emp.employeeId})}"
+                   class="btn btn-dark btn-sm action-btn" title="Delete"
+                   onclick="return confirmDelete(event)">
                     <i class="bi bi-trash-fill"></i>
-
                 </a>
 
             </div>
-
         </td>
 
     </tr>
 
     <!-- Empty List -->
-
     <tr th:if="${#lists.isEmpty(employees)}">
-
-        <td colspan="8"
-
-            class="text-center py-5">
-
-            <i class="bi bi-person-x-fill fs-1 text-secondary"></i>
-
+        <td colspan="8" class="text-center py-5">
+            <i class="bi bi-person-x-fill fs-1" style="color:var(--text-faint)"></i>
             <br><br>
-
             <h5>No Employees Found</h5>
-
-            <p class="text-muted">
-
-                Try changing your search criteria.
-
-            </p>
-
+            <p style="color:var(--text-faint)">Try changing your search criteria.</p>
         </td>
-
     </tr>
 
     </tbody>
@@ -924,14 +585,8 @@ Soon
 
 </div>
 
-<footer class="text-center mt-5 mb-3 text-muted">
-
-    © 2026 PRMS |
-
-    Employee Management System |
-
-    Developed using Spring Boot & Bootstrap
-
+<footer class="text-center mt-5 mb-3">
+    © 2026 PRMS | Employee Management System | Developed using Spring Boot &amp; Bootstrap
 </footer>
 </div>
 
@@ -942,39 +597,23 @@ Soon
 document.addEventListener("DOMContentLoaded",function(){
 
     let success=document.getElementById("successToast");
-
     if(success){
-
-        new bootstrap.Toast(success,{
-            delay:3000
-        }).show();
-
+        new bootstrap.Toast(success,{delay:3000}).show();
     }
 
     let error=document.getElementById("errorToast");
-
     if(error){
-
-        new bootstrap.Toast(error,{
-            delay:4000
-        }).show();
-
+        new bootstrap.Toast(error,{delay:4000}).show();
     }
 
 });
 
 function confirmDelete(event){
-
     if(confirm("Are you sure you want to delete this employee?")){
-
         return true;
-
     }
-
     event.preventDefault();
-
     return false;
-
 }
 
 </script>

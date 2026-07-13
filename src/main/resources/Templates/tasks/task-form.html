@@ -7,13 +7,118 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body { background-color: #f4f6f9; }
-        .card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-        .page-header { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 30px; border-radius: 12px; margin-bottom: 24px; }
-        .form-label { font-weight: 600; font-size: 0.875rem; color: #495057; }
-        .required-star { color: #dc3545; }
+        :root{
+            --bg:#060b18;
+            --surface:rgba(17,25,45,.62);
+            --surface-solid:#101a30;
+            --field-bg:rgba(255,255,255,.03);
+            --border:rgba(148,163,184,.12);
+            --border-soft:rgba(148,163,184,.07);
+            --accent-1:#22d3ee;
+            --accent-2:#6366f1;
+            --accent-grad:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+            --success:#34d399;
+            --warning:#fbbf24;
+            --danger:#fb7185;
+            --danger-soft:rgba(251,113,133,.15);
+            --info:#38bdf8;
+            --grey:#8a95bd;
+            --text:#e7ecfb;
+            --text-dim:#8a95bd;
+            --text-faint:#5a6690;
+            --radius:18px;
+        }
+        *{box-sizing:border-box}
+        body{
+            background:
+                radial-gradient(circle at 15% 0%, rgba(99,102,241,.18), transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(34,211,238,.12), transparent 45%),
+                var(--bg);
+            font-family:'Inter',sans-serif;
+            color:var(--text);
+            min-height:100vh;
+        }
+        h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
+
+        .page-header{
+            position:relative;overflow:hidden;
+            background:linear-gradient(120deg,#0e1730,#0a1128 60%,#0c1730);
+            border:1px solid var(--border);
+            border-radius:var(--radius);padding:28px 32px;margin-bottom:24px;
+        }
+        .page-header::before{
+            content:'';position:absolute;inset:0;
+            background:radial-gradient(circle at 90% 15%, rgba(34,211,238,.16), transparent 55%);
+            pointer-events:none;
+        }
+        .page-header .eyebrow{
+            position:relative;z-index:1;
+            font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:2px;color:var(--accent-1);
+            text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;
+        }
+        .page-header h3{position:relative;z-index:1;font-size:24px;font-weight:800;margin:0 0 8px;display:flex;align-items:center}
+        .page-header p{position:relative;z-index:1;color:var(--text-dim);margin:0;font-size:14.5px}
+
+        .card{
+            background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+            backdrop-filter:blur(16px);box-shadow:none;
+        }
+
+        .form-label{font-weight:600;font-size:13.5px;color:var(--text)}
+        .required-star{color:var(--danger)}
+
+        .form-control,.form-select{
+            border-radius:11px;min-height:46px;
+            background:var(--field-bg);border:1px solid var(--border);color:var(--text);
+            font-family:'Inter',sans-serif;font-size:14px;
+        }
+        .form-control::placeholder{color:var(--text-faint)}
+        textarea.form-control{min-height:90px;resize:vertical}
+        .form-control:focus,.form-select:focus{
+            background:rgba(255,255,255,.045);
+            border-color:var(--accent-1);
+            box-shadow:0 0 0 .18rem rgba(34,211,238,.18);
+            color:var(--text);
+        }
+        .form-select option{background:var(--surface-solid);color:var(--text)}
+        input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
+        .form-text{color:var(--text-faint);font-size:12px}
+
+        #priorityInput option[value="HIGH"]{color:var(--danger)}
+        #priorityInput option[value="MEDIUM"]{color:var(--warning)}
+        #priorityInput option[value="LOW"]{color:var(--info)}
+
+        #statusInput option[value="PENDING"]{color:var(--grey)}
+        #statusInput option[value="IN_PROGRESS"]{color:var(--warning)}
+        #statusInput option[value="COMPLETED"]{color:var(--success)}
+        #statusInput option[value="BLOCKED"]{color:var(--danger)}
+
+        #documentBox .btn-outline-primary{
+            border-radius:10px;border:1px solid rgba(34,211,238,.4);color:var(--accent-1);
+            background:rgba(34,211,238,.06);font-weight:600;transition:.2s ease;
+        }
+        #documentBox .btn-outline-primary:hover{background:rgba(34,211,238,.15);color:#fff}
+        #documentBox .text-muted{color:var(--text-faint) !important}
+
+        .btn-primary-glow{
+            background:var(--accent-grad);border:none;color:#04121c;font-weight:700;
+            border-radius:11px;transition:.2s ease;
+        }
+        .btn-primary-glow:hover{box-shadow:0 10px 24px rgba(34,211,238,.35);color:#04121c;transform:translateY(-2px)}
+        .btn-ghost{
+            background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--text-dim);
+            border-radius:11px;transition:.2s ease;
+        }
+        .btn-ghost:hover{background:rgba(255,255,255,.06);color:#fff}
+        .btn-danger-outline{
+            background:var(--danger-soft);border:1px solid rgba(251,113,133,.35);color:var(--danger);
+            border-radius:11px;transition:.2s ease;font-weight:600;
+        }
+        .btn-danger-outline:hover{background:rgba(251,113,133,.22);color:#fff}
     </style>
 </head>
 
@@ -24,12 +129,11 @@
 <div class="container py-4" style="max-width: 800px;">
 
     <div class="page-header">
-        <h3 class="mb-1">
-            <i class="bi bi-check2-square me-2"></i>
+        <div class="eyebrow"><i class="bi bi-check2-square"></i> TASK RECORD</div>
+        <h3>
             <span th:text="${task.taskId == null ? 'Add New Task' : 'Edit Task'}">Task Form</span>
         </h3>
-        <p class="mb-0 opacity-75"
-           th:text="${task.taskId == null ? 'Fill in the details to create a new task' : 'Update the task information below'}">
+        <p th:text="${task.taskId == null ? 'Fill in the details to create a new task' : 'Update the task information below'}">
         </p>
     </div>
 
@@ -108,7 +212,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Priority <span class="required-star">*</span></label>
-                        <select class="form-select" th:field="*{priority}" required>
+                        <select class="form-select" id="priorityInput" th:field="*{priority}" required>
                             <option value="">-- Select Priority --</option>
                             <option value="HIGH">High</option>
                             <option value="MEDIUM">Medium</option>
@@ -118,7 +222,7 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Status <span class="required-star">*</span></label>
-                        <select class="form-select" th:field="*{status}" required>
+                        <select class="form-select" id="statusInput" th:field="*{status}" required>
                             <option value="">-- Select Status --</option>
                             <option value="PENDING">Pending</option>
                             <option value="IN_PROGRESS">In Progress</option>
@@ -146,17 +250,17 @@
                 </div>
 
                 <div class="d-flex gap-2 mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
+                    <button type="submit" class="btn btn-primary-glow px-4">
                         <i class="bi bi-save me-1"></i>
                         <span th:text="${task.taskId == null ? 'Save Task' : 'Update Task'}">Save Task</span>
                     </button>
 
-                    <a th:href="@{/view/tasks}" class="btn btn-secondary px-4">
+                    <a th:href="@{/view/tasks}" class="btn btn-ghost px-4">
                         <i class="bi bi-arrow-left-circle me-1"></i>
                         Back
                     </a>
 
-                    <a th:href="@{/view/tasks}" class="btn btn-outline-danger px-4">
+                    <a th:href="@{/view/tasks}" class="btn btn-danger-outline px-4">
                         <i class="bi bi-x-circle me-1"></i>
                         Cancel
                     </a>
