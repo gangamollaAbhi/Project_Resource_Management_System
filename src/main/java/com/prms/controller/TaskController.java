@@ -1,21 +1,19 @@
 package com.prms.controller;
 
 import java.util.List;
+
 import com.prms.service.ITaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import com.prms.entity.Task;
-import com.prms.service.ITaskService;
+
 
 @RestController
 @RequestMapping("/tasks")
 public class TaskController {
 	
 	@Autowired
-	private ITaskService taskService;
-
-    @Autowired
-    private ITaskService service;
+	private ITaskService service;
 
     @PostMapping
     public Task saveTask(@RequestBody Task task) { return service.saveTask(task); }

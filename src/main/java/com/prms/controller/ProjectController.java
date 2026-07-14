@@ -25,7 +25,7 @@ import com.prms.repository.ProjectMemberRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.UserRepository;
 import com.prms.service.IProjectService;
-
+import com.prms.service.IAdminNotificationService;
 @Controller
 @RequestMapping("/admin/projects")
 public class ProjectController {
@@ -34,17 +34,22 @@ public class ProjectController {
     private final UserRepository userRepository;
     private final ProjectMemberRepository projectMemberRepository;
     private final TaskRepository taskRepository;
+    private final IAdminNotificationService adminNotificationService;
 
     private static final String UPLOAD_DIR = "uploads";
 
-    public ProjectController(IProjectService projectService,
-                             UserRepository userRepository,
-                             ProjectMemberRepository projectMemberRepository,
-                             TaskRepository taskRepository) {
+    public ProjectController(
+            IProjectService projectService,
+            UserRepository userRepository,
+            ProjectMemberRepository projectMemberRepository,
+            TaskRepository taskRepository,
+            IAdminNotificationService adminNotificationService) {
+
         this.projectService = projectService;
         this.userRepository = userRepository;
         this.projectMemberRepository = projectMemberRepository;
         this.taskRepository = taskRepository;
+        this.adminNotificationService = adminNotificationService;
     }
 
     @GetMapping
@@ -88,6 +93,8 @@ public class ProjectController {
                               @RequestParam(value = "projectFile", required = false) MultipartFile projectFile,
                               @RequestParam(value = "memberIds", required = false) List<Long> memberIds) throws IOException {
 
+    	boolean isUpdate = project.getProjectId() != null;
+    	
         if (project.getProjectId() != null) {
             Project existingProject = projectService.getProjectById(project.getProjectId());
 
@@ -129,6 +136,30 @@ public class ProjectController {
                     projectMemberRepository.save(member);
                 }
             }
+        }
+        
+        
+        if (isUpdate) {
+
+            adminNotificationService.createNotification(
+                    "Project Updated",
+                    "Project \"" + savedProject.getProjectName()
+                            + "\" was updated successfully.",
+                    "PROJECT",
+                    savedProject.getProjectId(),
+                    "/admin/projects/details/" + savedProject.getProjectId()
+            );
+
+        } else {
+
+            adminNotificationService.createNotification(
+                    "New Project Created",
+                    "Project \"" + savedProject.getProjectName()
+                            + "\" was created successfully.",
+                    "PROJECT",
+                    savedProject.getProjectId(),
+                    "/admin/projects/details/" + savedProject.getProjectId()
+            );
         }
 
         return "redirect:/admin/projects";
@@ -187,9 +218,25 @@ public class ProjectController {
     @GetMapping("/delete/{id}")
     @Transactional
     public String deleteProject(@PathVariable("id") Long id) {
+
+        Project project = projectService.getProjectById(id);
+
+        String projectName = project != null
+                ? project.getProjectName()
+                : "Project";
+
         projectMemberRepository.deleteByProject_ProjectId(id);
         taskRepository.deleteByProject_ProjectId(id);
         projectService.deleteProject(id);
+
+        adminNotificationService.createNotification(
+                "Project Deleted",
+                "Project \"" + projectName
+                        + "\" was deleted from the system.",
+                "PROJECT",
+                id,
+                "/admin/projects"
+        );
 
         return "redirect:/admin/projects";
     }

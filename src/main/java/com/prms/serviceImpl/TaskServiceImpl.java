@@ -10,7 +10,7 @@ import com.prms.entity.Task;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.service.ITaskService;
-
+import com.prms.service.IAdminNotificationService;
 @Service
 public class TaskServiceImpl implements ITaskService {
 
@@ -19,11 +19,25 @@ public class TaskServiceImpl implements ITaskService {
 
     @Autowired
     private ProjectRepository projectRepository;
+    
+    @Autowired
+    private IAdminNotificationService adminNotificationService;
 
     @Override
     public Task saveTask(Task task) {
+
         Task savedTask = repo.save(task);
+
         updateProjectProgress(savedTask.getProject());
+
+        adminNotificationService.createNotification(
+                "New Task Created",
+                "Task \"" + savedTask.getTitle() + "\" was created successfully.",
+                "TASK",
+                savedTask.getTaskId(),
+                "/view/tasks"
+        );
+
         return savedTask;
     }
 
@@ -39,9 +53,11 @@ public class TaskServiceImpl implements ITaskService {
 
     @Override
     public Task updateTask(Long id, Task task) {
+
         Task existing = repo.findById(id).orElse(null);
 
         if (existing != null) {
+
             Project oldProject = existing.getProject();
 
             existing.setProject(task.getProject());
@@ -59,6 +75,15 @@ public class TaskServiceImpl implements ITaskService {
             updateProjectProgress(oldProject);
             updateProjectProgress(updatedTask.getProject());
 
+            adminNotificationService.createNotification(
+                    "Task Updated",
+                    "Task \"" + updatedTask.getTitle()
+                            + "\" was updated successfully.",
+                    "TASK",
+                    updatedTask.getTaskId(),
+                    "/view/tasks"
+            );
+
             return updatedTask;
         }
 
@@ -67,12 +92,26 @@ public class TaskServiceImpl implements ITaskService {
 
     @Override
     public void deleteTask(Long id) {
+
         Task existing = repo.findById(id).orElse(null);
 
         if (existing != null) {
+
             Project project = existing.getProject();
+            String taskTitle = existing.getTitle();
+
             repo.deleteById(id);
+
             updateProjectProgress(project);
+
+            adminNotificationService.createNotification(
+                    "Task Deleted",
+                    "Task \"" + taskTitle
+                            + "\" was deleted from the system.",
+                    "TASK",
+                    id,
+                    "/view/tasks"
+            );
         }
     }
 
@@ -93,12 +132,34 @@ public class TaskServiceImpl implements ITaskService {
 
     @Override
     public Task updateTaskStatus(Long id, String status) {
+
         Task existing = repo.findById(id).orElse(null);
 
         if (existing != null) {
+
+            String oldStatus = existing.getStatus();
+
             existing.setStatus(status);
+
             Task updatedTask = repo.save(existing);
+
             updateProjectProgress(updatedTask.getProject());
+
+            if (oldStatus == null
+                    || !oldStatus.equalsIgnoreCase(status)) {
+
+                adminNotificationService.createNotification(
+                        "Task Status Changed",
+                        "Task \"" + updatedTask.getTitle()
+                                + "\" status changed from "
+                                + (oldStatus != null ? oldStatus : "N/A")
+                                + " to " + status + ".",
+                        "TASK",
+                        updatedTask.getTaskId(),
+                        "/view/tasks"
+                );
+            }
+
             return updatedTask;
         }
 
