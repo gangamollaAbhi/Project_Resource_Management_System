@@ -6,53 +6,353 @@
 
 <title>PRMS | My Tasks</title>
 
+<!-- Fonts & Frameworks -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 <link th:href="@{/css/prms-theme.css}" rel="stylesheet">
+
+<style>
+:root {
+    --prms-primary: #2563eb;
+    --prms-primary-hover: #1d4ed8;
+    --prms-primary-light: #eff6ff;
+    --prms-bg: #f8fafc;
+    --prms-sidebar-bg: #0f172a;
+    --prms-card-bg: #ffffff;
+    --prms-border: #e2e8f0;
+    --prms-text-main: #1e293b;
+    --prms-text-muted: #64748b;
+    --prms-radius: 12px;
+    --prms-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background-color: var(--prms-bg) !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    color: var(--prms-text-main);
+    letter-spacing: -0.01em;
+}
+
+/* 1. Sidebar Redesign (Modern Enterprise Look) */
+.prms-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background-color: var(--prms-sidebar-bg);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
+}
+
+.prms-sidebar-header {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem 2rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.prms-sidebar a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    transition: var(--prms-transition);
+}
+
+.prms-sidebar a i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+.prms-sidebar a:hover:not(.disabled-link):not(.text-danger) {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.prms-sidebar a.active {
+    background-color: var(--prms-primary);
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.prms-sidebar a.text-danger:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444 !important;
+}
+
+.prms-sidebar .disabled-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 2. Main Wrapper & Topbar */
+.prms-main {
+    margin-left: 260px;
+    padding: 2.25rem 3rem;
+    min-height: 100vh;
+}
+
+.prms-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--prms-border);
+}
+
+/* 3. Welcome Premium Hero */
+.prms-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    padding: 2.25rem 2.5rem;
+    border-radius: var(--prms-radius);
+    margin-bottom: 2.25rem;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}
+
+.prms-hero h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.prms-hero p {
+    color: #94a3b8;
+    font-size: 1.05rem;
+}
+
+/* 4. Stat & Information Cards */
+.prms-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.01);
+}
+
+.prms-stat-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition: var(--prms-transition);
+}
+
+.prms-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.04);
+    border-color: #cbd5e1;
+}
+
+.prms-stat-card p {
+    color: var(--prms-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+}
+
+.prms-stat-card h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* 5. Production Form Inline Elements */
+.form-select-sm {
+    font-size: 0.85rem;
+    padding: 0.35rem 2rem 0.35rem 0.75rem;
+    border: 1px solid var(--prms-border);
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--prms-text-main);
+    transition: var(--prms-transition);
+    min-width: 130px;
+}
+
+.form-select-sm:focus {
+    border-color: var(--prms-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* 6. Production Ready Tables */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--prms-text-muted);
+    padding: 1.1rem 0.75rem;
+    border-bottom: 2px solid var(--prms-border);
+}
+
+.table td {
+    padding: 1.2rem 0.75rem;
+    color: var(--prms-text-main);
+    font-size: 0.925rem;
+    border-bottom: 1px solid var(--prms-border);
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--prms-primary-light) !important;
+}
+
+/* Component Overrides & Buttons */
+.badge {
+    padding: 0.45em 0.75em;
+    font-weight: 600;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.btn-outline-dark {
+    color: var(--prms-text-main);
+    border-color: var(--prms-border);
+    background-color: #ffffff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    transition: var(--prms-transition);
+}
+
+.btn-outline-dark:hover {
+    background-color: var(--prms-bg);
+    color: var(--prms-text-main);
+    border-color: #cbd5e1;
+}
+
+.btn-success.btn-sm {
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 0.35rem 0.85rem;
+    background-color: #10b981;
+    border-color: #10b981;
+}
+
+.btn-success.btn-sm:hover {
+    background-color: #059669;
+    border-color: #059669;
+}
+
+.btn-outline-primary {
+    color: var(--prms-primary);
+    border-color: var(--prms-border);
+    background-color: #ffffff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.35rem 1rem;
+    transition: var(--prms-transition);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--prms-primary-light);
+    color: var(--prms-primary);
+    border-color: #cbd5e1;
+}
+
+.text-warning { color: #f59e0b !important; }
+.text-success { color: #10b981 !important; }
+.bg-warning { background-color: #f59e0b !important; }
+.bg-success { background-color: #10b981 !important; }
+.bg-danger { background-color: #ef4444 !important; }
+
+/* Responsive Handling */
+@media (max-width: 1200px) {
+    .prms-sidebar {
+        width: 75px;
+        padding: 1.5rem 0.5rem;
+    }
+    .prms-sidebar-header {
+        justify-content: center;
+        padding-bottom: 1rem;
+    }
+    .prms-sidebar-header span, 
+    .prms-sidebar a span,
+    .prms-sidebar a div,
+    .prms-sidebar-header div,
+    .prms-sidebar a span.badge {
+        display: none !important;
+    }
+    .prms-sidebar a {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+    .prms-main {
+        margin-left: 75px;
+        padding: 1.5rem;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <div class="prms-sidebar">
     <div class="prms-sidebar-header">
-        <i class="fa-solid fa-cubes"></i> PRMS
+        <i class="fa-solid fa-cubes"></i> <span>PRMS</span>
     </div>
 
     <a th:href="@{/employee/dashboard}">
-        <i class="fa-solid fa-chart-line"></i>Dashboard
+        <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
     </a>
 
     <a class="active" th:href="@{/employee/tasks}">
-        <i class="fa-solid fa-list-check"></i>My Tasks
+        <i class="fa-solid fa-list-check"></i><span>My Tasks</span>
     </a>
 
-    <a th:href="@{/employee/dashboard#projects}">
-        <i class="fa-solid fa-folder-open"></i>Projects
+    <a th:href="@{/employee/projects}">
+        <i class="fa-solid fa-folder-open"></i><span>Projects</span>
     </a>
 
     <a th:href="@{/employee/timesheet/list}">
-        <i class="fa-solid fa-clock"></i>Timesheets
+        <i class="fa-solid fa-clock"></i><span>Timesheets</span>
     </a>
 
-    <a th:href="@{/employee/dashboard#notifications}">
-        <i class="fa-solid fa-bell"></i>Notifications
+    <a th:href="@{/employee/notifications}">
+        <i class="fa-solid fa-bell"></i><span>Notifications</span>
     </a>
 
     <a th:href="@{/employee/reports}">
-        <i class="fa-solid fa-chart-column"></i>Reports
+        <i class="fa-solid fa-chart-column"></i><span>Reports</span>
     </a>
 
     <a th:href="@{/employee/profile}">
-        <i class="fa-solid fa-user"></i>Profile
+        <i class="fa-solid fa-user"></i><span>Profile</span>
     </a>
 
-    <a href="javascript:void(0)" class="disabled-link">
-        <i class="fa-solid fa-gear"></i>Settings
+    <a href="javascript:void(0)" class="disabled-link d-flex align-items-center">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
         <span class="badge bg-warning ms-auto">Soon</span>
     </a>
 
     <a class="text-danger" th:href="@{/logout}">
-        <i class="fa-solid fa-right-from-bracket"></i>Logout
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
     </a>
 </div>
 
@@ -64,9 +364,7 @@
             <small class="text-muted">View and track all tasks assigned to you</small>
         </div>
 
-        <a th:href="@{/employee/dashboard}" class="btn btn-outline-dark">
-            <i class="fa-solid fa-arrow-left me-1"></i>Dashboard
-        </a>
+       
     </div>
 
     <div class="prms-hero">
@@ -81,21 +379,21 @@
         <div class="col-md-4">
             <div class="prms-stat-card text-center">
                 <p>Total Tasks</p>
-                <h2 th:text="${tasks != null ? #lists.size(tasks) : 0}">0</h2>
+                <h2 class="fw-bold text-dark" th:text="${tasks != null ? #lists.size(tasks) : 0}">0</h2>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="prms-stat-card text-center">
                 <p>Pending Tasks</p>
-                <h2 class="text-warning" th:text="${tasks != null ? tasks.?[status == 'PENDING'].size() : 0}">0</h2>
+                <h2 class="text-warning fw-bold" th:text="${tasks != null ? tasks.?[status == 'PENDING'].size() : 0}">0</h2>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="prms-stat-card text-center">
                 <p>Completed Tasks</p>
-                <h2 class="text-success" th:text="${tasks != null ? tasks.?[status == 'COMPLETED'].size() : 0}">0</h2>
+                <h2 class="text-success fw-bold" th:text="${tasks != null ? tasks.?[status == 'COMPLETED'].size() : 0}">0</h2>
             </div>
         </div>
 
@@ -103,7 +401,7 @@
 
     <div class="prms-card">
 
-        <h5 class="fw-bold mb-3">
+        <h5 class="fw-bold mb-4">
             <i class="fa-solid fa-clipboard-list text-primary me-2"></i>Assigned Tasks
         </h5>
 
@@ -126,7 +424,7 @@
 
                 <tr th:if="${tasks == null || #lists.isEmpty(tasks)}">
                     <td colspan="7" class="text-center text-muted py-5">
-                        <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
+                        <i class="fa-solid fa-folder-open fa-2x mb-2 text-slate-300"></i>
                         <br>
                         No Tasks Assigned
                     </td>
@@ -135,12 +433,12 @@
                 <tr th:each="task : ${tasks}">
 
                     <td>
-                        <strong th:text="${task.title}">Task Title</strong>
+                        <strong class="text-dark" th:text="${task.title}">Task Title</strong>
                     </td>
 
                     <td th:text="${task.project != null ? task.project.projectName : '-'}">Project Name</td>
 
-                    <td th:text="${task.description != null ? task.description : '-'}">Description</td>
+                    <td class="text-secondary" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" th:text="${task.description != null ? task.description : '-'}">Description</td>
 
                     <td>
                         <span class="badge bg-danger" th:if="${task.priority == 'HIGH'}">HIGH</span>
@@ -151,7 +449,7 @@
                     <td>
                         <form th:action="@{/employee/task/update-status}"
                               method="post"
-                              class="d-flex gap-2">
+                              class="d-flex gap-2 align-items-center">
 
                             <input type="hidden" name="taskId" th:value="${task.taskId}">
 
@@ -162,20 +460,20 @@
                                 <option value="BLOCKED" th:selected="${task.status == 'BLOCKED'}">BLOCKED</option>
                             </select>
 
-                            <button type="submit" class="btn btn-success btn-sm">
+                            <button type="submit" class="btn btn-success btn-sm text-nowrap">
                                 Update
                             </button>
 
                         </form>
                     </td>
 
-                    <td th:text="${task.dueDate != null ? task.dueDate : '-'}">-</td>
+                    <td class="fw-medium text-secondary" th:text="${task.dueDate != null ? task.dueDate : '-'}">-</td>
 
                     <td>
                         <a th:if="${task.projectDocument != null}"
                            th:href="@{'/uploads/' + ${task.projectDocument}}"
                            th:download="${task.projectDocument}"
-                           class="btn btn-outline-primary btn-sm">
+                           class="btn btn-outline-primary btn-sm text-nowrap">
                             <i class="fa-solid fa-download me-1"></i>Download
                         </a>
 
