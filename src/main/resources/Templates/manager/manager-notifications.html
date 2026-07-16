@@ -16,72 +16,766 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
           rel="stylesheet">
 
-    <link th:href="@{/css/prms-theme.css}" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #34D399;
+            --sidebar: #134E4A;
+            --sidebar-accent: #14B8A6;
+            --background: #F0FAF4;
+            --card: #FFFFFF;
+            --border: #E2E8F0;
+            --text: #1E293B;
+            --text-muted: #64748B;
+            --text-light: #94A3B8;
+            --success: #22C55E;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--text);
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* Sidebar */
+
+        .prms-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--sidebar);
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(20, 184, 166, .6) transparent;
+        }
+
+        .prms-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .prms-sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .prms-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(20, 184, 166, .6);
+            border-radius: 8px;
+        }
+
+        .prms-sidebar-header {
+            min-height: 96px;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, .09);
+            background: rgba(0, 0, 0, .12);
+        }
+
+        .prms-logo-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--sidebar-accent);
+            font-size: 18px;
+            color: white;
+        }
+
+        .prms-brand {
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: .4px;
+        }
+
+        .prms-brand-subtitle {
+            display: block;
+            margin-top: 7px;
+            color: rgba(255, 255, 255, .65);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.6px;
+        }
+
+        .prms-nav {
+            flex: 1;
+            padding: 18px 13px;
+        }
+
+        .prms-nav-label {
+            padding: 15px 13px 7px;
+            color: rgba(255, 255, 255, .5);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.6px;
+        }
+
+        .prms-sidebar a {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin: 3px 0;
+            padding: 13px 16px;
+            border-left: 4px solid transparent;
+            border-radius: 13px;
+            color: rgba(255, 255, 255, .78);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .prms-sidebar a i {
+            width: 19px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .prms-sidebar a:hover {
+            background: rgba(255, 255, 255, .08);
+            color: white;
+        }
+
+        .prms-sidebar a.active {
+            background: #1DB9AA;
+            border-left-color: white;
+            color: white;
+        }
+
+        .notification-menu-badge {
+            margin-left: auto;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            background: var(--danger);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .prms-sidebar-footer {
+            padding: 16px 13px;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        /* Main content */
+
+        .prms-main {
+            margin-left: 280px;
+            padding: 26px 30px 45px;
+        }
+
+        .prms-topbar {
+            min-height: 110px;
+            margin-bottom: 24px;
+            padding: 20px 27px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+        }
+
+        .topbar-title {
+            margin: 0 0 4px;
+            color: var(--text);
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .topbar-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .prms-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification-top-icon {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #A7F3D0;
+            border-radius: 12px;
+            background: #ECFDF5;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .notification-top-icon span {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            border-radius: 20px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .prms-profile img {
+            width: 46px;
+            height: 46px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .profile-name {
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .profile-role {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 2px 9px;
+            border: 1px solid rgba(5, 150, 105, .25);
+            border-radius: 10px;
+            background: rgba(5, 150, 105, .09);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        /* Hero */
+
+        .notification-hero {
+            margin-bottom: 24px;
+            padding: 32px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #34D399, #059669);
+            color: white;
+            box-shadow: 0 12px 28px rgba(5, 150, 105, .22);
+        }
+
+        .notification-hero h2 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .notification-hero p {
+            margin: 9px 0 0;
+            color: rgba(255, 255, 255, .92);
+            font-size: 16px;
+        }
+
+        .notification-unread-summary {
+            min-width: 125px;
+            padding: 17px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .14);
+            backdrop-filter: blur(8px);
+        }
+
+        .notification-unread-number {
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .notification-unread-summary span:last-child {
+            margin-top: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Cards */
+
+        .prms-card {
+            padding: 24px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+        }
+
+        .notification-toolbar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .notification-filter-form {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .notification-filter-button {
+            min-height: 42px;
+            padding: 9px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: white;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .notification-filter-button:hover {
+            border-color: #6EE7B7;
+            background: #ECFDF5;
+            color: var(--primary);
+        }
+
+        .notification-filter-button.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .notification-type-select {
+            min-width: 225px;
+            min-height: 42px;
+            border-color: var(--border);
+            border-radius: 11px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .notification-type-select:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 .2rem rgba(5, 150, 105, .12);
+        }
+
+        .btn-primary {
+            min-height: 42px;
+            border: none;
+            border-radius: 11px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-primary:disabled {
+            background: #94A3B8;
+            opacity: .65;
+        }
+
+        .records-badge {
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: #ECFDF5;
+            color: var(--primary-dark);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* Notification list */
+
+        .manager-notification-item {
+            margin-bottom: 15px;
+            padding: 19px;
+            display: flex;
+            gap: 17px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: white;
+            transition: .2s;
+        }
+
+        .manager-notification-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(15, 23, 42, .07);
+        }
+
+        .manager-notification-item.unread {
+            border-left: 5px solid var(--primary);
+            background: #F4FFF9;
+        }
+
+        .manager-notification-item.read {
+            opacity: .88;
+        }
+
+        .manager-notification-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-size: 20px;
+        }
+
+        .type-project {
+            background: #ECFDF5;
+            color: var(--primary);
+        }
+
+        .type-task {
+            background: #EFF6FF;
+            color: #2563EB;
+        }
+
+        .type-employee {
+            background: #F5F3FF;
+            color: #7C3AED;
+        }
+
+        .type-timesheet {
+            background: #FFF7ED;
+            color: #EA580C;
+        }
+
+        .type-system {
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .manager-notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .manager-notification-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .manager-notification-header h6 {
+            margin: 0 0 8px;
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .notification-type-badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: #E2E8F0;
+            color: #475569;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .notification-new-badge {
+            display: inline-block;
+            margin-left: 5px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        .notification-date {
+            color: var(--text-light);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .manager-notification-content p {
+            margin: 13px 0 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .manager-notification-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .manager-notification-actions form {
+            margin: 0;
+        }
+
+        .btn-sm {
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .btn-outline-primary {
+            border-color: #6EE7B7;
+            color: var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline-success {
+            border-color: #86EFAC;
+            color: #15803D;
+        }
+
+        .btn-outline-success:hover {
+            background: #16A34A;
+            color: white;
+        }
+
+        .notification-empty-state {
+            padding: 55px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .notification-empty-state i {
+            display: block;
+            margin-bottom: 15px;
+            color: #94A3B8;
+            font-size: 50px;
+        }
+
+        .notification-empty-state h5 {
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        .alert {
+            border-radius: 13px;
+        }
+
+        .mobile-menu-button {
+            display: none;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            color: var(--text);
+        }
+
+        @media (max-width: 992px) {
+            .prms-sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+            }
+
+            .prms-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .prms-main {
+                margin-left: 0;
+                padding: 17px;
+            }
+
+            .mobile-menu-button {
+                display: flex;
+            }
+
+            .notification-hero {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .notification-unread-summary {
+                width: 100%;
+                flex-direction: row;
+                justify-content: center;
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .prms-topbar {
+                padding: 17px;
+            }
+
+            .prms-profile img,
+            .prms-profile > div:last-child {
+                display: none;
+            }
+
+            .notification-hero {
+                padding: 25px 22px;
+            }
+
+            .notification-hero h2 {
+                font-size: 26px;
+            }
+
+            .notification-toolbar,
+            .notification-filter-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .notification-filter-button,
+            .notification-type-select,
+            .notification-toolbar form,
+            .notification-toolbar button {
+                width: 100%;
+            }
+
+            .manager-notification-item {
+                flex-direction: column;
+            }
+
+            .manager-notification-header {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="prms-sidebar">
+<div class="prms-sidebar" id="managerSidebar">
 
     <div class="prms-sidebar-header">
-        <i class="fa-solid fa-cubes"></i> PRMS
+        <div class="prms-logo-icon">
+            <i class="fa-solid fa-cubes"></i>
+        </div>
+
+        <div class="prms-brand">
+            PRMS
+            <span class="prms-brand-subtitle">MANAGER CONSOLE</span>
+        </div>
     </div>
 
-    <a th:href="@{/manager/dashboard}">
-        <i class="fa-solid fa-chart-line"></i>
-        Dashboard
-    </a>
+    <div class="prms-nav">
 
-    <a th:href="@{/manager/profile}">
-        <i class="bi bi-person-circle"></i>
-        Profile
-    </a>
+        <div class="prms-nav-label">Overview</div>
 
-    <a th:href="@{/view/tasks}">
-        <i class="fa-solid fa-list-check"></i>
-        Tasks
-    </a>
+        <a th:href="@{/manager/dashboard}">
+            <i class="fa-solid fa-chart-line"></i>
+            Dashboard
+        </a>
 
-    <a th:href="@{/manager/dashboard#myProjects}">
-        <i class="bi bi-folder"></i>
-        My Projects
-    </a>
+        <a th:href="@{/manager/profile}">
+            <i class="bi bi-person-circle"></i>
+            Profile
+        </a>
 
-    <a th:href="@{/manager/dashboard#projectTasks}">
-        <i class="bi bi-kanban"></i>
-        Project Tasks
-    </a>
+        <div class="prms-nav-label">Work</div>
 
-    <a th:href="@{/manager/team-members}">
-        <i class="bi bi-people-fill"></i>
-        Team Members
-    </a>
+        <a th:href="@{/manager/tasks/new}">
+            <i class="fa-solid fa-list-check"></i>
+            Add Tasks
+        </a>
 
-    <a th:href="@{/manager/timesheet_approval}">
-        <i class="bi bi-clock-history"></i>
-        Timesheets
-    </a>
+        <a th:href="@{/manager/dashboard#myProjects}">
+            <i class="bi bi-folder"></i>
+            My Projects
+        </a>
 
-    <a class="active" th:href="@{/manager/notifications}">
-        <i class="bi bi-bell-fill"></i>
-        Notifications
+        <a th:href="@{/manager/dashboard#projectTasks}">
+            <i class="bi bi-kanban"></i>
+            Project Tasks
+        </a>
 
-        <span class="notification-menu-badge"
-              th:if="${unreadCount != null && unreadCount > 0}"
-              th:text="${unreadCount}">
-            0
-        </span>
-    </a>
+        <div class="prms-nav-label">Team</div>
 
-    <a th:href="@{/manager/reports}">
-        <i class="fa-solid fa-chart-column"></i>
-        Reports
-    </a>
+        <a th:href="@{/manager/team-members}">
+            <i class="bi bi-people-fill"></i>
+            Team Members
+        </a>
 
-    <a th:href="@{/logout}">
-        <i class="fa-solid fa-right-from-bracket"></i>
-        Logout
-    </a>
+        <a th:href="@{/manager/timesheet_approval}">
+            <i class="bi bi-clock-history"></i>
+            Timesheets
+        </a>
+
+        <div class="prms-nav-label">Insights</div>
+
+        <a class="active" th:href="@{/manager/notifications}">
+            <i class="bi bi-bell-fill"></i>
+            Notifications
+
+            <span class="notification-menu-badge"
+                  th:if="${unreadCount != null && unreadCount > 0}"
+                  th:text="${unreadCount}">
+                0
+            </span>
+        </a>
+
+        <a th:href="@{/manager/reports}">
+            <i class="fa-solid fa-chart-column"></i>
+            Reports
+        </a>
+
+    </div>
+
+    <div class="prms-sidebar-footer">
+        <a th:href="@{/logout}">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+    </div>
 
 </div>
 
@@ -89,11 +783,19 @@
 
     <div class="prms-topbar">
 
+        <button type="button"
+                class="mobile-menu-button"
+                onclick="document.getElementById('managerSidebar').classList.toggle('open')">
+
+            <i class="bi bi-list"></i>
+        </button>
+
         <div>
-            <h4 class="mb-0 fw-bold">Manager Notifications</h4>
-            <small class="text-muted">
+            <h4 class="topbar-title">Manager Notifications</h4>
+
+            <div class="topbar-subtitle">
                 Review project, task, employee and timesheet updates
-            </small>
+            </div>
         </div>
 
         <div class="prms-profile">
@@ -107,38 +809,35 @@
                 </span>
             </div>
 
-            <img
-                src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
-                alt="Manager">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                 alt="Manager profile">
 
             <div>
-                <strong
-                    th:text="${manager != null && manager.fullName != null
+                <div class="profile-name"
+                     th:text="${manager != null && manager.fullName != null
                         ? manager.fullName
-                        : 'Project Manager'}">
+                        : manager != null && manager.username != null
+                            ? manager.username
+                            : 'Project Manager'}">
                     Project Manager
-                </strong>
+                </div>
 
-                <br>
-
-                <small class="text-muted">
-                    Project Manager
-                </small>
+                <span class="profile-role">Project Manager</span>
             </div>
 
         </div>
 
     </div>
 
-    <div class="prms-hero notification-hero">
+    <div class="notification-hero">
 
         <div>
-            <h2 class="mb-2">
+            <h2>
                 <i class="bi bi-bell-fill me-2"></i>
                 Notification Centre
             </h2>
 
-            <p class="mb-0">
+            <p>
                 Keep track of important project activities and team updates.
             </p>
         </div>
@@ -196,7 +895,9 @@
 
                 <a th:href="@{/manager/notifications(filter='ALL')}"
                    class="notification-filter-button"
-                   th:classappend="${selectedFilter == 'ALL'} ? ' active' : ''">
+                   th:classappend="${selectedFilter == null || selectedFilter == 'ALL'}
+                        ? ' active'
+                        : ''">
 
                     <i class="bi bi-inboxes"></i>
                     All
@@ -204,7 +905,9 @@
 
                 <a th:href="@{/manager/notifications(filter='UNREAD')}"
                    class="notification-filter-button"
-                   th:classappend="${selectedFilter == 'UNREAD'} ? ' active' : ''">
+                   th:classappend="${selectedFilter == 'UNREAD'}
+                        ? ' active'
+                        : ''">
 
                     <i class="bi bi-envelope"></i>
                     Unread
@@ -212,7 +915,9 @@
 
                 <a th:href="@{/manager/notifications(filter='READ')}"
                    class="notification-filter-button"
-                   th:classappend="${selectedFilter == 'READ'} ? ' active' : ''">
+                   th:classappend="${selectedFilter == 'READ'}
+                        ? ' active'
+                        : ''">
 
                     <i class="bi bi-envelope-open"></i>
                     Read
@@ -223,7 +928,8 @@
                         onchange="this.form.submit()">
 
                     <option value="ALL"
-                            th:selected="${selectedFilter == 'ALL'}">
+                            th:selected="${selectedFilter == null
+                                || selectedFilter == 'ALL'}">
                         All notification types
                     </option>
 
@@ -275,20 +981,23 @@
 
     <div class="prms-card">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-4">
 
             <div>
                 <h5 class="fw-bold mb-1">
-                    <i class="bi bi-bell me-2 text-primary"></i>
+                    <i class="bi bi-bell me-2"
+                       style="color:var(--primary)">
+                    </i>
+
                     Notifications
                 </h5>
 
-                <small class="text-muted">
+                <small style="color:var(--text-muted)">
                     Most recent notifications are displayed first.
                 </small>
             </div>
 
-            <span class="badge bg-primary fs-6"
+            <span class="records-badge"
                   th:text="${notifications != null
                     ? notifications.size() + ' Records'
                     : '0 Records'}">
@@ -304,8 +1013,8 @@
 
             <h5>No notifications found</h5>
 
-            <p>
-                New project and task notifications will appear here.
+            <p class="mb-0">
+                New project, task and timesheet notifications will appear here.
             </p>
 
         </div>
@@ -350,7 +1059,6 @@
                 <div class="manager-notification-header">
 
                     <div>
-
                         <h6 th:text="${notification.title}">
                             Notification title
                         </h6>
@@ -366,7 +1074,6 @@
                               th:if="${!notification.read}">
                             NEW
                         </span>
-
                     </div>
 
                     <small class="notification-date"
