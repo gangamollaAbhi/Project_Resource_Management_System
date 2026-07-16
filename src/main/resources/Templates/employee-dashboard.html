@@ -1,713 +1,968 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>PRMS | Employee Dashboard</title>
 
+<!-- Fonts & Frameworks -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link th:href="@{/css/prms-theme.css}" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 
-body{
-    background:#f4f7fc;
-    font-family:'Segoe UI',sans-serif;
-    margin:0;
+.notification-wrapper{
+    position:relative;
+    display:inline-block;
 }
 
-.sidebar{
-    position:fixed;
-    left:0;
-    top:0;
-    width:260px;
-    height:100%;
-    min-height:100vh;
-    background:linear-gradient(180deg,#0f172a,#1e293b);
-    color:white;
-    z-index:1000;
-    box-shadow:4px 0 20px rgba(0,0,0,.15);
-}
+.notification-dropdown{
 
-.sidebar-header{
-    padding:25px;
-    font-size:28px;
-    font-weight:700;
-    border-bottom:1px solid rgba(255,255,255,.1);
-}
+    position:absolute;
 
-.sidebar-menu{
-    padding:20px 0;
-}
+    top:48px;
 
-.sidebar-menu a{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:14px 25px;
-    color:#cbd5e1;
-    text-decoration:none;
-    transition:.3s;
-    font-size:16px;
-}
+    right:-20px;
 
-.sidebar-menu a:hover{
-    background:#2563eb;
-    color:white;
-}
+    width:340px;
 
-.sidebar-menu a.active{
-    background:#2563eb;
-    color:white;
-    border-left:5px solid white;
-}
+    max-height:420px;
 
-.main-content{
-    margin-left:260px;
-    width:calc(100% - 260px);
-    padding:25px;
-}
+    overflow-y:auto;
 
-.topbar{
-    background:white;
-    border-radius:15px;
-    padding:15px 25px;
-    box-shadow:0 3px 15px rgba(0,0,0,.08);
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:25px;
-}
-
-.profile-section{
-    display:flex;
-    align-items:center;
-    gap:15px;
-}
-
-.profile-section img{
-    width:45px;
-    height:45px;
-    border-radius:50%;
-}
-
-
-
-.hero{
-    background:linear-gradient(135deg,#2563eb,#60a5fa);
-    color:white;
-    border-radius:20px;
-    padding:30px;
-    margin-bottom:25px;
-}
-
-.hero h2{
-    margin-bottom:10px;
-    font-weight:700;
-}
-
-.dashboard-card{
     background:#fff;
-    border-radius:18px;
-    padding:25px;
-    box-shadow:0 5px 20px rgba(0,0,0,.08);
-    height:100%;
+
+    border-radius:16px;
+
+    border:1px solid #e5e7eb;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.18);
+
+    opacity:0;
+
+    visibility:hidden;
+
+    transform:translateY(12px);
+
+    transition:.25s ease;
+
+    z-index:9999;
+
 }
 
-.table td,
-.table th{
-    vertical-align:middle;
-    white-space:nowrap;
+.notification-dropdown.show{
+
+    opacity:1;
+
+    visibility:visible;
+
+    transform:translateY(0);
+
+}
+:root {
+    --prms-primary: #2563eb;
+    --prms-primary-hover: #1d4ed8;
+    --prms-primary-light: #eff6ff;
+    --prms-bg: #f8fafc;
+    --prms-sidebar-bg: #0f172a;
+    --prms-card-bg: #ffffff;
+    --prms-border: #e2e8f0;
+    --prms-text-main: #1e293b;
+    --prms-text-muted: #64748b;
+    --prms-radius: 12px;
+    --prms-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.table-responsive{
-    overflow-x:auto;
+body {
+    background-color: var(--prms-bg) !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    color: var(--prms-text-main);
+    letter-spacing: -0.01em;
 }
 
-.kpi{
-    border-left:5px solid #2563eb;
+/* 1. Sidebar Redesign (Modern Enterprise Look) */
+.prms-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background-color: var(--prms-sidebar-bg);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
 }
 
-.kpi p{
-    margin-bottom:5px;
-    color:#64748b;
+.prms-sidebar-header {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem 2rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.5rem;
 }
 
-.kpi h2{
-    font-weight:700;
-    margin:0;
+.prms-sidebar a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    transition: var(--prms-transition);
 }
 
-.profile-img{
-    width:100px;
-    height:100px;
-    border-radius:50%;
-    object-fit:cover;
+.prms-sidebar a i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
 }
 
-.deadline-item{
-    border-left:4px solid #2563eb;
-    padding-left:10px;
-    margin-bottom:15px;
+.prms-sidebar a:hover:not(.disabled-link):not(.text-danger) {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
 }
 
-.progress{
-    height:10px;
-    border-radius:10px;
+.prms-sidebar a.active {
+    background-color: var(--prms-primary);
+    color: #ffffff !important;
+    font-weight: 600;
 }
 
-.progress-bar{
-    background:#2563eb;
+.prms-sidebar a.text-danger:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444 !important;
 }
 
-.table th{
-    font-weight:600;
+.prms-sidebar .disabled-link {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-.list-group-item{
-    border:none;
-    border-bottom:1px solid #e5e7eb;
+/* 2. Main Wrapper & Topbar */
+.prms-main {
+    margin-left: 260px;
+    padding: 2.25rem 3rem;
+    min-height: 100vh;
 }
 
-canvas{
-    max-height:300px;
+.prms-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--prms-border);
+}
+
+.prms-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.prms-profile img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px var(--prms-border);
+}
+
+.prms-profile div {
+    line-height: 1.2;
+}
+
+.prms-profile strong {
+    font-size: 0.95rem;
+    color: var(--prms-text-main);
+    font-weight: 600;
+}
+
+/* 3. Welcome Premium Hero */
+.prms-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    padding: 2.25rem 2.5rem;
+    border-radius: var(--prms-radius);
+    margin-bottom: 2.25rem;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}
+
+.prms-hero h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.prms-hero p {
+    color: #94a3b8;
+    font-size: 1.05rem;
+}
+
+/* 4. Stat & Information Cards */
+.prms-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.01);
+    height: 100%;
+    transition: var(--prms-transition);
+}
+
+.prms-stat-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition: var(--prms-transition);
+}
+
+.prms-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.04);
+    border-color: #cbd5e1;
+}
+
+.prms-stat-card p {
+    color: var(--prms-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+}
+
+.prms-stat-card h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--prms-text-main);
+    margin: 0;
+}
+
+/* 5. Production Ready Tables */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--prms-text-muted);
+    padding: 1rem 0.75rem;
+    border-bottom: 2px solid var(--prms-border);
+}
+
+.table td {
+    padding: 1.1rem 0.75rem;
+    color: var(--prms-text-main);
+    font-size: 0.925rem;
+    border-bottom: 1px solid var(--prms-border);
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--prms-primary-light) !important;
+}
+
+/* Progress & Accents */
+.prms-progress {
+    height: 6px !important;
+    border-radius: 4px;
+    background-color: #f1f5f9;
+}
+
+.prms-progress .progress-bar {
+    background-color: var(--prms-primary);
+    border-radius: 4px;
+}
+
+/* Elements and Custom Buttons */
+.badge {
+    padding: 0.45em 0.75em;
+    font-weight: 600;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.btn-primary {
+    background-color: var(--prms-primary);
+    border-color: var(--prms-primary);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.5rem 1.25rem;
+    transition: var(--prms-transition);
+}
+
+.btn-primary:hover {
+    background-color: var(--prms-primary-hover);
+    border-color: var(--prms-primary-hover);
+}
+
+.btn-outline-primary {
+    color: var(--prms-primary);
+    border-color: var(--prms-border);
+    background-color: #ffffff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.35rem 1rem;
+    transition: var(--prms-transition);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--prms-primary-light);
+    color: var(--prms-primary);
+    border-color: #cbd5e1;
+}
+
+.list-group-item {
+    border: 1px solid var(--prms-border);
+    padding: 1rem;
+    font-size: 0.925rem;
+    color: var(--prms-text-main);
+}
+
+.border-primary {
+    border-color: var(--prms-primary) !important;
+}
+
+/* Responsive Handling */
+@media (max-width: 1200px) {
+    .prms-sidebar {
+        width: 75px;
+        padding: 1.5rem 0.5rem;
+    }
+    .prms-sidebar-header {
+        justify-content: center;
+        padding-bottom: 1rem;
+    }
+    .prms-sidebar-header span, 
+    .prms-sidebar a span,
+    .prms-sidebar a div,
+    .prms-sidebar-header div,
+    .prms-sidebar a span.badge {
+        display: none !important;
+    }
+    .prms-sidebar a {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+    .prms-main {
+        margin-left: 75px;
+        padding: 1.5rem;
+    }
+
 }
 </style>
-
 </head>
+
 <body>
 
-<!-- NAVBAR -->
-
-<div class="sidebar">
-
-    <div class="sidebar-header">
-        <i class="fa-solid fa-cubes"></i> PRMS
+<div class="prms-sidebar">
+    <div class="prms-sidebar-header">
+        <i class="fa-solid fa-cubes"></i> <span>PRMS</span>
     </div>
 
-    <div class="sidebar-menu">
+    <a class="active" th:href="@{/employee/dashboard}">
+        <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+    </a>
 
-        <a href="#" class="active">
-            <i class="fa-solid fa-chart-line"></i>
-            Dashboard
-        </a>
+    <a th:href="@{/employee/tasks}">
+        <i class="fa-solid fa-list-check"></i><span>My Tasks</span>
+    </a>
 
-		<a th:href="@{/employee/tasks}">
-		    <i class="fa-solid fa-list-check"></i>
-		    My Tasks
-		</a>
+    <a th:href="@{/employee/projects}">
+        <i class="fa-solid fa-folder-open"></i><span>Projects</span>
+    </a>
 
-        <a href="#">
-            <i class="fa-solid fa-folder-open"></i>
-            Projects
-        </a>
+    <a th:href="@{/employee/timesheet/list}">
+        <i class="fa-solid fa-clock"></i><span>Timesheets</span>
+    </a>
 
-		<a th:href="@{/employee/timesheet/list}">
-		    <i class="fa-solid fa-clock"></i>
-		    Timesheets
-		</a>
-
-        <a href="#">
-            <i class="fa-solid fa-bell"></i>
-            Notifications
-        </a>
-
-        <a th:href="@{/employee/reports}">
-            <i class="fa-solid fa-chart-column"></i>
-            Reports
-        </a>
-
-		<a th:href="@{/employee/profile}">
-		    <i class="fa-solid fa-user"></i>
-		    Profile
-		</a>
-
-        <a href="#">
-            <i class="fa-solid fa-gear"></i>
-            Settings
-        </a>
-
-        <a class="nav-link text-danger"
-                   th:href="@{/logout}">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Logout
-        </a>
-
-    </div>
-
-</div>
-
-<div class="main-content">
-
-<div class="topbar">
+<a th:href="@{/employee/notifications}"
+   class="d-flex align-items-center justify-content-between">
 
     <div>
-        <h4 class="mb-0">Employee Dashboard</h4>
+        <i class="fa-solid fa-bell"></i>
+        <span>Notifications</span>
     </div>
 
-    <div class="profile-section">
+    <span
+        th:if="${unreadCount > 0}"
+        class="badge rounded-pill bg-danger"
+        th:text="${unreadCount > 99 ? '99+' : unreadCount}">
+        0
+    </span>
+
+</a>
+
+    <a th:href="@{/employee/reports}">
+        <i class="fa-solid fa-chart-column"></i><span>Reports</span>
+    </a>
+
+    <a th:href="@{/employee/profile}">
+        <i class="fa-solid fa-user"></i><span>Profile</span>
+    </a>
+
+    <a href="javascript:void(0)" class="disabled-link d-flex align-items-center">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+        <span class="badge bg-warning ms-auto">Soon</span>
+    </a>
+
+    <a class="text-danger" th:href="@{/logout}">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+    </a>
+</div>
+
+<div class="prms-main">
+
+    <div class="prms-topbar">
+        <div>
+            <h4 class="mb-0 fw-bold">Employee Dashboard</h4>
+            <small class="text-muted">Project Resource Management System</small>
+        </div>
+
+        <div class="prms-profile">
+
+<div class="notification-wrapper">
+
+<a href="javascript:void(0)"
+   class="text-dark position-relative"
+   id="notificationBell">
 
         <i class="fa-solid fa-bell fs-5"></i>
 
-       <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
-     class="profile-img mb-3"
-     alt="Profile">
+        <span
+            th:if="${unreadCount > 0}"
+            class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            th:text="${unreadCount > 99 ? '99+' : unreadCount}">
+            0
+        </span>
+
+    </a>
+    
+    
+    <div class="notification-dropdown">
+
+<div
+class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+
+<h6 class="fw-bold mb-0">
+
+<i class="fa-solid fa-bell text-primary me-2"></i>
+
+Recent Notifications
+
+</h6>
+
+<a
+class="small text-decoration-none fw-semibold"
+th:href="@{/employee/notifications}">
+
+View All
+
+</a>
+
+</div>
+
+    <div
+        th:if="${#lists.isEmpty(recentNotifications)}"
+        class="text-center py-4 text-muted">
+
+        No Notifications
+
+    </div>
+
+ <a
+th:each="n : ${recentNotifications}"
+th:href="@{/employee/notifications/{id}/open(id=${n.notificationId})}"
+class="dropdown-item border-bottom py-3">
+
+<div class="d-flex">
+
+<div class="me-3">
+
+<i class="fa-solid fa-circle-info text-primary"></i>
+
+</div>
 
 <div>
-    <strong th:text="${employee.employeeName}">
-        Employee Name
-    </strong><br>
 
-    <small th:text="${employee.designation}">
-        Designation
-    </small>
+<div
+class="fw-semibold"
+th:text="${n.title}">
+Title
 </div>
+
+<div
+class="small text-muted"
+th:text="${n.message}">
+Message
+</div>
+
+<div
+class="small text-secondary mt-1"
+th:text="${#temporals.format(n.createdAt,'dd MMM hh:mm a')}">
+Time
+</div>
+
+</div>
+
+</div>
+
+</a>
+
+</div>
+
+</div>
+
+       <!--      <a th:href="@{/employee/notifications}" class="text-dark me-2">
+                <i class="fa-solid fa-bell fs-5 text-muted"></i>
+            </a> -->
+
+
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile">
+
+            <div>
+                <strong th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee Name</strong><br>
+                <small class="text-muted" th:text="${employee != null ? employee.designation : 'Designation'}">Designation</small>
+            </div>
+        </div>
     </div>
 
-</div>
+    <div class="prms-hero">
+        <h2 class="mb-2">
+            <i class="fa-solid fa-user me-2"></i>
+            Welcome,
+            <span th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee</span>
+        </h2>
+        <p class="mb-0">Track your projects, tasks, timesheets and deadlines.</p>
+    </div>
 
-<!-- HERO -->
+    <div class="row g-4 mb-4">
 
-<div class="hero">
-
-<h2>
-<i class="fa-solid fa-user"></i>
-Welcome,
-<span th:text="${employee != null ? employee.employeeName : 'Employee'}">
-Employee
-</span>
-</h2>
-
-<p>
-Track your projects, tasks, timesheets and deadlines.
-</p>
-
-</div>
-
-<!-- KPI ROW -->
-
-<div class="row mt-4 g-3">
-
-<div class="col-lg-2">
-<div class="dashboard-card kpi">
-<p>Assigned Tasks</p>
-<h2 th:text="${assignedTasks != null ? assignedTasks : 0}">0</h2>
-</div>
-</div>
-
-<div class="col-lg-2">
-<div class="dashboard-card kpi">
-<p>Today's Tasks</p>
-<h2 th:text="${todayTasks != null ? todayTasks : 0}">0</h2>
-</div>
-</div>
-
-<div class="col-lg-2">
-<div class="dashboard-card kpi">
-<p>Projects</p>
-<h2 th:text="${activeProjects != null ? activeProjects : 0}">0</h2>
-</div>
-</div>
-
-<div class="col-lg-2">
-<div class="dashboard-card kpi">
-<p>Pending TS</p>
-<h2 th:text="${pendingTimesheets != null ? pendingTimesheets : 0}">0</h2>
-</div>
-</div>
-
-<div class="col-lg-2">
-<div class="dashboard-card kpi">
-<p>Hours Week</p>
-<h2 th:text="${weeklyHours != null ? weeklyHours : 0}">0</h2>
-</div>
-</div>
-
-<div class="col-lg-2">
-<div class="dashboard-card kpi">
-<p>Completion</p>
-<h2 th:text="${completionPercentage != null ? completionPercentage + '%' : '0%'}">
-</div>
-</div>
-
-</div>
-
-<!-- TASKS + PROFILE -->
-
-<div class="row mt-4 g-4">
-
-    <!-- My Tasks -->
-
-    <div class="col-xl-8 col-lg-12">
-
-        <div class="dashboard-card">
-
-            <h4 class="mb-3">
-                <i class="fa-solid fa-list-check text-primary"></i>
-                My Tasks
-            </h4>
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
-
-                    <thead class="table-light">
-
-                    <tr>
-                        <th>Task</th>
-                        <th>Document</th>
-                        <th>Priority</th>
-                        <th>Due Date</th>
-                        <th>Status</th>
-                    </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                    <tr th:if="${#lists.isEmpty(tasks)}">
-                        <td colspan="5" class="text-center">
-                            No Tasks Assigned
-                        </td>
-                    </tr>
-
-                    <tr th:each="task : ${tasks}">
-
-                        <td class="fw-bold"
-                            th:text="${task.title}">
-                        </td>
-
-                        <td>
-
-                            <a th:if="${task.projectDocument!=null}"
-                               th:href="@{'/uploads/' + ${task.projectDocument}}"
-                               target="_blank"
-                               class="btn btn-sm btn-outline-primary">
-
-                                <i class="fa fa-file"></i>
-
-                            </a>
-
-                            <span th:if="${task.projectDocument==null}">
-                                —
-                            </span>
-
-                        </td>
-
-                        <td>
-
-                            <span class="badge bg-danger"
-                                  th:if="${task.priority=='HIGH'}">
-                                HIGH
-                            </span>
-
-                            <span class="badge bg-warning text-dark"
-                                  th:if="${task.priority=='MEDIUM'}">
-                                MEDIUM
-                            </span>
-
-                            <span class="badge bg-success"
-                                  th:if="${task.priority=='LOW'}">
-                                LOW
-                            </span>
-
-                        </td>
-
-                        <td th:text="${task.dueDate}"></td>
-
-                        <td>
-
-                            <span class="badge bg-primary"
-                                  th:text="${task.status}">
-                            </span>
-
-                        </td>
-
-                    </tr>
-
-                    </tbody>
-
-                </table>
-
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Assigned Tasks</p>
+                <h2 th:text="${assignedTasks != null ? assignedTasks : 0}">0</h2>
             </div>
+        </div>
 
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Today's Tasks</p>
+                <h2 th:text="${todayTasks != null ? todayTasks : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Projects</p>
+                <h2 th:text="${activeProjects != null ? activeProjects : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Pending TS</p>
+                <h2 th:text="${pendingTimesheets != null ? pendingTimesheets : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Hours Week</p>
+                <h2 th:text="${weeklyHours != null ? weeklyHours : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Completion</p>
+                <h2 th:text="${completionPercentage != null ? completionPercentage + '%' : '0%'}">0%</h2>
+            </div>
         </div>
 
     </div>
 
-    <!-- Employee Profile -->
+    <div class="row g-4 mb-4">
 
-    <div class="col-xl-4 col-lg-12">
+        <div class="col-xl-8 col-lg-12">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">
+                        <i class="fa-solid fa-list-check text-primary me-2"></i>My Tasks
+                    </h4>
 
-        <div class="dashboard-card text-center">
+                    <a th:href="@{/employee/tasks}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
 
-            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
-                 class="rounded-circle shadow mb-3"
-                 width="140"
-                 height="140">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Document</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
 
-            <h3 class="fw-bold"
-                th:text="${employee.employeeName}">
-            </h3>
+                        <tbody>
+                        <tr th:if="${tasks == null || #lists.isEmpty(tasks)}">
+                            <td colspan="5" class="text-center text-muted py-4">No Tasks Assigned</td>
+                        </tr>
 
-            <p class="text-muted"
-               th:text="${employee.designation}">
-            </p>
+                        <tr th:each="task : ${tasks}">
+                            <td class="fw-bold" th:text="${task.title}">Task</td>
 
-            <hr>
+                            <td>
+                                <a th:if="${task.projectDocument != null}"
+                                   th:href="@{'/uploads/' + ${task.projectDocument}}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-file"></i>
+                                </a>
 
-            <div class="text-start">
+                                <span th:if="${task.projectDocument == null}" class="text-muted">—</span>
+                            </td>
 
-                <p><strong>ID :</strong>
-                    <span th:text="${employee.employeeId}"></span>
-                </p>
+                            <td>
+                                <span class="badge bg-danger" th:if="${task.priority == 'HIGH'}">HIGH</span>
+                                <span class="badge bg-warning text-dark" th:if="${task.priority == 'MEDIUM'}">MEDIUM</span>
+                                <span class="badge bg-success" th:if="${task.priority == 'LOW'}">LOW</span>
+                            </td>
 
-                <p><strong>Department :</strong>
-                    <span th:text="${employee.department}"></span>
-                </p>
+                            <td th:text="${task.dueDate != null ? task.dueDate : '-'}">-</td>
 
-                <p><strong>Experience :</strong>
-                    <span th:text="${employee.experience}"></span>
-                    Years
-                </p>
+                            <td>
+                                <span class="badge bg-primary" th:text="${task.status}">Status</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
 
             </div>
+        </div>
 
+        <div class="col-xl-4 col-lg-12">
+            <div class="prms-card text-center">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                     class="rounded-circle shadow-sm mb-3"
+                     width="140"
+                     height="140"
+                     style="border: 4px solid var(--prms-border);">
+
+                <h3 class="fw-bold" th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee</h3>
+
+                <p class="text-muted" th:text="${employee != null ? employee.designation : 'Designation'}">Designation</p>
+
+                <hr class="my-4" style="border-top: 1px solid var(--prms-border);">
+
+                <div class="text-start">
+                    <p class="mb-2">
+                        <strong class="text-muted">ID :</strong>
+                        <span class="float-end fw-bold" th:text="${employee != null ? employee.employeeId : '-'}">-</span>
+                    </p>
+
+                    <p class="mb-2">
+                        <strong class="text-muted">Department :</strong>
+                        <span class="float-end fw-bold" th:text="${employee != null ? employee.department : '-'}">-</span>
+                    </p>
+
+                    <p class="mb-2">
+                        <strong class="text-muted">Experience :</strong>
+                        <span class="float-end fw-bold">
+                            <span th:text="${employee != null && employee.experience != null ? employee.experience : '-'}">-</span> Years
+                        </span>
+                    </p>
+                </div>
+
+                <a th:href="@{/employee/profile}" class="btn btn-primary w-100 mt-4">
+                    View Profile
+                </a>
+            </div>
         </div>
 
     </div>
 
-</div>
+    <div class="row g-4 mb-4">
 
-<!-- PROJECTS + HOURS CHART -->
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-folder-open text-primary me-2"></i>Assigned Projects
+                    </h5>
 
-<div class="row mt-4">
+                    <a th:href="@{/employee/projects}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
 
-<div class="col-lg-6">
+                <div th:if="${projects == null || #lists.isEmpty(projects)}" class="text-center text-muted py-4">
+                    No Active Projects
+                </div>
 
-<div class="dashboard-card">
+                <div th:each="project : ${projects}">
+                    <div class="d-flex justify-content-between">
+                        <strong th:text="${project.projectName}">Project</strong>
+                        <span class="badge bg-primary" th:text="${project.status}">Status</span>
+                    </div>
 
-<h5>Assigned Projects</h5>
+                    <div class="progress prms-progress mt-2 mb-3">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             th:style="'width:' + ${project.progress != null ? project.progress : 0} + '%'">
+                        </div>
+                    </div>
+                </div>
 
-<div th:if="${#lists.isEmpty(projects)}"
-     class="text-center text-muted">
+            </div>
+        </div>
 
-    No Active Projects
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <h5 class="fw-bold mb-3">
+                    <i class="fa-solid fa-chart-column text-primary me-2"></i>Weekly Hours
+                </h5>
 
-</div>
+                <canvas id="hoursChart" style="max-height: 220px;"></canvas>
+            </div>
+        </div>
 
-<div th:each="project : ${projects}">
+    </div>
 
-<div class="d-flex justify-content-between">
+    <div class="row g-4 mb-4">
 
-<strong th:text="${project.projectName}">
-Inventory System
-</strong>
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <h5 class="fw-bold mb-3">Upcoming Deadlines</h5>
 
-<span th:text="${project.status}">
-In Progress
-</span>
+                <div th:if="${upcomingTasks == null || #lists.isEmpty(upcomingTasks)}" class="text-center text-muted py-4">
+                    No Upcoming Deadlines
+                </div>
 
-</div>
+                <div th:each="task : ${upcomingTasks}" class="border-start border-primary border-4 ps-3 mb-3">
+                    <h6 class="fw-bold mb-1" th:text="${task.title}">Task</h6>
+                    <p class="mb-0 text-muted" th:text="${task.dueDate}">Due Date</p>
+                </div>
+            </div>
+        </div>
 
-<div class="progress mt-2 mb-3">
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Notifications</h5>
 
-<div class="progress-bar"
-     role="progressbar"
-     th:style="'width:'+${project.progress}+'%'">
-</div>
+                    <a th:href="@{/employee/notifications}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
 
-</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item text-center text-muted"
+                        th:if="${notifications == null || #lists.isEmpty(notifications)}">
+                        No Notifications
+                    </li>
 
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-6">
-
-<div class="dashboard-card">
-
-<h5>Weekly Hours</h5>
-
-<canvas id="hoursChart"></canvas>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- DEADLINES + NOTIFICATIONS -->
-
-<div class="row mt-4">
-
-<div class="col-lg-6">
-
-<div class="dashboard-card">
-
-<h5>Upcoming Deadlines</h5>
-
-<div th:if="${#lists.isEmpty(upcomingTasks)}"
-     class="text-center text-muted">
-
-    No Upcoming Deadlines
-
-</div>
-
-<div class="deadline-item"
-     th:each="task : ${upcomingTasks}">
-
-<h6 th:text="${task.title}"></h6>
-
-<p th:text="${task.dueDate}"></p>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-6">
-
-<div class="dashboard-card">
-
-<h5>Notifications</h5>
-
-<ul class="list-group">
-
-<li class="list-group-item text-center text-muted"
-    th:if="${#lists.isEmpty(notifications)}">
-
-    No Notifications
-
-</li>
 
 <li class="list-group-item"
-    th:each="n : ${notifications}"
-    th:text="${n.message}">
+    th:each="n : ${notifications}">
+
+    <div class="d-flex justify-content-between">
+
+        <div>
+
+            <strong
+                th:text="${n.title}">
+                Title
+            </strong>
+
+            <br>
+
+            <small
+                class="text-muted"
+                th:text="${n.message}">
+                Message
+            </small>
+
+        </div>
+
+        <span
+            th:if="${!n.read}"
+            class="badge bg-danger">
+
+            New
+
+        </span>
+
+    </div>
+
 </li>
 
-</ul>
+                    <li class="list-group-item px-0"
+                        th:each="n : ${notifications}"
+                        th:text="${n.message}">
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Recent Timesheets</h5>
+
+                    <a th:href="@{/employee/timesheet/list}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Project</th>
+                            <th>Task</th>
+                            <th>Hours</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:if="${timesheets == null || #lists.isEmpty(timesheets)}">
+                            <td colspan="5" class="text-center text-muted py-4">No Timesheets Available</td>
+                        </tr>
+
+                        <tr th:each="ts : ${timesheets}">
+                            <td th:text="${ts.workDate != null ? #temporals.format(ts.workDate,'dd-MMM-yyyy') : '-'}">-</td>
+                            <td th:text="${ts.project != null ? ts.project.projectName : '-'}">Project</td>
+                            <td th:text="${ts.task != null ? ts.task.title : '-'}">Task</td>
+                            <td th:text="${ts.hoursWorked != null ? ts.hoursWorked : 0}">0</td>
+                            <td>
+                                <span th:if="${ts.status == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                                <span th:if="${ts.status == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                                <span th:if="${ts.status == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
 
 </div>
 
-</div>
-
-</div>
-
-<!-- TIMESHEET TABLE -->
-
-<div class="row mt-4 mb-4">
-
-<div class="col-12">
-
-<div class="dashboard-card">
-
-<h5>Recent Timesheets</h5>
-
-<table class="table table-striped">
-
-	<thead>
-	                <tr>
-	                    <th>Date</th>
-	                    <th>Project</th>
-	                    <th>Task</th>
-	                    <th>Hours</th>
-	                    <th>Status</th>
-	                </tr>
-	            </thead>
-
-				<tbody>
-
-				    <tr th:if="${#lists.isEmpty(timesheets)}">
-				        <td colspan="5" style="text-align:center;">
-				            No Timesheets Available
-				        </td>
-				    </tr>
-
-				    <tr th:each="ts : ${timesheets}">
-
-				        <td th:text="${#temporals.format(ts.workDate,'dd-MMM-yyyy')}">
-				            25-Jun-2026
-				        </td>
-
-				        <td th:text="${ts.project.projectName}">
-				            Project Name
-				        </td>
-
-				        <td th:text="${ts.task.title}">
-				            Task Name
-				        </td>
-
-				        <td th:text="${ts.hoursWorked}">
-				            8
-				        </td>
-
-				        <td>
-
-				            <span th:if="${ts.status == 'APPROVED'}"
-				                  class="badge approved">
-				                APPROVED
-				            </span>
-
-				            <span th:if="${ts.status == 'PENDING'}"
-				                  class="badge pending">
-				                PENDING
-				            </span>
-
-				            <span th:if="${ts.status == 'REJECTED'}"
-				                  class="badge rejected">
-				                REJECTED
-				            </span>
-
-				        </td>
-
-				    </tr>
-
-				</tbody>
-
-	        </table>
-
-</div>
-
-</div>
-
-</div>
-
-
+<script>
+new Chart(document.getElementById('hoursChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        datasets: [{
+            label: 'Hours',
+            data: [8, 8.5, 8, 7.5, 6.5],
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+            borderSkipped: false
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                grid: {
+                    color: '#f1f5f9'
+                },
+                ticks: {
+                    font: {
+                        family: 'Inter'
+                    }
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    font: {
+                        family: 'Inter'
+                    }
+                }
+            }
+        }
+    }
+});
+</script>
 
 <script>
 
-new Chart(document.getElementById('hoursChart'), {
+const bell =
+document.getElementById("notificationBell");
 
-type:'bar',
+const dropdown =
+document.querySelector(".notification-dropdown");
 
-data:{
-labels:['Mon','Tue','Wed','Thu','Fri'],
-datasets:[{
-label:'Hours',
-data:[8,8.5,8,7.5,6.5],
-backgroundColor:'#2563eb'
-}]
-},
+bell.addEventListener("click",function(e){
 
-options:{
-responsive:true,
-plugins:{
-legend:{
-display:false
-}
-}
-}
+e.stopPropagation();
+
+dropdown.classList.toggle("show");
+
+});
+
+document.addEventListener("click",function(){
+
+dropdown.classList.remove("show");
+
+});
+
+dropdown.addEventListener("click",function(e){
+
+e.stopPropagation();
 
 });
 
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

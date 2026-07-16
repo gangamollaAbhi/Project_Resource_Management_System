@@ -8,52 +8,304 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-*{font-family:'Segoe UI',sans-serif}
-body{margin:0;background:#f4f7fc}
-.sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:linear-gradient(180deg,#0f172a,#1e293b);color:white;overflow-y:auto;box-shadow:5px 0 18px rgba(0,0,0,.15)}
-.sidebar-header{padding:25px;font-size:28px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.1)}
-.sidebar a{display:flex;align-items:center;gap:12px;padding:15px 24px;color:#cbd5e1;text-decoration:none;transition:.3s}
-.sidebar a:hover,.sidebar a.active{background:#2563eb;color:white}
-.main-content{margin-left:260px;padding:25px}
-.topbar{background:white;border-radius:18px;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 15px rgba(0,0,0,.08);margin-bottom:25px}
-.profile{display:flex;align-items:center;gap:15px}
-.profile img{width:45px;height:45px;border-radius:50%}
-.hero{background:linear-gradient(135deg,#2563eb,#60a5fa);color:white;padding:30px;border-radius:18px;margin-bottom:25px}
-.hero h2{font-weight:700}
-.dashboard-card{background:white;border-radius:18px;box-shadow:0 3px 15px rgba(0,0,0,.08);padding:20px}
-.stat-card{background:white;border-radius:18px;padding:22px;box-shadow:0 3px 15px rgba(0,0,0,.08);transition:.3s}
-.stat-card:hover{transform:translateY(-5px)}
-.stat-card i{font-size:30px;color:#2563eb}
-.table{vertical-align:middle}
-.table thead{background:#eef4ff}
-.action-btn{min-width:42px}
+:root{
+  --bg:#060b18;
+  --surface:rgba(17,25,45,.62);
+  --surface-solid:#101a30;
+  --field-bg:rgba(255,255,255,.03);
+  --border:rgba(148,163,184,.12);
+  --border-soft:rgba(148,163,184,.07);
+  --accent-1:#22d3ee;
+  --accent-2:#6366f1;
+  --accent-grad:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+  --success:#34d399;
+  --warning:#fbbf24;
+  --danger:#fb7185;
+  --text:#e7ecfb;
+  --text-dim:#8a95bd;
+  --text-faint:#5a6690;
+  --radius:18px;
+}
+*{box-sizing:border-box;font-family:'Inter',sans-serif}
+h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(99,102,241,.18), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(34,211,238,.12), transparent 45%),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* ---------- Sidebar (shared) ---------- */
+.sidebar{
+  position:fixed;left:0;top:0;width:260px;height:100vh;
+  background:linear-gradient(180deg,#0b1120,#0a0f1e 55%,#080c18);
+  border-right:1px solid var(--border-soft);
+  color:#fff;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+  /* Firefox scrollbar */
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
+}
+.sidebar-header{
+  padding:26px 24px;font-size:22px;font-weight:800;letter-spacing:.5px;
+  border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:12px;
+}
+.sidebar-header .mark{
+  width:38px;height:38px;border-radius:11px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:#04121c;
+  box-shadow:0 0 22px rgba(34,211,238,.45);
+}
+.sidebar-header .sub{display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;color:var(--text-faint);margin-top:1px}
+.nav-group{
+  padding:18px 14px;flex:1;overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,211,238,.35) transparent;
+}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-faint);padding:8px 12px 6px}
+.sidebar a{
+  display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+  color:var(--text-dim);text-decoration:none;border-radius:12px;font-size:14.5px;font-weight:500;
+  position:relative;transition:.2s ease;
+}
+.sidebar a i{width:18px;text-align:center;font-size:15px}
+.sidebar a:hover{background:rgba(148,163,184,.08);color:#fff}
+.sidebar a.active{
+  background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(99,102,241,.10));
+  color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.25);
+}
+.sidebar a.active::before{
+  content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
+  background:var(--accent-grad);
+}
+.sidebar a.disabled{opacity:.45;cursor:not-allowed}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border-soft)}
+.menu-toggle{display:none}
+
+/* ---------- Sidebar scrollbar (WebKit) ---------- */
+.sidebar::-webkit-scrollbar,
+.nav-group::-webkit-scrollbar{
+  width:6px;
+}
+.sidebar::-webkit-scrollbar-track,
+.nav-group::-webkit-scrollbar-track{
+  background:transparent;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.nav-group::-webkit-scrollbar-thumb{
+  background:rgba(34,211,238,.3);
+  border-radius:8px;
+}
+.sidebar::-webkit-scrollbar-thumb:hover,
+.nav-group::-webkit-scrollbar-thumb:hover{
+  background:rgba(34,211,238,.55);
+}
+
+/* ---------- Main / topbar ---------- */
+.prms-main{margin-left:260px;padding:22px 28px 40px;max-width:1500px}
+.prms-topbar{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(16px);padding:16px 24px;display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:22px;gap:16px;flex-wrap:wrap;
+}
+.prms-topbar h4{font-weight:700;font-size:19px}
+.prms-topbar .text-muted{color:var(--text-faint)!important}
+.profile{display:flex;align-items:center;gap:12px}
+.profile img{border:1px solid var(--border);object-fit:cover}
+
+/* ---------- Hero ---------- */
+.prms-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#0e1730,#0a1128 60%,#0c1730);
+  border:1px solid var(--border);color:var(--text);padding:30px 32px;
+  border-radius:var(--radius);margin-bottom:22px;
+}
+.prms-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 15%, rgba(34,211,238,.16), transparent 55%);
+  pointer-events:none;
+}
+.prms-hero h2,.prms-hero p,.prms-hero .btn{position:relative;z-index:1}
+.prms-hero p{color:var(--text-dim)}
+.prms-hero .btn-light{
+  background:var(--accent-grad);border:none;color:#04121c;font-weight:700;
+  border-radius:11px;transition:.2s ease;
+}
+.prms-hero .btn-light:hover{box-shadow:0 10px 24px rgba(34,211,238,.35);transform:translateY(-2px);color:#04121c}
+
+/* ---------- Cards ---------- */
+.prms-card,.prms-stat-card{
+  background:var(--surface);border-radius:var(--radius);box-shadow:none;
+  padding:22px;border:1px solid var(--border);backdrop-filter:blur(16px);
+}
+.prms-stat-card{position:relative;overflow:hidden;transition:transform .25s ease, box-shadow .25s ease}
+.prms-stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-grad);opacity:.85;
+}
+.prms-stat-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.prms-stat-card small{color:var(--text-faint);font-size:12px;text-transform:uppercase;letter-spacing:.3px;font-weight:500}
+.prms-stat-card h2{font-family:'JetBrains Mono',monospace;font-size:26px;margin:6px 0 0;font-weight:700}
+.prms-stat-card i{
+  width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;
+}
+
+/* ---------- Form controls ---------- */
+.form-control,.form-select{
+  border-radius:11px;min-height:46px;background:var(--field-bg);border:1px solid var(--border);color:var(--text);font-size:14px;
+}
+.form-control::placeholder{color:var(--text-faint)}
+.form-control:focus,.form-select:focus{
+  background:rgba(255,255,255,.045);border-color:var(--accent-1);
+  box-shadow:0 0 0 .18rem rgba(34,211,238,.18);color:var(--text);
+}
+.input-group-text{background:var(--field-bg);border:1px solid var(--border);color:var(--text-dim)}
+.btn-primary{background:var(--accent-grad);border:none;color:#04121c;font-weight:700;border-radius:11px}
+.btn-primary:hover{box-shadow:0 8px 20px rgba(34,211,238,.3);color:#04121c}
+.btn-outline-secondary{border-radius:11px;border-color:var(--border);color:var(--text-dim)}
+.btn-outline-secondary:hover{background:rgba(255,255,255,.06);color:#fff;border-color:var(--border)}
+
+/* ---------- Table ---------- */
+.table{color:var(--text);vertical-align:middle;margin-bottom:0}
+.table thead{background:rgba(255,255,255,.03)}
+.table thead th{
+  color:var(--text-faint);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;
+  border-bottom:1px solid var(--border);padding:14px 10px;white-space:nowrap;
+}
+.table tbody td{border-bottom:1px solid var(--border-soft);padding:14px 10px;font-size:13.5px;white-space:nowrap}
+.table-hover tbody tr:hover{background:rgba(34,211,238,.05)}
+
+/* ---------- Table horizontal scroll wrapper ---------- */
+.table-responsive{
+  border-radius:14px;
+  border:1px solid var(--border-soft);
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.table-responsive table{min-width:1200px}
+
+/* Firefox */
+.table-responsive{
+  scrollbar-width:thin;
+  scrollbar-color:var(--accent-1) rgba(255,255,255,.04);
+}
+
+/* Webkit (Chrome/Edge/Safari) — visible bottom scrollbar */
+.table-responsive::-webkit-scrollbar{
+  height:11px;
+  width:11px;
+}
+.table-responsive::-webkit-scrollbar-track{
+  background:rgba(255,255,255,.04);
+  border-radius:0 0 14px 14px;
+}
+.table-responsive::-webkit-scrollbar-thumb{
+  background:var(--accent-grad);
+  border-radius:8px;
+  border:2px solid transparent;
+  background-clip:padding-box;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(135deg,#67e8f9,#818cf8);
+  background-clip:padding-box;
+}
+
+.progress{height:9px;border-radius:10px;background:rgba(255,255,255,.06);overflow:hidden;min-width:100px}
+.progress-bar{background:var(--accent-grad);font-size:9.5px;font-weight:700;color:#04121c}
+
+.badge{font-weight:600;letter-spacing:.2px;border:1px solid transparent}
+.badge-PENDING{background-color:rgba(148,163,184,.16);color:#cbd5e1;border-color:rgba(148,163,184,.3)}
+.badge-IN_PROGRESS{background-color:rgba(99,102,241,.18);color:#a5b4fc;border-color:rgba(99,102,241,.3)}
+.badge-COMPLETED{background-color:rgba(52,211,153,.16);color:#6ee7b7;border-color:rgba(52,211,153,.3)}
+.badge-BLOCKED{background-color:rgba(251,113,133,.16);color:#fda4af;border-color:rgba(251,113,133,.3)}
+.badge-PLANNED{background-color:rgba(251,191,36,.16);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+
+/* ---------- Action buttons (fixed visibility) ---------- */
+.btn-group{display:inline-flex;gap:7px}
+.action-btn{
+  min-width:36px;height:36px;border-radius:10px!important;border:none;
+  display:inline-flex;align-items:center;justify-content:center;font-size:14px;
+  transition:.18s ease;margin-right:0!important;
+}
+.btn-info.action-btn{
+  background:linear-gradient(135deg,#22d3ee,#0ea5e9);
+  color:#04121c;box-shadow:0 2px 10px rgba(34,211,238,.4);
+}
+.btn-info.action-btn:hover{filter:brightness(1.08);box-shadow:0 5px 16px rgba(34,211,238,.55);transform:translateY(-2px);color:#04121c}
+
+.btn-warning.action-btn{
+  background:linear-gradient(135deg,#fbbf24,#f59e0b);
+  color:#1c1305;box-shadow:0 2px 10px rgba(251,191,36,.4);
+}
+.btn-warning.action-btn:hover{filter:brightness(1.08);box-shadow:0 5px 16px rgba(251,191,36,.55);transform:translateY(-2px);color:#1c1305}
+
+.btn-danger.action-btn{
+  background:linear-gradient(135deg,#fb7185,#f43f5e);
+  color:#2a0509;box-shadow:0 2px 10px rgba(251,113,133,.4);
+}
+.btn-danger.action-btn:hover{filter:brightness(1.08);box-shadow:0 5px 16px rgba(251,113,133,.55);transform:translateY(-2px);color:#2a0509}
+
+.btn-outline-primary{border-radius:9px;border-color:rgba(34,211,238,.35);color:#67e8f9}
+.btn-outline-primary:hover{background:var(--accent-grad);border-color:transparent;color:#04121c}
+
+/* Page-level scrollbar */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
+
+@media(max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .prms-main{margin-left:0;padding:16px}
+  .menu-toggle{display:flex}
+}
 </style>
 </head>
 
 <body>
 
-<div class="sidebar">
-    <div class="sidebar-header"><i class="fa-solid fa-cubes"></i> PRMS</div>
-    <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
-    <a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
-    <a class="active" th:href="@{/admin/projects}"><i class="bi bi-folder"></i>Projects</a>
-    <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
-    <a th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line-fill"></i>Reports</a>
-    <a href="javascript:void(0)" class="text-secondary">Settings <span class="badge bg-warning ms-2">Soon</span></a>
-    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
-</div>
+	<!-- ========================= SIDEBAR ========================= -->
 
-<div class="main-content">
+	<div class="sidebar" id="sidebar">
+	  <div class="sidebar-header">
+	    <div class="mark"><i class="fa-solid fa-cubes"></i></div>
+	    <div>PRMS<span class="sub">MISSION CONTROL</span></div>
+	  </div>
+	  <div class="nav-group">
+	    <div class="nav-label">Overview</div>
+	    <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
 
-    <div class="topbar">
+	    <div class="nav-label">Manage</div>
+	    <a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
+	    <a class="active" th:href="@{/admin/projects}"><i class="bi bi-folder"></i>Projects</a>
+	    <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
+
+	    <div class="nav-label">Insights</div>
+	    <a th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line-fill"></i>Reports</a>
+	    <a href="javascript:void(0)" class="disabled"><i class="bi bi-gear"></i>Settings<span class="badge bg-warning text-dark ms-auto" style="font-size:10px">Soon</span></a>
+	  </div>
+	  <div class="sidebar-footer">
+	    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+	  </div>
+	</div>
+
+<div class="prms-main">
+
+    <div class="prms-topbar">
+        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:#fff;border:1px solid var(--border-soft)"><i class="bi bi-list"></i></button>
         <div>
             <h4 class="mb-0 fw-bold">Project Management</h4>
             <small class="text-muted">Project Resource Management System</small>
         </div>
+
         <div class="profile">
-            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" style="width:40px;height:40px;border-radius:10px;">
             <div>
                 <strong>Administrator</strong><br>
                 <small class="text-muted">System Admin</small>
@@ -61,159 +313,227 @@ body{margin:0;background:#f4f7fc}
         </div>
     </div>
 
-    <div class="hero">
+    <div class="prms-hero">
         <div class="row align-items-center">
             <div class="col-lg-8">
-                <h2 class="mb-3"><i class="bi bi-folder-fill me-2"></i>Project Management</h2>
+                <h2 class="mb-3">
+                    <i class="bi bi-folder-fill me-2"></i>Project Management
+                </h2>
                 <p class="mb-4">Create projects, upload documents, track progress and manage project status from one place.</p>
+
                 <a th:href="@{/admin/projects/add}" class="btn btn-light btn-lg">
                     <i class="bi bi-folder-plus"></i> Add New Project
                 </a>
             </div>
-            <div class="col-lg-4 text-end">
-                <i class="bi bi-folder-fill" style="font-size:120px;opacity:.25"></i>
+
+            <div class="col-lg-4 text-end d-none d-lg-block">
+                <i class="bi bi-folder-fill" style="font-size:120px;opacity:.15;color:var(--accent-1)"></i>
             </div>
         </div>
     </div>
 
     <div class="row g-4 mb-4">
+
         <div class="col-xl-3 col-md-6">
-            <div class="stat-card">
+            <div class="prms-stat-card">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <small class="text-muted">Total Projects</small>
-                        <h2 class="fw-bold mt-2" th:text="${projects != null ? projects.size() : 0}">0</h2>
+                        <small>Total Projects</small>
+                        <h2 th:text="${projects != null ? projects.size() : 0}">0</h2>
                     </div>
-                    <i class="bi bi-folder-fill"></i>
+                    <i class="bi bi-folder-fill" style="background:rgba(99,102,241,.15);color:#a5b4fc"></i>
                 </div>
             </div>
         </div>
+
         <div class="col-xl-3 col-md-6">
-            <div class="stat-card">
+            <div class="prms-stat-card">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <small class="text-muted">Active Projects</small>
-                        <h2 class="fw-bold mt-2 text-primary">--</h2>
+                        <small>Active Projects</small>
+                        <h2 style="color:#a5b4fc" th:text="${projects != null ? #lists.size(projects.?[status == 'IN_PROGRESS']) : 0}">0</h2>
                     </div>
-                    <i class="bi bi-play-circle-fill text-primary"></i>
+                    <i class="bi bi-play-circle-fill" style="background:rgba(99,102,241,.15);color:#a5b4fc"></i>
                 </div>
             </div>
         </div>
+
         <div class="col-xl-3 col-md-6">
-            <div class="stat-card">
+            <div class="prms-stat-card">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <small class="text-muted">Completed</small>
-                        <h2 class="fw-bold mt-2 text-success">--</h2>
+                        <small>Completed</small>
+                        <h2 style="color:#6ee7b7" th:text="${projects != null ? #lists.size(projects.?[status == 'COMPLETED']) : 0}">0</h2>
                     </div>
-                    <i class="bi bi-check-circle-fill text-success"></i>
+                    <i class="bi bi-check-circle-fill" style="background:rgba(52,211,153,.15);color:#6ee7b7"></i>
                 </div>
             </div>
         </div>
+
         <div class="col-xl-3 col-md-6">
-            <div class="stat-card">
+            <div class="prms-stat-card">
                 <div class="d-flex justify-content-between">
                     <div>
-                        <small class="text-muted">Documents</small>
-                        <h2 class="fw-bold mt-2 text-warning">--</h2>
+                        <small>Documents</small>
+                        <h2 style="color:#fcd34d" th:text="${projects != null ? #lists.size(projects.?[projectDocument != null]) : 0}">0</h2>
                     </div>
-                    <i class="bi bi-file-earmark-text-fill text-warning"></i>
+                    <i class="bi bi-file-earmark-text-fill" style="background:rgba(251,191,36,.15);color:#fcd34d"></i>
                 </div>
             </div>
         </div>
+
     </div>
 
-    <div class="card">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">Project List</h5>
+    <div class="prms-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold">Project List</h5>
         </div>
-        <div class="card-body">
-            <div class="dashboard-card mb-4">
-                <div class="row align-items-center mb-4">
-                    <div class="col-lg-6">
-                        <h5 class="fw-bold mb-1"><i class="bi bi-search me-2"></i>Search Projects</h5>
-                        <small class="text-muted">Search by project name or status.</small>
-                    </div>
-                    <div class="col-lg-6 text-end">
-                        <span class="badge bg-primary fs-6">
-                            Total Projects :
-                            <span th:text="${projects != null ? projects.size() : 0}">0</span>
-                        </span>
-                    </div>
+
+        <div class="prms-card mb-4">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-6">
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-search me-2"></i>Search Projects
+                    </h5>
+                    <small class="text-muted">Search by project name or status.</small>
                 </div>
 
-                <form th:action="@{/admin/projects}" method="get">
-                    <div class="row g-3">
-                        <div class="col-lg-8">
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-search"></i></span>
-                                <input type="text" class="form-control" name="keyword" th:value="${keyword}" placeholder="Search Project Name or Status">
-                            </div>
-                        </div>
-                        <div class="col-lg-2">
-                            <button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
-                        </div>
-                        <div class="col-lg-2">
-                            <a th:href="@{/admin/projects}" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-clockwise"></i> Reset</a>
+                <div class="col-lg-6 text-end">
+                    <span class="badge fs-6 px-3 py-2" style="background:rgba(34,211,238,.14);color:#67e8f9;border:1px solid rgba(34,211,238,.25)">
+                        Total Projects :
+                        <span class="mono" th:text="${projects != null ? projects.size() : 0}">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/projects}" method="get">
+                <div class="row g-3">
+                    <div class="col-lg-8">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text"
+                                   class="form-control"
+                                   name="keyword"
+                                   th:value="${keyword}"
+                                   placeholder="Search Project Name or Status">
                         </div>
                     </div>
-                </form>
-            </div>
 
-            <div class="table-responsive">
-                <table class="table align-middle table-hover">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Project Name</th>
-                        <th>Status</th>
-                        <th>Progress</th>
-                        <th>Document</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
-                        <th>Budget</th>
-                        <th>Manager ID</th>
-                        <th width="180">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="project : ${projects}">
-                        <td><span class="fw-bold text-primary" th:text="${project.projectId}"></span></td>
-                        <td class="fw-semibold" th:text="${project.projectName}"></td>
-                        <td><span class="badge bg-primary px-3 py-2" th:text="${project.status}"></span></td>
-                        <td>
-                            <div class="progress">
-                                <div class="progress-bar" th:style="'width:' + ${project.progress != null ? project.progress : 0} + '%'" th:text="${project.progress != null ? project.progress + '%' : '0%'}"></div>
-                            </div>
-                        </td>
-                        <td>
-                            <a th:if="${project.projectDocument != null}" th:href="@{'/uploads/' + ${project.projectDocument}}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>
-                            <span th:if="${project.projectDocument == null}" class="text-muted">No Document</span>
-                        </td>
-                        <td th:text="${project.startDate}"></td>
-                        <td th:text="${project.endDate}"></td>
-                        <td th:text="${project.budget}"></td>
-                        <td th:text="${project.managerId}"></td>
-                        <td>
-                            <div class="btn-group">
-                                <a th:href="@{/admin/projects/edit/{id}(id=${project.projectId})}" class="btn btn-warning btn-sm"><i class="bi bi-pencil-square"></i></a>
-                                <a th:href="@{/admin/projects/delete/{id}(id=${project.projectId})}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this project?')"><i class="bi bi-trash-fill"></i></a>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(projects)}">
-                        <td colspan="10" class="text-center py-5">
-                            <i class="bi bi-folder-x fs-1 text-secondary"></i>
-                            <br><br>
-                            <h5>No Projects Found</h5>
-                            <p class="text-muted">Try adding a new project.</p>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+                    <div class="col-lg-2">
+                        <button class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
 
+                    <div class="col-lg-2">
+                        <a th:href="@{/admin/projects}" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-arrow-clockwise"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </form>
         </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle table-hover">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Project Name</th>
+                    <th>Status</th>
+                    <th>Progress</th>
+                    <th>Document</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Budget</th>
+                    <th>Manager</th>
+                    <th width="150">Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="project : ${projects}">
+                    <td>
+                        <span class="fw-bold mono" style="color:var(--accent-1)" th:text="${project.projectId}">1</span>
+                    </td>
+
+                    <td class="fw-semibold" th:text="${project.projectName}">Project Name</td>
+
+                    <td>
+                        <span class="badge px-3 py-2"
+                              th:text="${project.status}"
+                              th:classappend="'badge-' + ${project.status}">PLANNED</span>
+                    </td>
+
+                    <td style="min-width:130px;">
+                        <div class="progress">
+                            <div class="progress-bar"
+                                 th:style="'width:' + ${project.progress != null ? project.progress : 0} + '%'"
+                                 th:text="${project.progress != null ? project.progress + '%' : '0%'}">
+                                0%
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        <a th:if="${project.projectDocument != null}"
+                           th:href="@{'/uploads/' + ${project.projectDocument}}"
+                           target="_blank"
+                           class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
+
+                        <span th:if="${project.projectDocument == null}" style="color:var(--text-faint)">
+                            No Document
+                        </span>
+                    </td>
+
+                    <td th:text="${project.startDate != null ? project.startDate : '-'}">-</td>
+
+                    <td th:text="${project.endDate != null ? project.endDate : '-'}">-</td>
+
+                    <td class="mono" th:text="${project.budget != null ? project.budget : '-'}">-</td>
+
+                    <td th:text="${managerNames != null && managerNames[project.projectId] != null ? managerNames[project.projectId] : '-'}">-</td>
+
+                    <td>
+                        <div class="btn-group">
+                            <a th:href="@{/admin/projects/details/{id}(id=${project.projectId})}"
+                               class="btn btn-info action-btn"
+                               title="View Details">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+
+                            <a th:href="@{/admin/projects/edit/{id}(id=${project.projectId})}"
+                               class="btn btn-warning action-btn"
+                               title="Edit">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <a th:href="@{/admin/projects/delete/{id}(id=${project.projectId})}"
+                               class="btn btn-danger action-btn"
+                               title="Delete"
+                               onclick="return confirm('Are you sure you want to delete this project?')">
+                                <i class="bi bi-trash-fill"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${projects == null || #lists.isEmpty(projects)}">
+                    <td colspan="10" class="text-center py-5">
+                        <i class="bi bi-folder-x fs-1" style="color:var(--text-faint)"></i>
+                        <br><br>
+                        <h5>No Projects Found</h5>
+                        <p style="color:var(--text-faint)">Try adding a new project.</p>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
     </div>
 
 </div>

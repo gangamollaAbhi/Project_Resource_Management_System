@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>PRMS | Employee Management</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    margin:0;
+    background:#f4f7fc;
+}
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:260px;
+    height:100vh;
+    background:linear-gradient(180deg,#0f172a,#1e293b);
+    color:white;
+    overflow-y:auto;
+    box-shadow:5px 0 18px rgba(0,0,0,.15);
+}
+
+.sidebar-header{
+    padding:25px;
+    font-size:28px;
+    font-weight:700;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:15px 24px;
+    color:#cbd5e1;
+    text-decoration:none;
+    transition:.3s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+    background:#2563eb;
+    color:white;
+}
+
+.main-content{
+    margin-left:260px;
+    padding:25px;
+}
+
+.topbar{
+    background:white;
+    border-radius:18px;
+    padding:18px 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 3px 15px rgba(0,0,0,.08);
+    margin-bottom:25px;
+}
+
+.profile{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.profile img{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+}
+
+.hero{
+    background:linear-gradient(135deg,#2563eb,#60a5fa);
+    color:white;
+    padding:30px;
+    border-radius:18px;
+    margin-bottom:25px;
+}
+
+.hero h2{
+    font-weight:700;
+}
+
+.dashboard-card{
+    background:white;
+    border-radius:18px;
+    box-shadow:0 3px 15px rgba(0,0,0,.08);
+    padding:20px;
+}
+
+.stat-card{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 3px 15px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.stat-card:hover{
+    transform:translateY(-5px);
+}
+
+.stat-card i{
+    font-size:30px;
+    color:#2563eb;
+}
+
+.table{
+    vertical-align:middle;
+}
+
+.table thead{
+    background:#eef4ff;
+}
+
+.action-btn{
+    min-width:42px;
+}
+
+.badge-role{
+    background:#2563eb;
+}
+
+.toast-container{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:9999;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<!-- ========================= SIDEBAR ========================= -->
+
+<div class="sidebar">
+<div class="sidebar-header"><i class="fa-solid fa-cubes"></i> PRMS</div>
+<a class="active" th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+<a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
+
+                <a th:href="@{/admin/projects}" class="nav-link">
+                <i class="bi bi-folder"></i>
+                Projects
+                </a>
+   
+<a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
+<a href="/admin/reports"
+   class="nav-link">
+
+    <i class="bi bi-bar-chart-line-fill me-2"></i>
+
+    Reports
+
+</a>
+
+
+<a href="javascript:void(0)"
+   class="nav-link disabled text-secondary">
+
+Settings
+
+<span class="badge bg-warning ms-2">
+Soon
+</span>
+
+</a>
+<a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+</div>
+
+
+<!-- ========================= MAIN CONTENT ========================= -->
+
+<div class="main-content">
+
+<!-- ========================= TOP BAR ========================= -->
+
+<div class="topbar">
+
+    <div>
+
+        <h4 class="mb-0 fw-bold">
+
+            Employee Management
+
+        </h4>
+
+        <small class="text-muted">
+
+            Project Resource Management System
+
+        </small>
+
+    </div>
+
+    <div class="profile">
+
+
+
+           
+
+        </button>
+
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+
+        <div>
+
+            <strong>Administrator</strong>
+
+            <br>
+
+            <small class="text-muted">
+
+                System Admin
+
+            </small>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= HERO SECTION ================= -->
+
+<div class="hero">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-8">
+
+            <h2 class="mb-3">
+
+                <i class="bi bi-people-fill me-2"></i>
+
+                Employee Management
+
+            </h2>
+
+            <p class="mb-4">
+
+                Manage employee records, update profiles,
+                activate/deactivate employees and monitor
+                organization resources from one place.
+
+            </p>
+
+            <a th:href="@{/employees/add}"
+               class="btn btn-light btn-lg">
+
+                <i class="bi bi-person-plus-fill"></i>
+
+                Add New Employee
+
+            </a>
+
+        </div>
+
+        <div class="col-lg-4 text-end">
+
+            <i class="bi bi-people-fill"
+               style="font-size:120px;
+               opacity:.25;">
+            </i>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= KPI CARDS ================= -->
+
+<div class="row g-4 mb-4">
+
+    <!-- Total Employees -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between">
+
+                <div>
+
+                    <small class="text-muted">
+
+                        Total Employees
+
+                    </small>
+
+                    <h2 class="fw-bold mt-2"
+                        th:text="${#lists.size(employees)}">
+
+                        0
+
+                    </h2>
+
+                </div>
+
+                <i class="bi bi-people-fill"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Active -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between">
+
+                <div>
+
+                    <small class="text-muted">
+
+                        Active Employees
+
+                    </small>
+
+                    <h2 class="fw-bold mt-2 text-success">
+
+                        --
+
+                    </h2>
+
+                </div>
+
+                <i class="bi bi-person-check-fill text-success"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Departments -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between">
+
+                <div>
+
+                    <small class="text-muted">
+
+                        Departments
+
+                    </small>
+
+                    <h2 class="fw-bold mt-2 text-primary">
+
+                        4
+
+                    </h2>
+
+                </div>
+
+                <i class="bi bi-building-fill"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Roles -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="d-flex justify-content-between">
+
+                <div>
+
+                    <small class="text-muted">
+
+                        Roles
+
+                    </small>
+
+                    <h2 class="fw-bold mt-2 text-warning">
+
+                        3
+
+                    </h2>
+
+                </div>
+
+                <i class="bi bi-award-fill text-warning"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <div class="card">
+
+        <div class="card-header bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    Employee List
+                </h5>
+
+            </div>
+        </div>
+
+        <div class="card-body">
+
+<!-- ================= SEARCH PANEL ================= -->
+
+<div class="dashboard-card mb-4">
+
+<!-- ================= SUCCESS TOAST ================= -->
+
+<div class="toast-container">
+
+    <div class="toast text-bg-success border-0"
+
+         th:if="${successMessage}"
+
+         id="successToast">
+
+        <div class="d-flex">
+
+            <div class="toast-body">
+
+                <i class="bi bi-check-circle-fill me-2"></i>
+
+                <span th:text="${successMessage}"></span>
+
+            </div>
+
+            <button class="btn-close btn-close-white me-2 m-auto"
+
+                    data-bs-dismiss="toast">
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="toast text-bg-danger border-0"
+
+         th:if="${errorMessage}"
+
+         id="errorToast">
+
+        <div class="d-flex">
+
+            <div class="toast-body">
+
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                <span th:text="${errorMessage}"></span>
+
+            </div>
+
+            <button class="btn-close btn-close-white me-2 m-auto"
+
+                    data-bs-dismiss="toast">
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <div class="row align-items-center mb-4">
+
+        <div class="col-lg-6">
+
+            <h5 class="fw-bold mb-1">
+
+                <i class="bi bi-search me-2"></i>
+
+                Search Employees
+
+            </h5>
+
+            <small class="text-muted">
+
+                Search by employee name or filter
+                by department.
+
+            </small>
+
+        </div>
+
+        <div class="col-lg-6 text-end">
+
+            <span class="badge bg-primary fs-6">
+
+                Total Employees :
+
+                <span th:text="${#lists.size(employees)}">
+
+                    0
+
+                </span>
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <form th:action="@{/employees}"
+          method="get">
+
+        <div class="row g-3">
+
+            <!-- Search -->
+
+            <div class="col-lg-5">
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+
+                        <i class="bi bi-search"></i>
+
+                    </span>
+
+                    <input
+                            type="text"
+                            class="form-control"
+                            name="keyword"
+                            th:value="${selectedKeyword}"
+                            placeholder="Search Employee Name">
+
+                </div>
+
+            </div>
+
+            <!-- Department -->
+
+            <div class="col-lg-3">
+
+                <select
+                        class="form-select"
+                        name="department">
+
+                    <option
+                            value=""
+                            th:selected="${selectedDept == null || selectedDept == ''}">
+
+                        All Departments
+
+                    </option>
+
+                    <option
+                            value="IT"
+                            th:selected="${selectedDept=='IT'}">
+
+                        IT & Software
+
+                    </option>
+
+                    <option
+                            value="HR"
+                            th:selected="${selectedDept=='HR'}">
+
+                        Human Resources
+
+                    </option>
+
+                    <option
+                            value="Finance"
+                            th:selected="${selectedDept=='Finance'}">
+
+                        Finance
+
+                    </option>
+
+                    <option
+                            value="Sales"
+                            th:selected="${selectedDept=='Sales'}">
+
+                        Sales & Marketing
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- Search -->
+
+            <div class="col-lg-2">
+
+                <button
+                        class="btn btn-primary w-100">
+
+                    <i class="bi bi-search"></i>
+
+                    Search
+
+                </button>
+
+            </div>
+
+            <!-- Reset -->
+
+            <div class="col-lg-2">
+
+                <a th:href="@{/employees}"
+                   class="btn btn-outline-secondary w-100">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+
+                    Reset
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<div class="table-responsive">
+
+<table class="table align-middle table-hover">
+
+    <thead>
+
+    <tr>
+
+        <th width="70">ID</th>
+
+        <th width="280">Employee</th>
+
+        <th>Email</th>
+
+        <th>Department</th>
+
+        <th>Designation</th>
+
+        <th>Role</th>
+
+        <th>Status</th>
+
+        <th width="230">Actions</th>
+
+    </tr>
+
+    </thead>
+
+    <tbody>
+
+    <tr th:each="emp : ${employees}">
+
+        <!-- Employee ID -->
+
+        <td>
+
+            <span class="fw-bold text-primary"
+
+                  th:text="${emp.employeeId}">
+
+            </span>
+
+        </td>
+
+        <!-- Employee -->
+
+        <td>
+
+            <div class="d-flex align-items-center">
+
+                <div class="rounded-circle bg-primary text-white
+                            d-flex align-items-center
+                            justify-content-center
+                            fw-bold me-3"
+
+                     style="width:45px;height:45px;">
+
+                    <span th:text="${#strings.substring(emp.employeeName,0,1)}">
+
+                        A
+
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <div class="fw-semibold"
+
+                         th:text="${emp.employeeName}">
+
+                    </div>
+
+                    <small class="text-muted">
+
+                        Employee
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </td>
+
+        <!-- Email -->
+
+        <td>
+
+            <i class="bi bi-envelope-fill text-secondary me-2"></i>
+
+            <span th:text="${emp.email}"></span>
+
+        </td>
+
+        <!-- Department -->
+
+        <td>
+
+            <span class="badge bg-info text-dark px-3 py-2"
+
+                  th:text="${emp.department}">
+
+            </span>
+
+        </td>
+
+        <!-- Designation -->
+
+        <td>
+
+            <span th:text="${emp.designation}"></span>
+
+        </td>
+
+        <!-- Role -->
+
+        <td>
+
+            <span class="badge bg-primary px-3 py-2"
+
+                  th:text="${emp.role}">
+
+            </span>
+
+        </td>
+
+        <!-- Status -->
+
+        <td>
+
+            <span
+                    class="badge rounded-pill bg-success px-3 py-2"
+
+                    th:if="${emp.status=='ACTIVE'}">
+
+                ACTIVE
+
+            </span>
+
+            <span
+                    class="badge rounded-pill bg-danger px-3 py-2"
+
+                    th:if="${emp.status=='INACTIVE'}">
+
+                INACTIVE
+
+            </span>
+
+        </td>
+
+        <!-- CRUD Buttons -->
+
+        <td>
+
+            <div class="btn-group">
+
+                <!-- Profile -->
+
+                <a
+
+                th:href="@{/employees/profile/{id}(id=${emp.employeeId})}"
+
+                class="btn btn-success btn-sm"
+
+                title="Profile">
+
+                    <i class="bi bi-person-badge-fill"></i>
+
+                </a>
+
+                <!-- Edit -->
+
+                <a
+
+                th:href="@{/employees/edit/{id}(id=${emp.employeeId})}"
+
+                class="btn btn-warning btn-sm"
+
+                title="Edit">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                </a>
+
+                <!-- Deactivate -->
+
+                <a
+
+                th:if="${emp.status=='ACTIVE'}"
+
+                th:href="@{/employees/deactivate/{id}(id=${emp.employeeId})}"
+
+                class="btn btn-danger btn-sm"
+
+                title="Deactivate">
+
+                    <i class="bi bi-person-x-fill"></i>
+
+                </a>
+
+                <!-- Activate -->
+
+                <a
+
+                th:if="${emp.status=='INACTIVE'}"
+
+                th:href="@{/employees/activate/{id}(id=${emp.employeeId})}"
+
+                class="btn btn-success btn-sm"
+
+                title="Activate">
+
+                    <i class="bi bi-person-check-fill"></i>
+
+                </a>
+
+                <!-- Delete -->
+
+                <a
+
+                th:href="@{/employees/delete/{id}(id=${emp.employeeId})}"
+
+                class="btn btn-dark btn-sm"
+
+                title="Delete"
+
+                onclick="return confirmDelete(event)">
+
+                    <i class="bi bi-trash-fill"></i>
+
+                </a>
+
+            </div>
+
+        </td>
+
+    </tr>
+
+    <!-- Empty List -->
+
+    <tr th:if="${#lists.isEmpty(employees)}">
+
+        <td colspan="8"
+
+            class="text-center py-5">
+
+            <i class="bi bi-person-x-fill fs-1 text-secondary"></i>
+
+            <br><br>
+
+            <h5>No Employees Found</h5>
+
+            <p class="text-muted">
+
+                Try changing your search criteria.
+
+            </p>
+
+        </td>
+
+    </tr>
+
+    </tbody>
+
+</table>
+
+</div>
+
+        </div>
+    </div>
+
+</div>
+
+<footer class="text-center mt-5 mb-3 text-muted">
+
+    © 2026 PRMS |
+
+    Employee Management System |
+
+    Developed using Spring Boot & Bootstrap
+
+</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",function(){
+
+    let success=document.getElementById("successToast");
+
+    if(success){
+
+        new bootstrap.Toast(success,{
+            delay:3000
+        }).show();
+
+    }
+
+    let error=document.getElementById("errorToast");
+
+    if(error){
+
+        new bootstrap.Toast(error,{
+            delay:4000
+        }).show();
+
+    }
+
+});
+
+function confirmDelete(event){
+
+    if(confirm("Are you sure you want to delete this employee?")){
+
+        return true;
+
+    }
+
+    event.preventDefault();
+
+    return false;
+
+}
+
+</script>
+
+</body>
+</html>

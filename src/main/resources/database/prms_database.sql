@@ -61,6 +61,52 @@ CREATE TABLE IF NOT EXISTS tasks (
     REFERENCES employees(employee_id)
 );
 
+CREATE TABLE notifications (
+    notification_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+
+    recipient_user_id BIGINT NOT NULL,
+    sender_user_id BIGINT NULL,
+
+    title VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+
+    notification_type VARCHAR(50) NOT NULL,
+
+    entity_type VARCHAR(50) NULL,
+    entity_id BIGINT NULL,
+
+    priority ENUM('LOW', 'MEDIUM', 'HIGH') DEFAULT 'MEDIUM',
+
+    is_read BOOLEAN DEFAULT FALSE,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    read_at TIMESTAMP NULL,
+
+    action_url VARCHAR(255) NULL,
+
+    CONSTRAINT fk_notification_recipient
+        FOREIGN KEY (recipient_user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_notification_sender
+        FOREIGN KEY (sender_user_id)
+        REFERENCES users(id)
+        ON DELETE SET NULL
+);
+
+CREATE INDEX idx_notifications_recipient
+ON notifications(recipient_user_id);
+
+CREATE INDEX idx_notifications_read
+ON notifications(is_read);
+
+CREATE INDEX idx_notifications_created
+ON notifications(created_at);
+
+CREATE INDEX idx_notifications_recipient_read
+ON notifications(recipient_user_id, is_read);
+
 CREATE TABLE IF NOT EXISTS timesheets (
     timesheet_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     employee_id BIGINT NOT NULL,

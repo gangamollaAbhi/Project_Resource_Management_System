@@ -2,359 +2,484 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Employee Timesheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<title>PRMS | Employee Timesheet</title>
+
+<!-- Fonts & Frameworks -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link th:href="@{/css/prms-theme.css}" rel="stylesheet">
 
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Segoe UI',sans-serif;
+:root {
+    --prms-primary: #2563eb;
+    --prms-primary-hover: #1d4ed8;
+    --prms-primary-light: #eff6ff;
+    --prms-bg: #f8fafc;
+    --prms-sidebar-bg: #0f172a;
+    --prms-card-bg: #ffffff;
+    --prms-border: #e2e8f0;
+    --prms-text-main: #1e293b;
+    --prms-text-muted: #64748b;
+    --prms-radius: 12px;
+    --prms-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-body{
-    background:#f4f6f9;
+body {
+    background-color: var(--prms-bg) !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    color: var(--prms-text-main);
+    letter-spacing: -0.01em;
 }
 
-/* Header */
-
-.page-header{
-    background:#fff;
-    padding:20px 30px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+/* 1. Sidebar Redesign (Modern Enterprise Look) */
+.prms-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background-color: var(--prms-sidebar-bg);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
 }
 
-.back-btn{
-    text-decoration:none;
-    background:#2563eb;
-    color:#fff;
-    padding:10px 18px;
-    border-radius:8px;
-    font-weight:600;
+.prms-sidebar-header {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem 2rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.5rem;
 }
 
-.back-btn:hover{
-    background:#1d4ed8;
+.prms-sidebar a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    transition: var(--prms-transition);
 }
 
-.page-title{
-    font-size:28px;
-    color:#1e293b;
+.prms-sidebar a i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
 }
 
-/* Container */
-
-.container{
-    width:95%;
-    margin:25px auto;
+.prms-sidebar a:hover:not(.disabled-link):not(.text-danger) {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
 }
 
-/* Cards */
-
-.cards{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:20px;
-    margin-bottom:25px;
+.prms-sidebar a.active {
+    background-color: var(--prms-primary);
+    color: #ffffff !important;
+    font-weight: 600;
 }
 
-.card{
-    background:#fff;
-    padding:25px;
-    border-radius:12px;
-    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+.prms-sidebar a.text-danger:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444 !important;
 }
 
-.card h4{
-    color:#555;
-    margin-bottom:10px;
+.prms-sidebar .disabled-link {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-.card .value{
-    font-size:30px;
-    font-weight:bold;
-    color:#2563eb;
+/* 2. Main Wrapper & Topbar */
+.prms-main {
+    margin-left: 260px;
+    padding: 2.25rem 3rem;
+    min-height: 100vh;
 }
 
-/* Form */
-
-.form-section{
-    background:#fff;
-    padding:25px;
-    border-radius:12px;
-    box-shadow:0 3px 10px rgba(0,0,0,0.08);
-    margin-bottom:25px;
+.prms-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--prms-border);
 }
 
-.section-title{
-    margin-bottom:20px;
-    color:#1e293b;
+/* 3. Welcome Premium Hero */
+.prms-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    padding: 2.25rem 2.5rem;
+    border-radius: var(--prms-radius);
+    margin-bottom: 2.25rem;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
 }
 
-.form-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:20px;
+.prms-hero h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
-.form-group label{
-    display:block;
-    margin-bottom:8px;
-    font-weight:600;
+.prms-hero p {
+    color: #94a3b8;
+    font-size: 1.05rem;
 }
 
-.form-control{
-    width:100%;
-    padding:12px;
-    border:1px solid #ccc;
-    border-radius:8px;
+/* 4. Stat & Information Cards */
+.prms-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.01);
 }
 
-textarea{
-    resize:none;
+.prms-stat-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition: var(--prms-transition);
 }
 
-.submit-btn{
-    margin-top:20px;
-    background:#16a34a;
-    color:white;
-    border:none;
-    padding:12px 30px;
-    border-radius:8px;
-    cursor:pointer;
-    font-size:15px;
+.prms-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.04);
+    border-color: #cbd5e1;
 }
 
-.submit-btn:hover{
-    background:#15803d;
+.prms-stat-card p {
+    color: var(--prms-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
 }
 
-/* Table */
-
-.table-section{
-    background:#fff;
-    padding:25px;
-    border-radius:12px;
-    box-shadow:0 3px 10px rgba(0,0,0,0.08);
+.prms-stat-card h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
+/* 5. Modernized Production Forms */
+.form-label {
+    font-size: 0.875rem;
+    color: var(--prms-text-main);
+    margin-bottom: 0.5rem;
 }
 
-table th{
-    background:#1e293b;
-    color:white;
-    padding:14px;
-    text-align:left;
+.form-control, .form-select {
+    font-size: 0.925rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--prms-border);
+    border-radius: 8px;
+    color: var(--prms-text-main);
+    background-color: #ffffff;
+    transition: var(--prms-transition);
 }
 
-table td{
-    padding:14px;
-    border-bottom:1px solid #ddd;
+.form-control:focus, .form-select:focus {
+    border-color: var(--prms-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    color: var(--prms-text-main);
 }
 
-tr:hover{
-    background:#f8fafc;
+.form-control::placeholder {
+    color: #a1a1aa;
 }
 
-/* Status */
-
-.badge{
-    padding:6px 12px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:bold;
+/* 6. Production Ready Tables */
+.table {
+    margin-bottom: 0;
 }
 
-.approved{
-    background:#dcfce7;
-    color:#166534;
+.table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--prms-text-muted);
+    padding: 1.1rem 0.75rem;
+    border-bottom: 2px solid var(--prms-border);
 }
 
-.pending{
-    background:#fef3c7;
-    color:#92400e;
+.table td {
+    padding: 1.2rem 0.75rem;
+    color: var(--prms-text-main);
+    font-size: 0.925rem;
+    border-bottom: 1px solid var(--prms-border);
 }
 
-.rejected{
-    background:#fee2e2;
-    color:#991b1b;
+.table-hover tbody tr:hover {
+    background-color: var(--prms-primary-light) !important;
 }
 
-.footer{
-    text-align:center;
-    padding:20px;
-    color:#666;
+/* Component Overrides */
+.badge {
+    padding: 0.45em 0.75em;
+    font-weight: 600;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
 }
 
+.btn-outline-dark {
+    color: var(--prms-text-main);
+    border-color: var(--prms-border);
+    background-color: #ffffff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    transition: var(--prms-transition);
+}
+
+.btn-outline-dark:hover {
+    background-color: var(--prms-bg);
+    color: var(--prms-text-main);
+    border-color: #cbd5e1;
+}
+
+.btn-success {
+    background-color: #10b981;
+    border-color: #10b981;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    transition: var(--prms-transition);
+}
+
+.btn-success:hover {
+    background-color: #059669;
+    border-color: #059669;
+}
+
+.text-warning { color: #f59e0b !important; }
+.text-success { color: #10b981 !important; }
+.text-danger { color: #ef4444 !important; }
+.bg-warning { background-color: #f59e0b !important; }
+.bg-success { background-color: #10b981 !important; }
+.bg-danger { background-color: #ef4444 !important; }
+
+/* Responsive Handling */
+@media (max-width: 1200px) {
+    .prms-sidebar {
+        width: 75px;
+        padding: 1.5rem 0.5rem;
+    }
+    .prms-sidebar-header {
+        justify-content: center;
+        padding-bottom: 1rem;
+    }
+    .prms-sidebar-header span, 
+    .prms-sidebar a span,
+    .prms-sidebar a div,
+    .prms-sidebar-header div,
+    .prms-sidebar a span.badge {
+        display: none !important;
+    }
+    .prms-sidebar a {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+    .prms-main {
+        margin-left: 75px;
+        padding: 1.5rem;
+    }
+}
 </style>
 </head>
+
 <body>
 
-<div class="page-header">
-
-    <a th:href="@{/employee/dashboard}" class="back-btn">
-        <i class="fa-solid fa-arrow-left"></i>
-        Dashboard
-    </a>
-
-    <h2 class="page-title">
-        Employee Timesheet
-    </h2>
-
-</div>
-
-<div class="container">
-
-    <!-- Cards -->
-
-	<div class="cards">
-
-	    <div class="card">
-	        <h4>Total Hours</h4>
-	        <div class="value" th:text="${totalHours}">0</div>
-	    </div>
-
-	    <div class="card">
-	        <h4>Pending</h4>
-	        <div class="value" th:text="${pendingCount}">0</div>
-	    </div>
-
-	    <div class="card">
-	        <h4>Approved</h4>
-	        <div class="value" th:text="${approvedCount}">0</div>
-	    </div>
-
-	    <div class="card">
-	        <h4>Rejected</h4>
-	        <div class="value" th:text="${rejectedCount}">0</div>
-	    </div>
-
-	</div>
+<div class="prms-sidebar">
+    <div class="prms-sidebar-header">
+        <i class="fa-solid fa-cubes"></i> <span>PRMS</span>
     </div>
 
-    <!-- Form -->
+    <a th:href="@{/employee/dashboard}">
+        <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+    </a>
 
-	<div class="form-section">
+    <a th:href="@{/employee/tasks}">
+        <i class="fa-solid fa-list-check"></i><span>My Tasks</span>
+    </a>
 
-	    <h2 class="section-title">
-	        Submit Timesheet
-	    </h2>
+    <a th:href="@{/employee/projects}">
+        <i class="fa-solid fa-folder-open"></i><span>Projects</span>
+    </a>
 
-	    <form th:action="@{/employee/timesheet/save}"
-	          th:object="${timesheetDTO}"
-	          method="post">
+    <a class="active" th:href="@{/employee/timesheet/list}">
+        <i class="fa-solid fa-clock"></i><span>Timesheets</span>
+    </a>
 
-	        <div class="form-grid">
+    <a th:href="@{/employee/notifications}">
+        <i class="fa-solid fa-bell"></i><span>Notifications</span>
+    </a>
 
-	            <!-- Project -->
+    <a th:href="@{/employee/reports}">
+        <i class="fa-solid fa-chart-column"></i><span>Reports</span>
+    </a>
 
-	            <div class="form-group">
-	                <label>Project</label>
+    <a th:href="@{/employee/profile}">
+        <i class="fa-solid fa-user"></i><span>Profile</span>
+    </a>
 
-	                <select class="form-control"
-	                        th:field="*{projectId}"
-	                        required>
+    <a href="javascript:void(0)" class="disabled-link d-flex align-items-center">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
+        <span class="badge bg-warning ms-auto">Soon</span>
+    </a>
 
-	                    <option value="">Select Project</option>
+    <a class="text-danger" th:href="@{/logout}">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+    </a>
+</div>
 
-	                    <option th:each="project : ${projects}"
-	                            th:value="${project.projectId}"
-	                            th:text="${project.projectName}">
-	                    </option>
+<div class="prms-main">
 
-	                </select>
-	            </div>
+    <div class="prms-topbar">
+        <div>
+            <h4 class="mb-0 fw-bold">Employee Timesheet</h4>
+            <small class="text-muted">Submit and track your daily work hours</small>
+        </div>
 
-	            <!-- Task -->
+       
+    </div>
 
-	            <div class="form-group">
-	                <label>Task</label>
-
-	                <select class="form-control"
-	                        th:field="*{taskId}"
-	                        required>
-
-	                    <option value="">Select Task</option>
-
-	                    <option th:each="task : ${tasks}"
-	                            th:value="${task.taskId}"
-	                            th:text="${task.title}">
-	                    </option>
-
-	                </select>
-	            </div>
-
-	            <!-- Work Date -->
-
-	            <div class="form-group">
-	                <label>Work Date</label>
-
-	                <input type="date"
-	                       class="form-control"
-	                       th:field="*{workDate}"
-	                       required>
-	            </div>
-
-	            <!-- Hours Worked -->
-
-	            <div class="form-group">
-	                <label>Hours Worked</label>
-
-	                <input type="number"
-	                       step="0.5"
-	                       min="0.5"
-	                       class="form-control"
-	                       th:field="*{hoursWorked}"
-	                       required>
-	            </div>
-
-	        </div>
-
-	        <br>
-
-	        <!-- Remarks -->
-
-	        <div class="form-group">
-	            <label>Remarks</label>
-
-	            <textarea rows="4"
-	                      class="form-control"
-	                      th:field="*{remarks}"
-	                      placeholder="Enter work description">
-	            </textarea>
-	        </div>
-
-	        <button type="submit" class="submit-btn">
-	            <i class="fa-solid fa-paper-plane"></i>
-	            Submit Timesheet
-	        </button>
-
-	    </form>
-
-	</div>
-
-    <!-- Timesheet List -->
-
-    <div class="table-section">
-
-        <h2 class="section-title">
-            My Timesheets
+    <div class="prms-hero">
+        <h2 class="mb-2">
+            <i class="fa-solid fa-clock me-2"></i>Timesheet
         </h2>
+        <p class="mb-0">Log your work hours against assigned projects and tasks.</p>
+    </div>
 
-        <table>
+    <div class="row g-4 mb-4">
 
-            <thead>
+        <div class="col-md-3">
+            <div class="prms-stat-card">
+                <p>Total Hours</p>
+                <h2 class="fw-bold text-dark" th:text="${totalHours != null ? totalHours : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="prms-stat-card">
+                <p>Pending</p>
+                <h2 class="text-warning fw-bold" th:text="${pendingCount != null ? pendingCount : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="prms-stat-card">
+                <p>Approved</p>
+                <h2 class="text-success fw-bold" th:text="${approvedCount != null ? approvedCount : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="prms-stat-card">
+                <p>Rejected</p>
+                <h2 class="text-danger fw-bold" th:text="${rejectedCount != null ? rejectedCount : 0}">0</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="prms-card mb-4">
+
+        <h5 class="fw-bold mb-4">
+            <i class="fa-solid fa-paper-plane text-primary me-2"></i>Submit Timesheet
+        </h5>
+
+        <form th:action="@{/employee/timesheet/save}"
+              th:object="${timesheetDTO}"
+              method="post">
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Project</label>
+                    <select class="form-select" th:field="*{projectId}" required>
+                        <option value="">Select Project</option>
+                        <option th:each="project : ${projects}"
+                                th:value="${project.projectId}"
+                                th:text="${project.projectName}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Task</label>
+                    <select class="form-select" th:field="*{taskId}" required>
+                        <option value="">Select Task</option>
+                        <option th:each="task : ${tasks}"
+                                th:value="${task.taskId}"
+                                th:text="${task.title}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Work Date</label>
+                    <input type="date" class="form-control" th:field="*{workDate}" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Hours Worked</label>
+                    <input type="number"
+                           step="0.5"
+                           min="0.5"
+                           class="form-control"
+                           th:field="*{hoursWorked}"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Remarks</label>
+                    <textarea rows="4"
+                              class="form-control"
+                              th:field="*{remarks}"
+                              placeholder="Enter work description details..."></textarea>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-paper-plane me-1"></i>Submit Timesheet
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="prms-card">
+
+        <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-list text-primary me-2"></i>My Timesheets
+        </h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
                 <tr>
                     <th>Date</th>
                     <th>Project</th>
@@ -362,66 +487,60 @@ tr:hover{
                     <th>Hours</th>
                     <th>Status</th>
                 </tr>
-            </thead>
+                </thead>
 
-			<tbody>
+                <tbody>
 
-			    <tr th:if="${#lists.isEmpty(timesheets)}">
-			        <td colspan="5" style="text-align:center;">
-			            No Timesheets Available
-			        </td>
-			    </tr>
+                <tr th:if="${timesheets == null || #lists.isEmpty(timesheets)}">
+                    <td colspan="5" class="text-center text-muted py-5">
+                        No Timesheets Available
+                    </td>
+                </tr>
 
-			    <tr th:each="ts : ${timesheets}">
+                <tr th:each="ts : ${timesheets}">
 
-			        <td th:text="${#temporals.format(ts.workDate,'dd-MMM-yyyy')}">
-			            25-Jun-2026
-			        </td>
+                    <td class="fw-medium" th:text="${ts.workDate != null ? #temporals.format(ts.workDate,'dd-MMM-yyyy') : '-'}">
+                        -
+                    </td>
 
-			        <td th:text="${ts.project.projectName}">
-			            Project Name
-			        </td>
+                    <td th:text="${ts.project != null ? ts.project.projectName : '-'}">
+                        Project Name
+                    </td>
 
-			        <td th:text="${ts.task.title}">
-			            Task Name
-			        </td>
+                    <td th:text="${ts.task != null ? ts.task.title : '-'}">
+                        Task Name
+                    </td>
 
-			        <td th:text="${ts.hoursWorked}">
-			            8
-			        </td>
+                    <td class="fw-bold" th:text="${ts.hoursWorked != null ? ts.hoursWorked : 0}">
+                        0
+                    </td>
 
-			        <td>
+                    <td>
+                        <span th:if="${ts.status == 'APPROVED'}" class="badge bg-success">
+                            APPROVED
+                        </span>
 
-			            <span th:if="${ts.status == 'APPROVED'}"
-			                  class="badge approved">
-			                APPROVED
-			            </span>
+                        <span th:if="${ts.status == 'PENDING'}" class="badge bg-warning text-dark">
+                            PENDING
+                        </span>
 
-			            <span th:if="${ts.status == 'PENDING'}"
-			                  class="badge pending">
-			                PENDING
-			            </span>
+                        <span th:if="${ts.status == 'REJECTED'}" class="badge bg-danger">
+                            REJECTED
+                        </span>
+                    </td>
 
-			            <span th:if="${ts.status == 'REJECTED'}"
-			                  class="badge rejected">
-			                REJECTED
-			            </span>
+                </tr>
 
-			        </td>
+                </tbody>
 
-			    </tr>
-
-			</tbody>
-
-        </table>
+            </table>
+        </div>
 
     </div>
 
 </div>
 
-<div class="footer">
-    © 2026 Project Resource Management System (PRMS)
-</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

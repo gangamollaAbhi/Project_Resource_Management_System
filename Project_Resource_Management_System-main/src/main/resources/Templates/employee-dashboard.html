@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>PRMS | Employee Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link th:href="@{/css/prms-theme.css}" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="prms-sidebar">
+    <div class="prms-sidebar-header">
+        <i class="fa-solid fa-cubes"></i> PRMS
+    </div>
+
+    <a class="active" th:href="@{/employee/dashboard}">
+        <i class="fa-solid fa-chart-line"></i>Dashboard
+    </a>
+
+    <a th:href="@{/employee/tasks}">
+        <i class="fa-solid fa-list-check"></i>My Tasks
+    </a>
+
+    <a th:href="@{/employee/projects}">
+        <i class="fa-solid fa-folder-open"></i>Projects
+    </a>
+
+    <a th:href="@{/employee/timesheet/list}">
+        <i class="fa-solid fa-clock"></i>Timesheets
+    </a>
+
+    <a th:href="@{/employee/notifications}">
+        <i class="fa-solid fa-bell"></i>Notifications
+    </a>
+
+    <a th:href="@{/employee/reports}">
+        <i class="fa-solid fa-chart-column"></i>Reports
+    </a>
+
+    <a th:href="@{/employee/profile}">
+        <i class="fa-solid fa-user"></i>Profile
+    </a>
+
+    <a href="javascript:void(0)" class="disabled-link">
+        <i class="fa-solid fa-gear"></i>Settings
+        <span class="badge bg-warning ms-auto">Soon</span>
+    </a>
+
+    <a class="text-danger" th:href="@{/logout}">
+        <i class="fa-solid fa-right-from-bracket"></i>Logout
+    </a>
+</div>
+
+<div class="prms-main">
+
+    <div class="prms-topbar">
+        <div>
+            <h4 class="mb-0 fw-bold">Employee Dashboard</h4>
+            <small class="text-muted">Project Resource Management System</small>
+        </div>
+
+        <div class="prms-profile">
+            <a th:href="@{/employee/notifications}" class="text-dark">
+                <i class="fa-solid fa-bell fs-5"></i>
+            </a>
+
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile">
+
+            <div>
+                <strong th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee Name</strong><br>
+                <small class="text-muted" th:text="${employee != null ? employee.designation : 'Designation'}">Designation</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="prms-hero">
+        <h2 class="mb-2">
+            <i class="fa-solid fa-user me-2"></i>
+            Welcome,
+            <span th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee</span>
+        </h2>
+        <p class="mb-0">Track your projects, tasks, timesheets and deadlines.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Assigned Tasks</p>
+                <h2 th:text="${assignedTasks != null ? assignedTasks : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Today's Tasks</p>
+                <h2 th:text="${todayTasks != null ? todayTasks : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Projects</p>
+                <h2 th:text="${activeProjects != null ? activeProjects : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Pending TS</p>
+                <h2 th:text="${pendingTimesheets != null ? pendingTimesheets : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Hours Week</p>
+                <h2 th:text="${weeklyHours != null ? weeklyHours : 0}">0</h2>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-sm-6">
+            <div class="prms-stat-card">
+                <p>Completion</p>
+                <h2 th:text="${completionPercentage != null ? completionPercentage + '%' : '0%'}">0%</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-8 col-lg-12">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">
+                        <i class="fa-solid fa-list-check text-primary me-2"></i>My Tasks
+                    </h4>
+
+                    <a th:href="@{/employee/tasks}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Document</th>
+                            <th>Priority</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:if="${tasks == null || #lists.isEmpty(tasks)}">
+                            <td colspan="5" class="text-center text-muted py-4">No Tasks Assigned</td>
+                        </tr>
+
+                        <tr th:each="task : ${tasks}">
+                            <td class="fw-bold" th:text="${task.title}">Task</td>
+
+                            <td>
+                                <a th:if="${task.projectDocument != null}"
+                                   th:href="@{'/uploads/' + ${task.projectDocument}}"
+                                   target="_blank"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-file"></i>
+                                </a>
+
+                                <span th:if="${task.projectDocument == null}" class="text-muted">—</span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-danger" th:if="${task.priority == 'HIGH'}">HIGH</span>
+                                <span class="badge bg-warning text-dark" th:if="${task.priority == 'MEDIUM'}">MEDIUM</span>
+                                <span class="badge bg-success" th:if="${task.priority == 'LOW'}">LOW</span>
+                            </td>
+
+                            <td th:text="${task.dueDate != null ? task.dueDate : '-'}">-</td>
+
+                            <td>
+                                <span class="badge bg-primary" th:text="${task.status}">Status</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-12">
+            <div class="prms-card text-center">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                     class="rounded-circle shadow mb-3"
+                     width="140"
+                     height="140">
+
+                <h3 class="fw-bold" th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee</h3>
+
+                <p class="text-muted" th:text="${employee != null ? employee.designation : 'Designation'}">Designation</p>
+
+                <hr>
+
+                <div class="text-start">
+                    <p>
+                        <strong>ID :</strong>
+                        <span th:text="${employee != null ? employee.employeeId : '-'}">-</span>
+                    </p>
+
+                    <p>
+                        <strong>Department :</strong>
+                        <span th:text="${employee != null ? employee.department : '-'}">-</span>
+                    </p>
+
+                    <p>
+                        <strong>Experience :</strong>
+                        <span th:text="${employee != null && employee.experience != null ? employee.experience : '-'}">-</span>
+                        Years
+                    </p>
+                </div>
+
+                <a th:href="@{/employee/profile}" class="btn btn-primary w-100 mt-2">
+                    View Profile
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-folder-open text-primary me-2"></i>Assigned Projects
+                    </h5>
+
+                    <a th:href="@{/employee/projects}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+
+                <div th:if="${projects == null || #lists.isEmpty(projects)}" class="text-center text-muted py-4">
+                    No Active Projects
+                </div>
+
+                <div th:each="project : ${projects}">
+                    <div class="d-flex justify-content-between">
+                        <strong th:text="${project.projectName}">Project</strong>
+                        <span class="badge bg-primary" th:text="${project.status}">Status</span>
+                    </div>
+
+                    <div class="progress prms-progress mt-2 mb-3">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             th:style="'width:' + ${project.progress != null ? project.progress : 0} + '%'">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <h5 class="fw-bold mb-3">
+                    <i class="fa-solid fa-chart-column text-primary me-2"></i>Weekly Hours
+                </h5>
+
+                <canvas id="hoursChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <h5 class="fw-bold mb-3">Upcoming Deadlines</h5>
+
+                <div th:if="${upcomingTasks == null || #lists.isEmpty(upcomingTasks)}" class="text-center text-muted py-4">
+                    No Upcoming Deadlines
+                </div>
+
+                <div th:each="task : ${upcomingTasks}" class="border-start border-primary border-4 ps-3 mb-3">
+                    <h6 th:text="${task.title}">Task</h6>
+                    <p class="mb-0 text-muted" th:text="${task.dueDate}">Due Date</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Notifications</h5>
+
+                    <a th:href="@{/employee/notifications}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+
+                <ul class="list-group">
+                    <li class="list-group-item text-center text-muted"
+                        th:if="${notifications == null || #lists.isEmpty(notifications)}">
+                        No Notifications
+                    </li>
+
+                    <li class="list-group-item"
+                        th:each="n : ${notifications}"
+                        th:text="${n.message}">
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Recent Timesheets</h5>
+
+                    <a th:href="@{/employee/timesheet/list}" class="btn btn-outline-primary btn-sm">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Project</th>
+                            <th>Task</th>
+                            <th>Hours</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:if="${timesheets == null || #lists.isEmpty(timesheets)}">
+                            <td colspan="5" class="text-center text-muted py-4">No Timesheets Available</td>
+                        </tr>
+
+                        <tr th:each="ts : ${timesheets}">
+                            <td th:text="${ts.workDate != null ? #temporals.format(ts.workDate,'dd-MMM-yyyy') : '-'}">-</td>
+                            <td th:text="${ts.project != null ? ts.project.projectName : '-'}">Project</td>
+                            <td th:text="${ts.task != null ? ts.task.title : '-'}">Task</td>
+                            <td th:text="${ts.hoursWorked != null ? ts.hoursWorked : 0}">0</td>
+                            <td>
+                                <span th:if="${ts.status == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                                <span th:if="${ts.status == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                                <span th:if="${ts.status == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+new Chart(document.getElementById('hoursChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        datasets: [{
+            label: 'Hours',
+            data: [8, 8.5, 8, 7.5, 6.5],
+            backgroundColor: '#2563eb'
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

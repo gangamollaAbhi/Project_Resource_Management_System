@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${task.taskId == null ? 'Add Task' : 'Edit Task'} + ' - PRMS'">Task Form - PRMS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body { background-color: #f4f6f9; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .page-header { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; padding: 30px; border-radius: 12px; margin-bottom: 24px; }
+        .form-label { font-weight: 600; font-size: 0.875rem; color: #495057; }
+        .required-star { color: #dc3545; }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{layout/navbar :: navbar}"></div>
+
+<div class="container py-4" style="max-width: 800px;">
+
+    <div class="page-header">
+        <h3 class="mb-1">
+            <i class="bi bi-check2-square me-2"></i>
+            <span th:text="${task.taskId == null ? 'Add New Task' : 'Edit Task'}">Task Form</span>
+        </h3>
+        <p class="mb-0 opacity-75"
+           th:text="${task.taskId == null ? 'Fill in the details to create a new task' : 'Update the task information below'}">
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-4">
+
+            <form th:action="${task.taskId == null ? '/view/tasks/save' : '/view/tasks/update/' + task.taskId}"
+                  th:object="${task}"
+                  method="post">
+
+                <div class="row g-3">
+
+                    <div class="col-12">
+                        <label class="form-label">Task Title <span class="required-star">*</span></label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{title}"
+                               placeholder="Enter task title"
+                               required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control"
+                                  th:field="*{description}"
+                                  rows="3"
+                                  placeholder="Describe the task in detail..."></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Project <span class="required-star">*</span></label>
+                        <select class="form-select" name="projectId" id="projectSelect" required>
+                            <option value="">-- Select Project --</option>
+                            <option th:each="project : ${projects}"
+                                    th:value="${project.projectId}"
+                                    th:text="${project.projectName}"
+                                    th:attr="data-document=${project.projectDocument}"
+                                    th:selected="${task.project != null && task.project.projectId == project.projectId}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Employee <span class="required-star">*</span></label>
+                        <select class="form-select"
+                                name="employeeId"
+                                id="employeeSelect"
+                                th:attr="data-selected-employee=${task.employeeId}">
+                            <option value="">-- Select Project First --</option>
+                        </select>
+                        <div class="form-text">
+                            Employees will appear based on selected project members.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Project Document</label>
+
+                        <div id="documentBox">
+                            <a th:if="${task.projectDocument != null}"
+                               th:href="@{'/uploads/' + ${task.projectDocument}}"
+                               target="_blank"
+                               class="btn btn-sm btn-outline-primary">
+                                View Project Document
+                            </a>
+
+                            <span th:if="${task.projectDocument == null}" class="text-muted">
+                                Select a project to view document
+                            </span>
+                        </div>
+
+                        <div class="form-text">
+                            Document is automatically taken from the selected project.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Priority <span class="required-star">*</span></label>
+                        <select class="form-select" th:field="*{priority}" required>
+                            <option value="">-- Select Priority --</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Status <span class="required-star">*</span></label>
+                        <select class="form-select" th:field="*{status}" required>
+                            <option value="">-- Select Status --</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="BLOCKED">Blocked</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Start Date</label>
+                        <input type="date"
+                               class="form-control"
+                               th:name="startDate"
+                               th:value="${task.startDate != null ? #temporals.format(task.startDate, 'yyyy-MM-dd') : ''}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Due Date</label>
+                        <input type="date"
+                               class="form-control"
+                               th:name="dueDate"
+                               th:value="${task.dueDate != null ? #temporals.format(task.dueDate, 'yyyy-MM-dd') : ''}">
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save me-1"></i>
+                        <span th:text="${task.taskId == null ? 'Save Task' : 'Update Task'}">Save Task</span>
+                    </button>
+
+                    <a th:href="@{/view/tasks}" class="btn btn-secondary px-4">
+                        <i class="bi bi-arrow-left-circle me-1"></i>
+                        Back
+                    </a>
+
+                    <a th:href="@{/view/tasks}" class="btn btn-outline-danger px-4">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const projectSelect = document.getElementById("projectSelect");
+    const documentBox = document.getElementById("documentBox");
+    const employeeSelect = document.getElementById("employeeSelect");
+
+    function updateDocumentBox() {
+        const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+        const documentName = selectedOption ? selectedOption.getAttribute("data-document") : null;
+
+        if (documentName && documentName !== "null") {
+            documentBox.innerHTML =
+                '<a href="/uploads/' + documentName + '" target="_blank" class="btn btn-sm btn-outline-primary">View Project Document</a>';
+        } else {
+            documentBox.innerHTML = '<span class="text-muted">No document uploaded for this project</span>';
+        }
+    }
+
+    function loadProjectEmployees() {
+        const projectId = projectSelect.value;
+        const selectedEmployeeId = employeeSelect.getAttribute("data-selected-employee");
+
+        employeeSelect.innerHTML = '<option value="">-- Select Employee --</option>';
+
+        if (!projectId) {
+            employeeSelect.innerHTML = '<option value="">-- Select Project First --</option>';
+            return;
+        }
+
+        fetch('/view/tasks/project-members/' + projectId)
+            .then(response => response.json())
+            .then(data => {
+                employeeSelect.innerHTML = '<option value="">-- Select Employee --</option>';
+
+                if (!data || data.length === 0) {
+                    employeeSelect.innerHTML = '<option value="">No employees assigned to this project</option>';
+                    return;
+                }
+
+                data.forEach(employee => {
+                    const option = document.createElement("option");
+                    option.value = employee.id;
+                    option.textContent = employee.name + " - " + employee.role;
+
+                    if (selectedEmployeeId && selectedEmployeeId === employee.id) {
+                        option.selected = true;
+                    }
+
+                    employeeSelect.appendChild(option);
+                });
+            })
+            .catch(() => {
+                employeeSelect.innerHTML = '<option value="">Unable to load employees</option>';
+            });
+    }
+
+    projectSelect.addEventListener("change", function () {
+        updateDocumentBox();
+        loadProjectEmployees();
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        updateDocumentBox();
+        loadProjectEmployees();
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

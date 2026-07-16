@@ -2,6 +2,7 @@ package com.prms.serviceImpl;
 
 import java.util.List;
 
+
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
@@ -12,6 +13,11 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+
+
+import com.prms.entity.Project;
+import com.prms.repository.ProjectRepository;
 
 
 
@@ -54,6 +60,9 @@ public class ReportServiceImpl implements ReportService {
     private TimesheetRepository timesheetRepository;
     @Autowired
     private TaskRepository taskRepository;
+    
+    @Autowired
+    private ProjectRepository projectRepository;
     
     @Override
     public void exportEmployeesPdf(HttpServletResponse response) throws Exception {
@@ -386,15 +395,150 @@ public class ReportServiceImpl implements ReportService {
     public void exportProjectsPdf(HttpServletResponse response) throws Exception {
 
         response.setContentType("application/pdf");
-        response.setHeader("Content-Disposition",
+
+        response.setHeader(
+                "Content-Disposition",
                 "attachment; filename=Project_Report.pdf");
 
-        Document document = new Document(PageSize.A4);
+        List<Project> projects = projectRepository.findAll();
+
+        Document document = new Document(PageSize.A4.rotate(),20,20,20,20);
+
         PdfWriter.getInstance(document, response.getOutputStream());
 
         document.open();
 
-        document.add(new Paragraph("PROJECT REPORT"));
+        Font titleFont = FontFactory.getFont(
+                FontFactory.HELVETICA_BOLD,
+                18,
+                Color.BLUE);
+
+        Font headerFont = FontFactory.getFont(
+                FontFactory.HELVETICA_BOLD,
+                10,
+                Color.WHITE);
+
+        Font dataFont = FontFactory.getFont(
+                FontFactory.HELVETICA,
+                9);
+
+        Paragraph title = new Paragraph(
+                "PROJECT REPORT",
+                titleFont);
+
+        title.setAlignment(Element.ALIGN_CENTER);
+
+        document.add(title);
+
+        document.add(new Paragraph(
+                "Generated On : " + LocalDate.now()));
+
+        document.add(new Paragraph(" "));
+
+        PdfPTable table = new PdfPTable(8);
+
+        table.setWidthPercentage(100);
+
+        table.setWidths(new float[]{
+                1.2f,
+                3.2f,
+                2f,
+                1.5f,
+                1.8f,
+                2f,
+                2f,
+                2f
+        });
+
+        Color headerColor = new Color(37,99,235);
+
+        String[] headers = {
+                "ID",
+                "Project",
+                "Status",
+                "Progress",
+                "Manager",
+                "Start",
+                "End",
+                "Budget"
+        };
+
+        for (String h : headers) {
+
+            PdfPCell cell = new PdfPCell(
+                    new Phrase(h, headerFont));
+
+            cell.setBackgroundColor(headerColor);
+
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+
+            cell.setPadding(7);
+
+            table.addCell(cell);
+        }
+
+        boolean alternate = false;
+
+        for (Project p : projects) {
+
+            Color rowColor =
+                    alternate
+                            ? new Color(245,245,245)
+                            : Color.WHITE;
+
+            addCell(table,String.valueOf(p.getProjectId()),dataFont,rowColor);
+
+            addCell(table,p.getProjectName(),dataFont,rowColor);
+
+            addCell(table,p.getStatus(),dataFont,rowColor);
+
+            addCell(table,
+                    p.getProgress()+"%",
+                    dataFont,
+                    rowColor);
+
+            addCell(table,
+                    String.valueOf(p.getManagerId()),
+                    dataFont,
+                    rowColor);
+
+            addCell(table,
+                    p.getStartDate()!=null
+                            ? p.getStartDate().toString()
+                            : "",
+                    dataFont,
+                    rowColor);
+
+            addCell(table,
+                    p.getEndDate()!=null
+                            ? p.getEndDate().toString()
+                            : "",
+                    dataFont,
+                    rowColor);
+
+            addCell(table,
+                    p.getBudget()!=null
+                            ? p.getBudget().toString()
+                            : "",
+                    dataFont,
+                    rowColor);
+
+            alternate = !alternate;
+        }
+
+        document.add(table);
+
+        document.add(new Paragraph(" "));
+
+        Paragraph footer = new Paragraph(
+                "Total Projects : " + projects.size(),
+                FontFactory.getFont(
+                        FontFactory.HELVETICA_BOLD,
+                        11));
+
+        footer.setAlignment(Element.ALIGN_RIGHT);
+
+        document.add(footer);
 
         document.close();
     }
@@ -405,13 +549,102 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public void exportProjectsExcel(HttpServletResponse response) throws Exception {
 
+        response.setContentType(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+        response.setHeader(
+                "Content-Disposition",
+                "attachment; filename=Project_Report.xlsx");
+
+        List<Project> projects = projectRepository.findAll();
+
         Workbook workbook = new XSSFWorkbook();
 
         Sheet sheet = workbook.createSheet("Projects");
 
-        Row row = sheet.createRow(0);
+        CellStyle headerStyle = workbook.createCellStyle();
 
-        row.createCell(0).setCellValue("Project Report");
+        org.apache.poi.ss.usermodel.Font headerFont = workbook.createFont();
+
+        headerFont.setBold(true);
+        headerFont.setColor(IndexedColors.WHITE.getIndex());
+
+        headerStyle.setFont(headerFont);
+        headerStyle.setFillForegroundColor(IndexedColors.BLUE.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        Row titleRow = sheet.createRow(0);
+        titleRow.createCell(0).setCellValue("PROJECT REPORT");
+
+        Row headerRow = sheet.createRow(2);
+
+        String[] columns = {
+                "Project ID",
+                "Project Name",
+                "Status",
+                "Progress %",
+                "Manager ID",
+                "Start Date",
+                "End Date",
+                "Budget"
+        };
+
+        for (int i = 0; i < columns.length; i++) {
+
+            Cell cell = headerRow.createCell(i);
+
+            cell.setCellValue(columns[i]);
+
+            cell.setCellStyle(headerStyle);
+        }
+
+        int rowNum = 3;
+
+        for (Project project : projects) {
+
+            Row row = sheet.createRow(rowNum++);
+
+            row.createCell(0).setCellValue(project.getProjectId());
+
+            row.createCell(1).setCellValue(
+                    project.getProjectName() != null
+                            ? project.getProjectName()
+                            : "");
+
+            row.createCell(2).setCellValue(
+                    project.getStatus() != null
+                            ? project.getStatus()
+                            : "");
+
+            row.createCell(3).setCellValue(
+                    project.getProgress() != null
+                            ? project.getProgress()
+                            : 0);
+
+            row.createCell(4).setCellValue(
+                    project.getManagerId() != null
+                            ? project.getManagerId()
+                            : 0);
+
+            row.createCell(5).setCellValue(
+                    project.getStartDate() != null
+                            ? project.getStartDate().toString()
+                            : "");
+
+            row.createCell(6).setCellValue(
+                    project.getEndDate() != null
+                            ? project.getEndDate().toString()
+                            : "");
+
+            row.createCell(7).setCellValue(
+                    project.getBudget() != null
+                            ? project.getBudget().doubleValue()
+                            : 0);
+        }
+
+        for (int i = 0; i < columns.length; i++) {
+            sheet.autoSizeColumn(i);
+        }
 
         workbook.write(response.getOutputStream());
 

@@ -1,5 +1,6 @@
 package com.prms.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,4 +24,22 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     long countByManagerId(Long managerId);
 
     long countByManagerIdAndStatus(Long managerId, String status);
+
+    List<Project> findByManagerIdOrderByStartDateDesc(Long managerId);
+
+    List<Project> findByManagerIdOrderByProjectNameAsc(Long managerId);
+
+    List<Project> findByManagerIdAndProjectId(Long managerId, Long projectId);
+
+    List<Project> findByManagerIdAndStatus(Long managerId, String status);
+
+    List<Project> findByManagerIdAndStartDateBetween(
+            Long managerId,
+            LocalDate from,
+            LocalDate to);
+
+    List<Project> findByManagerIdAndProjectIdAndStatus(
+            Long managerId,
+            Long projectId,
+            String status);
 }

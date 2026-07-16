@@ -11,7 +11,7 @@ import com.prms.entity.Employee;
 import com.prms.service.IEmployeeService;
 import com.prms.service.ITaskService;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+import com.prms.service.IAdminNotificationService;
 @Controller
 @RequestMapping("/employees")
 public class EmployeeController {
@@ -22,6 +22,9 @@ public class EmployeeController {
 
     @Autowired
     private ITaskService taskService;
+    
+    @Autowired
+    private IAdminNotificationService adminNotificationService;
 
     @GetMapping("/tasks")
     public String myTasks(Model model) {
@@ -47,14 +50,23 @@ public class EmployeeController {
     @GetMapping
     public String viewEmployees(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String department, // ✅ Added department parameter
+            @RequestParam(required = false) String department,
             Model model) {
 
-        // 1. Fetch filtered records directly using both inputs
+        // Get employees
         List<Employee> employeeList = employeeService.getAllEmployees(keyword, department);
+
+        // Send employee list
         model.addAttribute("employees", employeeList);
 
-        // 2. Send selection states back to the UI so form values don't reset
+        // Active Employees Count
+        long activeEmployees = employeeList.stream()
+                .filter(emp -> "ACTIVE".equalsIgnoreCase(emp.getStatus()))
+                .count();
+
+        model.addAttribute("activeEmployees", activeEmployees);
+
+        // Search values
         model.addAttribute("selectedKeyword", keyword);
         model.addAttribute("selectedDept", department);
 
@@ -74,18 +86,35 @@ public class EmployeeController {
             @ModelAttribute Employee employee,
             RedirectAttributes redirectAttributes) {
 
-        boolean isUpdate =
-                employee.getEmployeeId() != null;
+        boolean isUpdate = employee.getEmployeeId() != null;
 
         employeeService.saveEmployee(employee);
 
-        if(isUpdate) {
+        String employeeName = employee.getEmployeeName();
+
+        if (isUpdate) {
+
+            adminNotificationService.createNotification(
+                    "Employee Updated",
+                    employeeName + " employee details were updated successfully.",
+                    "EMPLOYEE",
+                    employee.getEmployeeId(),
+                    "/employees/profile/" + employee.getEmployeeId()
+            );
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
                     "Employee Updated Successfully");
 
         } else {
+
+            adminNotificationService.createNotification(
+                    "New Employee Added",
+                    employeeName + " was added to the organization.",
+                    "EMPLOYEE",
+                    employee.getEmployeeId(),
+                    "/employees/profile/" + employee.getEmployeeId()
+            );
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
@@ -112,16 +141,39 @@ public class EmployeeController {
 
     
     @GetMapping("/delete/{id}")
-    public String deleteEmployee(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    public String deleteEmployee(
+            @PathVariable("id") Long id,
+            RedirectAttributes redirectAttributes) {
+
         try {
+
+            Employee employee = employeeService.getEmployeeById(id);
+
+            String employeeName = employee != null
+                    ? employee.getEmployeeName()
+                    : "Employee";
+
             employeeService.deleteEmployeeById(id);
-            // This maps perfectly to the th:if="${successMessage}" block in your HTML
-            redirectAttributes.addFlashAttribute("successMessage", "Employee deleted successfully!");
+
+            adminNotificationService.createNotification(
+                    "Employee Deleted",
+                    employeeName + " was removed from the system.",
+                    "EMPLOYEE",
+                    id,
+                    "/employees"
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Employee deleted successfully!");
+
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Error deleting employee: " + e.getMessage());
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Error deleting employee: " + e.getMessage());
         }
-        
-        // Redirects back to your main list view
+
         return "redirect:/employees";
     }
     
@@ -130,37 +182,76 @@ public class EmployeeController {
             @RequestParam(name = "keyword", required = false) String keyword,
             @RequestParam(name = "department", required = false) String department,
             Model model) {
-        
+
         List<Employee> employeeList = employeeService.getAllEmployees(keyword, department);
+
         model.addAttribute("employees", employeeList);
-        
+
+        long activeEmployees = employeeList.stream()
+                .filter(emp -> "ACTIVE".equalsIgnoreCase(emp.getStatus()))
+                .count();
+
+        model.addAttribute("activeEmployees", activeEmployees);
+
         model.addAttribute("selectedKeyword", keyword);
         model.addAttribute("selectedDept", department);
-        
-        return "employees/employee-list"; 
+
+        return "employees/employee-list";
     }
     
     @GetMapping("/deactivate/{id}")
     public String deactivateEmployee(
-            @PathVariable Long id, // Extracts id from URL path matching th:href
+            @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
 
-        // Invokes service layer, explicitly passing the target status
+        Employee employee = employeeService.getEmployeeById(id);
+
         employeeService.changeStatus(id, "INACTIVE");
 
-        redirectAttributes.addFlashAttribute("successMessage", "Employee Deactivated Successfully");
+        String employeeName = employee != null
+                ? employee.getEmployeeName()
+                : "Employee";
+
+        adminNotificationService.createNotification(
+                "Employee Deactivated",
+                employeeName + " was deactivated.",
+                "EMPLOYEE",
+                id,
+                "/employees/profile/" + id
+        );
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Employee Deactivated Successfully");
+
         return "redirect:/employees";
     }
     
     @GetMapping("/activate/{id}")
     public String activateEmployee(
-            @PathVariable Long id, // Extracts id from URL path matching th:href
+            @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
 
-        // Invokes service layer, explicitly passing the target status
+        Employee employee = employeeService.getEmployeeById(id);
+
         employeeService.changeStatus(id, "ACTIVE");
 
-        redirectAttributes.addFlashAttribute("successMessage", "Employee Reactivated Successfully");
+        String employeeName = employee != null
+                ? employee.getEmployeeName()
+                : "Employee";
+
+        adminNotificationService.createNotification(
+                "Employee Reactivated",
+                employeeName + " was reactivated successfully.",
+                "EMPLOYEE",
+                id,
+                "/employees/profile/" + id
+        );
+
+        redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Employee Reactivated Successfully");
+
         return "redirect:/employees";
     }
     
