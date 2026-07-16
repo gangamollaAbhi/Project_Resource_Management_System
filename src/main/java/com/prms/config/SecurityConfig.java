@@ -1,6 +1,7 @@
 package com.prms.config;
 
 import com.prms.service.CustomUserDetailsService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -17,8 +18,10 @@ public class SecurityConfig {
     private final CustomAuthenticationSuccessHandler successHandler;
     private final CustomUserDetailsService customUserDetailsService;
 
-    public SecurityConfig(CustomAuthenticationSuccessHandler successHandler,
-                          CustomUserDetailsService customUserDetailsService) {
+    public SecurityConfig(
+            CustomAuthenticationSuccessHandler successHandler,
+            CustomUserDetailsService customUserDetailsService) {
+
         this.successHandler = successHandler;
         this.customUserDetailsService = customUserDetailsService;
     }
@@ -30,18 +33,24 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
+
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(customUserDetailsService);
+
         provider.setPasswordEncoder(passwordEncoder());
+
         return provider;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
+
                         .requestMatchers(
                                 "/",
                                 "/auth/login",
@@ -56,28 +65,51 @@ public class SecurityConfig {
                                 "/uploads/**"
                         ).permitAll()
 
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/manager/**").hasRole("PROJECT_MANAGER")
-                        .requestMatchers("/employee/**").hasRole("EMPLOYEE")
-                        .requestMatchers("/view/tasks/**").hasAnyRole("ADMIN", "PROJECT_MANAGER", "EMPLOYEE")
-                        .requestMatchers("/api/**").authenticated()
+                        .requestMatchers("/admin/**")
+                        .hasRole("ADMIN")
 
-                        .anyRequest().authenticated()
+                        .requestMatchers("/manager/**")
+                        .hasRole("PROJECT_MANAGER")
+
+                        .requestMatchers("/employee/**")
+                        .hasRole("EMPLOYEE")
+
+                        .requestMatchers("/view/tasks/**")
+                        .hasAnyRole(
+                                "ADMIN",
+                                "PROJECT_MANAGER",
+                                "EMPLOYEE")
+
+                        .requestMatchers("/api/**")
+                        .authenticated()
+
+                        .anyRequest()
+                        .authenticated()
                 )
 
                 .formLogin(form -> form
+
                         .loginPage("/auth/login")
+
                         .loginProcessingUrl("/login")
+
                         .successHandler(successHandler)
+
                         .failureUrl("/auth/login?error")
+
                         .permitAll()
                 )
 
                 .logout(logout -> logout
+
                         .logoutUrl("/logout")
+
                         .logoutSuccessUrl("/auth/login?logout")
+
                         .invalidateHttpSession(true)
+
                         .deleteCookies("JSESSIONID")
+
                         .permitAll()
                 )
 
