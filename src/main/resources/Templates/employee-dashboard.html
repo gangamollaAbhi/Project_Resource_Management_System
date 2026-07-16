@@ -6,12 +6,15 @@
 
 <title>PRMS | Employee Dashboard</title>
 
+<!-- Fonts & Frameworks -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 <link th:href="@{/css/prms-theme.css}" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
+
 .notification-wrapper{
     position:relative;
     display:inline-block;
@@ -60,6 +63,314 @@
     transform:translateY(0);
 
 }
+:root {
+    --prms-primary: #2563eb;
+    --prms-primary-hover: #1d4ed8;
+    --prms-primary-light: #eff6ff;
+    --prms-bg: #f8fafc;
+    --prms-sidebar-bg: #0f172a;
+    --prms-card-bg: #ffffff;
+    --prms-border: #e2e8f0;
+    --prms-text-main: #1e293b;
+    --prms-text-muted: #64748b;
+    --prms-radius: 12px;
+    --prms-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background-color: var(--prms-bg) !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    color: var(--prms-text-main);
+    letter-spacing: -0.01em;
+}
+
+/* 1. Sidebar Redesign (Modern Enterprise Look) */
+.prms-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background-color: var(--prms-sidebar-bg);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
+}
+
+.prms-sidebar-header {
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem 2rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.prms-sidebar a {
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.25rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    font-size: 0.925rem;
+    transition: var(--prms-transition);
+}
+
+.prms-sidebar a i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+.prms-sidebar a:hover:not(.disabled-link):not(.text-danger) {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.prms-sidebar a.active {
+    background-color: var(--prms-primary);
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.prms-sidebar a.text-danger:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444 !important;
+}
+
+.prms-sidebar .disabled-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 2. Main Wrapper & Topbar */
+.prms-main {
+    margin-left: 260px;
+    padding: 2.25rem 3rem;
+    min-height: 100vh;
+}
+
+.prms-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--prms-border);
+}
+
+.prms-profile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.prms-profile img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 2px var(--prms-border);
+}
+
+.prms-profile div {
+    line-height: 1.2;
+}
+
+.prms-profile strong {
+    font-size: 0.95rem;
+    color: var(--prms-text-main);
+    font-weight: 600;
+}
+
+/* 3. Welcome Premium Hero */
+.prms-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    padding: 2.25rem 2.5rem;
+    border-radius: var(--prms-radius);
+    margin-bottom: 2.25rem;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+}
+
+.prms-hero h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.prms-hero p {
+    color: #94a3b8;
+    font-size: 1.05rem;
+}
+
+/* 4. Stat & Information Cards */
+.prms-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 4px 12px rgba(0, 0, 0, 0.01);
+    height: 100%;
+    transition: var(--prms-transition);
+}
+
+.prms-stat-card {
+    background-color: var(--prms-card-bg);
+    border: 1px solid var(--prms-border);
+    border-radius: var(--prms-radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition: var(--prms-transition);
+}
+
+.prms-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.04);
+    border-color: #cbd5e1;
+}
+
+.prms-stat-card p {
+    color: var(--prms-text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+}
+
+.prms-stat-card h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--prms-text-main);
+    margin: 0;
+}
+
+/* 5. Production Ready Tables */
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: var(--prms-text-muted);
+    padding: 1rem 0.75rem;
+    border-bottom: 2px solid var(--prms-border);
+}
+
+.table td {
+    padding: 1.1rem 0.75rem;
+    color: var(--prms-text-main);
+    font-size: 0.925rem;
+    border-bottom: 1px solid var(--prms-border);
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--prms-primary-light) !important;
+}
+
+/* Progress & Accents */
+.prms-progress {
+    height: 6px !important;
+    border-radius: 4px;
+    background-color: #f1f5f9;
+}
+
+.prms-progress .progress-bar {
+    background-color: var(--prms-primary);
+    border-radius: 4px;
+}
+
+/* Elements and Custom Buttons */
+.badge {
+    padding: 0.45em 0.75em;
+    font-weight: 600;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.btn-primary {
+    background-color: var(--prms-primary);
+    border-color: var(--prms-primary);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.5rem 1.25rem;
+    transition: var(--prms-transition);
+}
+
+.btn-primary:hover {
+    background-color: var(--prms-primary-hover);
+    border-color: var(--prms-primary-hover);
+}
+
+.btn-outline-primary {
+    color: var(--prms-primary);
+    border-color: var(--prms-border);
+    background-color: #ffffff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.35rem 1rem;
+    transition: var(--prms-transition);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--prms-primary-light);
+    color: var(--prms-primary);
+    border-color: #cbd5e1;
+}
+
+.list-group-item {
+    border: 1px solid var(--prms-border);
+    padding: 1rem;
+    font-size: 0.925rem;
+    color: var(--prms-text-main);
+}
+
+.border-primary {
+    border-color: var(--prms-primary) !important;
+}
+
+/* Responsive Handling */
+@media (max-width: 1200px) {
+    .prms-sidebar {
+        width: 75px;
+        padding: 1.5rem 0.5rem;
+    }
+    .prms-sidebar-header {
+        justify-content: center;
+        padding-bottom: 1rem;
+    }
+    .prms-sidebar-header span, 
+    .prms-sidebar a span,
+    .prms-sidebar a div,
+    .prms-sidebar-header div,
+    .prms-sidebar a span.badge {
+        display: none !important;
+    }
+    .prms-sidebar a {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+    .prms-main {
+        margin-left: 75px;
+        padding: 1.5rem;
+    }
+
+}
 </style>
 </head>
 
@@ -67,44 +378,57 @@
 
 <div class="prms-sidebar">
     <div class="prms-sidebar-header">
-        <i class="fa-solid fa-cubes"></i> PRMS
+        <i class="fa-solid fa-cubes"></i> <span>PRMS</span>
     </div>
 
     <a class="active" th:href="@{/employee/dashboard}">
-        <i class="fa-solid fa-chart-line"></i>Dashboard
+        <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
     </a>
 
     <a th:href="@{/employee/tasks}">
-        <i class="fa-solid fa-list-check"></i>My Tasks
+        <i class="fa-solid fa-list-check"></i><span>My Tasks</span>
     </a>
 
     <a th:href="@{/employee/projects}">
-        <i class="fa-solid fa-folder-open"></i>Projects
+        <i class="fa-solid fa-folder-open"></i><span>Projects</span>
     </a>
 
     <a th:href="@{/employee/timesheet/list}">
-        <i class="fa-solid fa-clock"></i>Timesheets
+        <i class="fa-solid fa-clock"></i><span>Timesheets</span>
     </a>
 
-    <a th:href="@{/employee/notifications}">
-        <i class="fa-solid fa-bell"></i>Notifications
-    </a>
+<a th:href="@{/employee/notifications}"
+   class="d-flex align-items-center justify-content-between">
+
+    <div>
+        <i class="fa-solid fa-bell"></i>
+        <span>Notifications</span>
+    </div>
+
+    <span
+        th:if="${unreadCount > 0}"
+        class="badge rounded-pill bg-danger"
+        th:text="${unreadCount > 99 ? '99+' : unreadCount}">
+        0
+    </span>
+
+</a>
 
     <a th:href="@{/employee/reports}">
-        <i class="fa-solid fa-chart-column"></i>Reports
+        <i class="fa-solid fa-chart-column"></i><span>Reports</span>
     </a>
 
     <a th:href="@{/employee/profile}">
-        <i class="fa-solid fa-user"></i>Profile
+        <i class="fa-solid fa-user"></i><span>Profile</span>
     </a>
 
-    <a href="javascript:void(0)" class="disabled-link">
-        <i class="fa-solid fa-gear"></i>Settings
+    <a href="javascript:void(0)" class="disabled-link d-flex align-items-center">
+        <i class="fa-solid fa-gear"></i><span>Settings</span>
         <span class="badge bg-warning ms-auto">Soon</span>
     </a>
 
     <a class="text-danger" th:href="@{/logout}">
-        <i class="fa-solid fa-right-from-bracket"></i>Logout
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
     </a>
 </div>
 
@@ -117,6 +441,7 @@
         </div>
 
         <div class="prms-profile">
+
 <div class="notification-wrapper">
 
 <a href="javascript:void(0)"
@@ -208,6 +533,11 @@ Time
 </div>
 
 </div>
+
+       <!--      <a th:href="@{/employee/notifications}" class="text-dark me-2">
+                <i class="fa-solid fa-bell fs-5 text-muted"></i>
+            </a> -->
+
 
             <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile">
 
@@ -340,35 +670,37 @@ Time
         <div class="col-xl-4 col-lg-12">
             <div class="prms-card text-center">
                 <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
-                     class="rounded-circle shadow mb-3"
+                     class="rounded-circle shadow-sm mb-3"
                      width="140"
-                     height="140">
+                     height="140"
+                     style="border: 4px solid var(--prms-border);">
 
                 <h3 class="fw-bold" th:text="${employee != null ? employee.employeeName : 'Employee'}">Employee</h3>
 
                 <p class="text-muted" th:text="${employee != null ? employee.designation : 'Designation'}">Designation</p>
 
-                <hr>
+                <hr class="my-4" style="border-top: 1px solid var(--prms-border);">
 
                 <div class="text-start">
-                    <p>
-                        <strong>ID :</strong>
-                        <span th:text="${employee != null ? employee.employeeId : '-'}">-</span>
+                    <p class="mb-2">
+                        <strong class="text-muted">ID :</strong>
+                        <span class="float-end fw-bold" th:text="${employee != null ? employee.employeeId : '-'}">-</span>
                     </p>
 
-                    <p>
-                        <strong>Department :</strong>
-                        <span th:text="${employee != null ? employee.department : '-'}">-</span>
+                    <p class="mb-2">
+                        <strong class="text-muted">Department :</strong>
+                        <span class="float-end fw-bold" th:text="${employee != null ? employee.department : '-'}">-</span>
                     </p>
 
-                    <p>
-                        <strong>Experience :</strong>
-                        <span th:text="${employee != null && employee.experience != null ? employee.experience : '-'}">-</span>
-                        Years
+                    <p class="mb-2">
+                        <strong class="text-muted">Experience :</strong>
+                        <span class="float-end fw-bold">
+                            <span th:text="${employee != null && employee.experience != null ? employee.experience : '-'}">-</span> Years
+                        </span>
                     </p>
                 </div>
 
-                <a th:href="@{/employee/profile}" class="btn btn-primary w-100 mt-2">
+                <a th:href="@{/employee/profile}" class="btn btn-primary w-100 mt-4">
                     View Profile
                 </a>
             </div>
@@ -417,7 +749,7 @@ Time
                     <i class="fa-solid fa-chart-column text-primary me-2"></i>Weekly Hours
                 </h5>
 
-                <canvas id="hoursChart"></canvas>
+                <canvas id="hoursChart" style="max-height: 220px;"></canvas>
             </div>
         </div>
 
@@ -434,7 +766,7 @@ Time
                 </div>
 
                 <div th:each="task : ${upcomingTasks}" class="border-start border-primary border-4 ps-3 mb-3">
-                    <h6 th:text="${task.title}">Task</h6>
+                    <h6 class="fw-bold mb-1" th:text="${task.title}">Task</h6>
                     <p class="mb-0 text-muted" th:text="${task.dueDate}">Due Date</p>
                 </div>
             </div>
@@ -450,11 +782,12 @@ Time
                     </a>
                 </div>
 
-                <ul class="list-group">
+                <ul class="list-group list-group-flush">
                     <li class="list-group-item text-center text-muted"
                         th:if="${notifications == null || #lists.isEmpty(notifications)}">
                         No Notifications
                     </li>
+
 
 <li class="list-group-item"
     th:each="n : ${notifications}">
@@ -489,6 +822,12 @@ Time
     </div>
 
 </li>
+
+                    <li class="list-group-item px-0"
+                        th:each="n : ${notifications}"
+                        th:text="${n.message}">
+                    </li>
+
                 </ul>
             </div>
         </div>
@@ -508,7 +847,7 @@ Time
                 </div>
 
                 <div class="table-responsive">
-                    <table class="table table-striped align-middle">
+                    <table class="table table-striped table-hover align-middle">
                         <thead>
                         <tr>
                             <th>Date</th>
@@ -554,14 +893,39 @@ new Chart(document.getElementById('hoursChart'), {
         datasets: [{
             label: 'Hours',
             data: [8, 8.5, 8, 7.5, 6.5],
-            backgroundColor: '#2563eb'
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+            borderSkipped: false
         }]
     },
     options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
             legend: {
                 display: false
+            }
+        },
+        scales: {
+            y: {
+                grid: {
+                    color: '#f1f5f9'
+                },
+                ticks: {
+                    font: {
+                        family: 'Inter'
+                    }
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    font: {
+                        family: 'Inter'
+                    }
+                }
             }
         }
     }
