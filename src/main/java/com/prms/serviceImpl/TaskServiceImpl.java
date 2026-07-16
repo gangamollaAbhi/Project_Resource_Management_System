@@ -11,6 +11,7 @@ import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.service.ITaskService;
 import com.prms.service.IAdminNotificationService;
+import com.prms.service.IEmployeeNotificationService;
 @Service
 public class TaskServiceImpl implements ITaskService {
 
@@ -22,6 +23,9 @@ public class TaskServiceImpl implements ITaskService {
     
     @Autowired
     private IAdminNotificationService adminNotificationService;
+    
+    @Autowired
+    private IEmployeeNotificationService employeeNotificationService;
 
     @Override
     public Task saveTask(Task task) {
@@ -37,6 +41,19 @@ public class TaskServiceImpl implements ITaskService {
                 savedTask.getTaskId(),
                 "/view/tasks"
         );
+        
+        
+        if (savedTask.getEmployeeId() != null) {
+
+            employeeNotificationService.createNotification(
+                    savedTask.getEmployeeId(),
+                    "New Task Assigned",
+                    "You have been assigned the task \"" +
+                            savedTask.getTitle() + "\".",
+                    "TASK",
+                    "/employee/tasks"
+            );
+        }
 
         return savedTask;
     }
@@ -83,6 +100,20 @@ public class TaskServiceImpl implements ITaskService {
                     updatedTask.getTaskId(),
                     "/view/tasks"
             );
+            
+            
+            if (updatedTask.getEmployeeId() != null) {
+
+                employeeNotificationService.createNotification(
+                        updatedTask.getEmployeeId(),
+                        "Task Updated",
+                        "Task \"" +
+                                updatedTask.getTitle() +
+                                "\" has been updated.",
+                        "TASK",
+                        "/employee/tasks"
+                );
+            }
 
             return updatedTask;
         }
@@ -112,6 +143,19 @@ public class TaskServiceImpl implements ITaskService {
                     id,
                     "/view/tasks"
             );
+            
+            if (existing.getEmployeeId() != null) {
+
+                employeeNotificationService.createNotification(
+                        existing.getEmployeeId(),
+                        "Task Removed",
+                        "Task \"" +
+                                taskTitle +
+                                "\" has been removed.",
+                        "TASK",
+                        "/employee/tasks"
+                );
+            }
         }
     }
 
@@ -158,6 +202,21 @@ public class TaskServiceImpl implements ITaskService {
                         updatedTask.getTaskId(),
                         "/view/tasks"
                 );
+                
+                
+                if (updatedTask.getEmployeeId() != null) {
+
+                    employeeNotificationService.createNotification(
+                            updatedTask.getEmployeeId(),
+                            "Task Status Updated",
+                            "Status of task \"" +
+                                    updatedTask.getTitle() +
+                                    "\" changed to " +
+                                    status + ".",
+                            "TASK",
+                            "/employee/tasks"
+                    );
+                }
             }
 
             return updatedTask;

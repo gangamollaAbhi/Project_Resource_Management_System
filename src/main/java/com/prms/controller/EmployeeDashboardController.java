@@ -27,7 +27,7 @@ import com.prms.repository.TaskRepository;
 import com.prms.repository.UserRepository;
 import com.prms.service.ITaskService;
 import com.prms.serviceImpl.TimesheetServiceImpl;
-
+import com.prms.service.IEmployeeNotificationService;
 @Controller
 public class EmployeeDashboardController {
 
@@ -48,6 +48,9 @@ public class EmployeeDashboardController {
 
     @Autowired
     private ITaskService taskService;
+    
+    @Autowired
+    private IEmployeeNotificationService employeeNotificationService;
 
     @GetMapping("/employee/dashboard")
     public String employeeDashboard(Model model) {
@@ -91,7 +94,13 @@ public class EmployeeDashboardController {
         model.addAttribute("weeklyHours", timesheetService.getEmployeeHours(employeeId));
         model.addAttribute("timesheets", timesheetService.getEmployeeTimesheets(employeeId));
         model.addAttribute("upcomingTasks", upcomingTasks);
-        model.addAttribute("notifications", new ArrayList<>());
+        model.addAttribute(
+                "recentNotifications",
+                employeeNotificationService.getRecentNotifications(employeeId));
+
+        model.addAttribute(
+                "unreadCount",
+                employeeNotificationService.getUnreadCount(employeeId));
 
         return "employee-dashboard";
     }
@@ -110,19 +119,7 @@ public class EmployeeDashboardController {
         return "employees/projects";
     }
 
-    @GetMapping("/employee/notifications")
-    public String employeeNotifications(Model model, Principal principal) {
-        Employee employee = employeeRepository.findByEmail(principal.getName()).orElse(null);
 
-        if (employee == null) {
-            return "redirect:/auth/login";
-        }
-
-        model.addAttribute("employee", employee);
-        model.addAttribute("notifications", new ArrayList<>());
-
-        return "employees/notifications";
-    }
 
     @GetMapping("/employee/profile")
     public String employeeProfile(Model model) {

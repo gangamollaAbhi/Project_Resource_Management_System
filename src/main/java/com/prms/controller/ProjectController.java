@@ -1,6 +1,7 @@
 package com.prms.controller;
 
 import java.io.IOException;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -9,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -23,9 +24,11 @@ import com.prms.entity.User;
 import com.prms.enums.Role;
 import com.prms.repository.ProjectMemberRepository;
 import com.prms.repository.TaskRepository;
+import com.prms.repository.EmployeeRepository;
 import com.prms.repository.UserRepository;
 import com.prms.service.IProjectService;
 import com.prms.service.IAdminNotificationService;
+import com.prms.service.IEmployeeNotificationService;
 @Controller
 @RequestMapping("/admin/projects")
 public class ProjectController {
@@ -37,6 +40,14 @@ public class ProjectController {
     private final IAdminNotificationService adminNotificationService;
 
     private static final String UPLOAD_DIR = "uploads";
+    
+    @Autowired
+    private IEmployeeNotificationService employeeNotificationService;
+    
+    @Autowired
+    private EmployeeRepository employeeRepository;
+    
+    
 
     public ProjectController(
             IProjectService projectService,
@@ -51,6 +62,8 @@ public class ProjectController {
         this.taskRepository = taskRepository;
         this.adminNotificationService = adminNotificationService;
     }
+    
+    
 
     @GetMapping
     public String viewProjects(@RequestParam(value = "keyword", required = false) String keyword, Model model) {
@@ -130,10 +143,33 @@ public class ProjectController {
                 User user = userRepository.findById(userId).orElse(null);
 
                 if (user != null && user.getRole() == Role.EMPLOYEE) {
+
                     ProjectMember member = new ProjectMember();
+
                     member.setProject(savedProject);
+
                     member.setUser(user);
+
                     projectMemberRepository.save(member);
+
+                    employeeRepository.findByEmail(user.getEmail())
+                            .ifPresent(employee -> {
+
+                                employeeNotificationService.createNotification(
+
+                                        employee.getEmployeeId(),
+
+                                        "Project Assigned",
+
+                                        "You have been assigned to project \"" +
+                                                savedProject.getProjectName() + "\".",
+
+                                        "PROJECT",
+
+                                        "/employee/projects"
+                                );
+
+                            });
                 }
             }
         }
