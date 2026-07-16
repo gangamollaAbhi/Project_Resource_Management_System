@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRMS | Add Task</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#059669;
+    --primary-dark:#047857;
+    --sidebar:#F8FAFC;
+    --sidebar-hover:#ECFDF5;
+    --bg:#F0FAF4;
+    --card:#FFFFFF;
+    --border:#E2E8F0;
+    --text:#1E293B;
+    --text-dim:#64748B;
+    --text-faint:#94A3B8;
+    --success:#22C55E;
+    --warning:#F59E0B;
+    --danger:#EF4444;
+    --radius:18px;
+}
+*{box-sizing:border-box}
+h1,h2,h3,h4,h5,h6{font-family:'Segoe UI',sans-serif}
+.mono{font-family:'Consolas','JetBrains Mono',monospace}
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',sans-serif;
+    min-height:100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.prms-sidebar{
+    position:fixed;left:0;top:0;width:260px;height:100vh;
+    background:#134E4A;
+    border-right:1px solid rgba(255,255,255,.08);
+    color:white;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(20,184,166,.5) transparent;
+}
+.prms-sidebar::-webkit-scrollbar{width:6px}
+.prms-sidebar::-webkit-scrollbar-track{background:transparent}
+.prms-sidebar::-webkit-scrollbar-thumb{background:rgba(20,184,166,.5);border-radius:8px}
+.prms-sidebar::-webkit-scrollbar-thumb:hover{background:#14B8A6}
+
+.prms-sidebar-header{
+    padding:22px 24px;font-size:20px;font-weight:800;letter-spacing:.5px;
+    background:rgba(0,0,0,.15);border-bottom:1px solid rgba(255,255,255,.08);color:white;display:flex;align-items:center;gap:12px;
+}
+.prms-sidebar-header i{
+    width:38px;height:38px;border-radius:11px;background:#14B8A6;
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:white;
+}
+.prms-sidebar-header .sub{display:block;font-size:10.5px;font-weight:500;letter-spacing:1.5px;color:rgba(255,255,255,.6);margin-top:2px}
+
+.prms-nav{padding:14px 12px;flex:1}
+.prms-nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.45);padding:14px 12px 6px}
+
+.prms-sidebar a{
+    display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+    color:rgba(255,255,255,.75);text-decoration:none;transition:.3s;font-size:14.5px;font-weight:500;
+    border-radius:12px;position:relative;border-left:4px solid transparent;
+}
+.prms-sidebar a i{width:18px;text-align:center;font-size:15px}
+.prms-sidebar a:hover{background:rgba(255,255,255,.08);color:white}
+.prms-sidebar a.active{
+    background:#14B8A6;
+    color:white;border-left:4px solid white;font-weight:600;
+}
+.prms-sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.1)}
+.menu-toggle{display:none}
+
+/* ---------- Main / topbar ---------- */
+.prms-main{margin-left:260px;padding:22px 28px 40px;max-width:1500px}
+.prms-topbar{
+    background:white;border-bottom:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:0 2px 10px rgba(0,0,0,.05);
+    padding:16px 24px;display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:22px;gap:16px;flex-wrap:wrap;
+}
+.prms-topbar h4{margin:0;font-weight:700;font-size:19px;color:var(--text)}
+.prms-topbar .text-muted{color:var(--text-faint)!important}
+
+/* ---------- Hero ---------- */
+.prms-hero{
+    background:linear-gradient(135deg,#34D399,#059669);
+    color:white;border-radius:18px;padding:30px 32px;
+    box-shadow:0 10px 25px rgba(5,150,105,.25);margin-bottom:22px;
+}
+.prms-hero h2,.prms-hero p{color:white}
+.prms-hero p{opacity:.9}
+
+/* ---------- Cards ---------- */
+.prms-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.05);
+    padding:22px;
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary{background:var(--primary);border:none;color:white;font-weight:700;border-radius:11px}
+.btn-primary:hover{background:var(--primary-dark);color:white}
+.btn-outline-secondary{border-radius:11px;border-color:var(--border);color:var(--text-dim)}
+.btn-outline-secondary:hover{background:var(--sidebar-hover);color:var(--text);border-color:var(--primary)}
+.btn-outline-primary{border-radius:9px;border-color:rgba(5,150,105,.35);color:var(--primary)}
+.btn-outline-primary:hover{background:var(--primary);border-color:transparent;color:white}
+
+/* ---------- Form controls ---------- */
+.form-label{font-weight:600;font-size:13.5px;color:var(--text)}
+.required-star{color:var(--danger)}
+.form-control,.form-select{
+    border-radius:11px;min-height:46px;background:white;border:1px solid var(--border);color:var(--text);font-size:14px;
+}
+.form-control::placeholder{color:var(--text-faint)}
+textarea.form-control{min-height:90px;resize:vertical}
+.form-control:focus,.form-select:focus{
+    background:white;border-color:var(--primary);
+    box-shadow:0 0 0 .18rem rgba(5,150,105,.15);color:var(--text);
+}
+.form-select option{background:white;color:var(--text)}
+.form-text{color:var(--text-faint);font-size:12px}
+#documentBox .text-muted{color:var(--text-faint) !important}
+
+/* ---------- Alerts ---------- */
+.alert{border-radius:14px;border:1px solid;font-size:14px}
+.alert-success{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);color:#15803D}
+.alert-danger{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#B91C1C}
+
+/* Page-level scrollbar */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}
+
+@media(max-width:992px){
+  .prms-sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .prms-sidebar.open{transform:translateX(0)}
+  .prms-main{margin-left:0;padding:16px}
+  .menu-toggle{display:flex}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========================= SIDEBAR ========================= -->
+
+<div class="prms-sidebar" id="sidebar">
+
+    <div class="prms-sidebar-header">
+        <i class="fa-solid fa-cubes"></i>
+        <div>PRMS<span class="sub">MANAGER CONSOLE</span></div>
+    </div>
+
+    <div class="prms-nav">
+        <div class="prms-nav-label">Overview</div>
+        <a th:href="@{/manager/dashboard}">
+            <i class="fa-solid fa-chart-line"></i>Dashboard
+        </a>
+        <a th:href="@{/manager/profile}">
+            <i class="bi bi-person-circle"></i>Profile
+        </a>
+
+        <div class="prms-nav-label">Work</div>
+        <a class="active" th:href="@{/manager/tasks/new}">
+            <i class="fa-solid fa-list-check"></i>Add Tasks
+        </a>
+        <a th:href="@{/manager/dashboard#myProjects}">
+            <i class="bi bi-folder"></i>My Projects
+        </a>
+        <a th:href="@{/manager/dashboard#projectTasks}">
+            <i class="bi bi-kanban"></i>Project Tasks
+        </a>
+
+        <div class="prms-nav-label">Team</div>
+        <a th:href="@{/manager/team-members}">
+            <i class="bi bi-people-fill"></i>Team Members
+        </a>
+        <a th:href="@{/manager/timesheet_approval}">
+            <i class="bi bi-clock-history"></i>Timesheets
+        </a>
+
+        <div class="prms-nav-label">Insights</div>
+        <a th:href="@{/manager/reports}">
+            <i class="fas fa-chart-line"></i>Reports
+        </a>
+    </div>
+
+    <div class="prms-sidebar-footer">
+        <a th:href="@{/logout}">
+            <i class="fa-solid fa-right-from-bracket"></i>Logout
+        </a>
+    </div>
+
+</div>
+
+<div class="prms-main">
+
+    <div class="prms-topbar">
+        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:var(--text);border:1px solid var(--border)"><i class="bi bi-list"></i></button>
+
+        <div>
+            <h4 class="mb-0 fw-bold">Add Task</h4>
+            <small class="text-muted">Create and assign a new task on your project</small>
+        </div>
+
+        <a th:href="@{/manager/dashboard}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left-circle me-1"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <div class="prms-hero">
+        <h2 class="mb-2">
+            <i class="bi bi-check2-square me-2"></i>
+            <span th:text="${task.taskId == null ? 'Add New Task' : 'Edit Task'}">Add New Task</span>
+        </h2>
+        <p class="mb-0" th:text="${task.taskId == null ? 'Fill in the details to create a new task for your project.' : 'Update the task information below.'}">
+            Fill in the details to create a new task for your project.
+        </p>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="prms-card" style="max-width:800px;">
+
+        <form th:action="@{/manager/tasks/save}" th:object="${task}" method="post">
+
+            <div class="row g-3">
+
+                <div class="col-12">
+                    <label class="form-label">Task Title <span class="required-star">*</span></label>
+                    <input type="text" class="form-control" th:field="*{title}" placeholder="Enter task title" required>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" th:field="*{description}" rows="3" placeholder="Describe the task in detail..."></textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Project <span class="required-star">*</span></label>
+                    <select class="form-select" name="projectId" id="projectSelect" required>
+                        <option value="">-- Select Project --</option>
+                        <option th:each="project : ${projects}"
+                                th:value="${project.projectId}"
+                                th:text="${project.projectName}"
+                                th:attr="data-document=${project.projectDocument}">
+                        </option>
+                    </select>
+                    <div class="form-text" th:if="${projects == null || projects.isEmpty()}">
+                        You have no projects assigned yet.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Employee <span class="required-star">*</span></label>
+                    <select class="form-select" name="employeeId" id="employeeSelect">
+                        <option value="">-- Select Project First --</option>
+                    </select>
+                    <div class="form-text">
+                        Employees will appear based on selected project members.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Project Document</label>
+
+                    <div id="documentBox">
+                        <span class="text-muted">Select a project to view document</span>
+                    </div>
+
+                    <div class="form-text">
+                        Document is automatically taken from the selected project.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Priority <span class="required-star">*</span></label>
+                    <select class="form-select" th:field="*{priority}" required>
+                        <option value="">-- Select Priority --</option>
+                        <option value="HIGH">High</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="LOW">Low</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Status <span class="required-star">*</span></label>
+                    <select class="form-select" th:field="*{status}" required>
+                        <option value="">-- Select Status --</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="BLOCKED">Blocked</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" class="form-control" th:field="*{startDate}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" class="form-control" th:field="*{dueDate}">
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-save me-1"></i>Save Task
+                </button>
+
+                <a th:href="@{/manager/dashboard}" class="btn btn-outline-secondary px-4">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const projectSelect = document.getElementById("projectSelect");
+    const documentBox = document.getElementById("documentBox");
+    const employeeSelect = document.getElementById("employeeSelect");
+
+    function updateDocumentBox() {
+        const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+        const documentName = selectedOption ? selectedOption.getAttribute("data-document") : null;
+
+        if (documentName && documentName !== "null") {
+            documentBox.innerHTML =
+                '<a href="/uploads/' + documentName + '" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-text me-1"></i>View Project Document</a>';
+        } else {
+            documentBox.innerHTML = '<span class="text-muted">No document uploaded for this project</span>';
+        }
+    }
+
+    function loadProjectEmployees() {
+        const projectId = projectSelect.value;
+
+        employeeSelect.innerHTML = '<option value="">-- Select Employee --</option>';
+
+        if (!projectId) {
+            employeeSelect.innerHTML = '<option value="">-- Select Project First --</option>';
+            return;
+        }
+
+        fetch('/view/tasks/project-members/' + projectId)
+            .then(response => response.json())
+            .then(data => {
+                employeeSelect.innerHTML = '<option value="">-- Select Employee --</option>';
+
+                if (!data || data.length === 0) {
+                    employeeSelect.innerHTML = '<option value="">No employees assigned to this project</option>';
+                    return;
+                }
+
+                data.forEach(employee => {
+                    const option = document.createElement("option");
+                    option.value = employee.id;
+                    option.textContent = employee.name + " - " + employee.role;
+                    employeeSelect.appendChild(option);
+                });
+            })
+            .catch(() => {
+                employeeSelect.innerHTML = '<option value="">Unable to load employees</option>';
+            });
+    }
+
+    projectSelect.addEventListener("change", function () {
+        updateDocumentBox();
+        loadProjectEmployees();
+    });
+</script>
+
+</body>
+</html>

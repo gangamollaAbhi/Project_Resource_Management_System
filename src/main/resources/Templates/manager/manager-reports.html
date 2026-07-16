@@ -15,15 +15,20 @@
 
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       rel="stylesheet">
+<<<<<<< HEAD
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+=======
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 
+<<<<<<< HEAD
 body{
 
 background:#f4f7fc;
@@ -63,21 +68,87 @@ margin-bottom:30px;
 }
 
 .sidebar a{
+=======
+:root{
+    --primary:#059669;
+    --primary-dark:#047857;
+    --sidebar-teal:#134E4A;
+    --sidebar-active:#14B8A6;
+    --bg:#F0FAF4;
+    --card:#FFFFFF;
+    --border:#E2E8F0;
+    --text:#1E293B;
+    --text-dim:#64748B;
+    --text-faint:#94A3B8;
+    --radius:18px;
+}
+
+body{
+
+background:var(--bg);
+
+font-family:'Segoe UI',sans-serif;
+
+color:var(--text);
+
+}
+
+/* ---------- Sidebar (matches Manager Dashboard) ---------- */
+.prms-sidebar{
+    position:fixed;left:0;top:0;width:260px;height:100vh;
+    background:var(--sidebar-teal);
+    border-right:1px solid rgba(255,255,255,.08);
+    color:white;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+    box-shadow:5px 0 18px rgba(0,0,0,.1);
+    scrollbar-width:thin;
+    scrollbar-color:rgba(20,184,166,.5) transparent;
+}
+.prms-sidebar::-webkit-scrollbar{width:6px}
+.prms-sidebar::-webkit-scrollbar-track{background:transparent}
+.prms-sidebar::-webkit-scrollbar-thumb{background:rgba(20,184,166,.5);border-radius:8px}
+.prms-sidebar::-webkit-scrollbar-thumb:hover{background:var(--sidebar-active)}
+
+.prms-sidebar-header{
+    padding:22px 24px;font-size:20px;font-weight:800;letter-spacing:.5px;
+    background:rgba(0,0,0,.15);border-bottom:1px solid rgba(255,255,255,.08);color:white;
+    display:flex;align-items:center;gap:12px;
+}
+.prms-sidebar-header i{
+    width:38px;height:38px;border-radius:11px;background:var(--sidebar-active);
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:white;margin:0;
+}
+.prms-sidebar-header .sub{display:block;font-size:10.5px;font-weight:500;letter-spacing:1.5px;color:rgba(255,255,255,.6);margin-top:2px}
+
+.prms-nav{padding:14px 12px;flex:1}
+.prms-nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.45);padding:14px 12px 6px}
+
+.prms-sidebar a{
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 display:flex;
 
 align-items:center;
 
+<<<<<<< HEAD
 gap:12px;
 
 padding:15px 24px;
 
 color:#cbd5e1;
+=======
+gap:13px;
+
+padding:12px 14px;
+margin:2px 0;
+
+color:rgba(255,255,255,.75);
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 text-decoration:none;
 
 transition:.3s;
 
+<<<<<<< HEAD
 font-size:17px;
 
 }
@@ -92,6 +163,31 @@ color:white;
 padding-left:24px;
 
 }
+=======
+font-size:14.5px;
+font-weight:500;
+border-radius:12px;
+position:relative;
+border-left:4px solid transparent;
+
+}
+
+.prms-sidebar a i{width:18px;text-align:center;font-size:15px}
+
+.prms-sidebar a:hover{
+
+background:rgba(255,255,255,.08);
+
+color:white;
+
+}
+.prms-sidebar a.active{
+    background:var(--sidebar-active);
+    color:white;border-left:4px solid white;font-weight:600;
+}
+.prms-sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.1)}
+.menu-toggle{display:none}
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 .content{
 
@@ -101,6 +197,11 @@ padding:30px;
 
 }
 
+<<<<<<< HEAD
+=======
+.topbar-mobile{display:none}
+
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 .page-title{
 
 font-size:32px;
@@ -113,7 +214,11 @@ margin-bottom:10px;
 
 .sub-title{
 
+<<<<<<< HEAD
 color:gray;
+=======
+color:var(--text-dim);
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 margin-bottom:30px;
 
@@ -121,11 +226,19 @@ margin-bottom:30px;
 
 .report-card{
 
+<<<<<<< HEAD
 border:none;
 
 border-radius:15px;
 
 box-shadow:0 5px 18px rgba(0,0,0,.08);
+=======
+border:1px solid var(--border);
+
+border-radius:15px;
+
+box-shadow:0 5px 18px rgba(0,0,0,.06);
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 transition:.3s;
 
@@ -157,7 +270,11 @@ color:white;
 
 }
 
+<<<<<<< HEAD
 .bg1{background:#2563eb;}
+=======
+.bg1{background:var(--primary);}
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 .bg2{background:#16a34a;}
 .bg3{background:#dc2626;}
 .bg4{background:#ca8a04;}
@@ -182,18 +299,29 @@ font-weight:bold;
 
 .filter-box{
 
+<<<<<<< HEAD
 background:white;
+=======
+background:var(--card);
+
+border:1px solid var(--border);
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 padding:25px;
 
 border-radius:15px;
 
+<<<<<<< HEAD
 box-shadow:0 5px 15px rgba(0,0,0,.08);
+=======
+box-shadow:0 5px 15px rgba(0,0,0,.06);
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 margin-top:35px;
 
 }
 
+<<<<<<< HEAD
 
 .sidebar-header{
 
@@ -219,6 +347,8 @@ margin-right:10px;
 
 }
 
+=======
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 .btn{
 
 border-radius:10px;
@@ -228,12 +358,33 @@ font-weight:600;
 padding:10px 18px;
 
 }
+<<<<<<< HEAD
+=======
+
+.btn-primary{background:var(--primary);border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+.text-primary{color:var(--primary)!important}
+.bg-primary{background:var(--primary)!important}
+
+@media(max-width:992px){
+    .prms-sidebar{transform:translateX(-100%);transition:transform .25s ease}
+    .prms-sidebar.open{transform:translateX(0)}
+    .content{margin-left:0;padding:16px}
+    .menu-toggle{display:flex}
+    .topbar-mobile{
+        display:flex;align-items:center;gap:12px;margin-bottom:16px;
+        background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+        padding:12px 16px;
+    }
+}
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 </style>
 
 </head>
 
 <body>
 
+<<<<<<< HEAD
 <div class="sidebar">
 
 <div class="sidebar-header">
@@ -268,11 +419,69 @@ padding:10px 18px;
 <a th:href="@{/logout}">
     <i class="fa-solid fa-right-from-bracket"></i> Logout
 </a>
+=======
+<!-- ========================= SIDEBAR ========================= -->
+
+<div class="prms-sidebar" id="sidebar">
+
+    <div class="prms-sidebar-header">
+        <i class="fa-solid fa-cubes"></i>
+        <div>PRMS<span class="sub">MANAGER CONSOLE</span></div>
+    </div>
+
+    <div class="prms-nav">
+        <div class="prms-nav-label">Overview</div>
+        <a th:href="@{/manager/dashboard}">
+            <i class="fa-solid fa-chart-line"></i>Dashboard
+        </a>
+        <a th:href="@{/manager/profile}">
+            <i class="bi bi-person-circle"></i>Profile
+        </a>
+
+        <div class="prms-nav-label">Work</div>
+        <a th:href="@{/manager/tasks/new}">
+            <i class="fa-solid fa-list-check"></i>Add Tasks
+        </a>
+        <a th:href="@{/manager/dashboard}">
+            <i class="bi bi-folder"></i>My Projects
+        </a>
+        <a th:href="@{/manager/dashboard}">
+            <i class="bi bi-kanban"></i>Project Tasks
+        </a>
+
+        <div class="prms-nav-label">Team</div>
+        <a th:href="@{/manager/team-members}">
+            <i class="bi bi-people-fill"></i>Team Members
+        </a>
+        <a th:href="@{/manager/timesheet_approval}">
+            <i class="bi bi-clock-history"></i>Timesheets
+        </a>
+
+        <div class="prms-nav-label">Insights</div>
+        <a class="active" th:href="@{/manager/reports}">
+            <i class="fas fa-chart-line"></i>Reports
+        </a>
+    </div>
+
+    <div class="prms-sidebar-footer">
+        <a th:href="@{/logout}">
+            <i class="fa-solid fa-right-from-bracket"></i>Logout
+        </a>
+    </div>
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 </div>
 
 <div class="content">
 
+<<<<<<< HEAD
+=======
+    <div class="topbar-mobile">
+        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:var(--text);border:1px solid var(--border)"><i class="bi bi-list"></i></button>
+        <strong>Reports</strong>
+    </div>
+
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 <div class="d-flex justify-content-between align-items-center">
 
 <div>
@@ -1206,7 +1415,11 @@ blocked
 backgroundColor:[
 "#198754",
 "#ffc107",
+<<<<<<< HEAD
 "#0d6efd",
+=======
+"#059669",
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 "#dc3545"
 ]
 
@@ -1250,7 +1463,11 @@ blocked
 backgroundColor:[
 "#198754",
 "#ffc107",
+<<<<<<< HEAD
 "#0d6efd",
+=======
+"#059669",
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 "#dc3545"
 ]
 
@@ -1302,7 +1519,11 @@ completion,
 ],
 
 backgroundColor:[
+<<<<<<< HEAD
 "#198754",
+=======
+"#059669",
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 "#dee2e6"
 ]
 
@@ -1348,9 +1569,15 @@ completion
 
 ],
 
+<<<<<<< HEAD
 borderColor:"#0d6efd",
 
 backgroundColor:"rgba(13,110,253,.2)",
+=======
+borderColor:"#059669",
+
+backgroundColor:"rgba(5,150,105,.2)",
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 fill:true,
 
@@ -1425,7 +1652,14 @@ console.log("Reports Updated");
 },60000);
 
 </script>
+<<<<<<< HEAD
 </body>
 
 </html>
 
+=======
+</div>
+</body>
+
+</html>
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35

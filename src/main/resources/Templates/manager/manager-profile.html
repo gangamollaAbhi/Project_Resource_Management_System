@@ -13,63 +13,90 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
 <style>
-
+:root{
+    --primary:#059669;
+    --primary-dark:#047857;
+    --sidebar-teal:#134E4A;
+    --sidebar-active:#14B8A6;
+    --bg:#F0FAF4;
+    --card:#FFFFFF;
+    --border:#E2E8F0;
+    --text:#1E293B;
+    --text-dim:#64748B;
+    --text-faint:#94A3B8;
+    --success:#22C55E;
+    --warning:#F59E0B;
+    --danger:#EF4444;
+    --radius:18px;
+}
 *{
+    box-sizing:border-box;
     font-family:'Segoe UI',sans-serif;
 }
-
 body{
-    background:#f4f7fc;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
 }
 
-.sidebar{
-    position:fixed;
-    left:0;
-    top:0;
-    width:260px;
-    height:100vh;
-    background:linear-gradient(180deg,#0f172a,#1e293b);
+/* ---------- Sidebar (matches Manager Dashboard) ---------- */
+.prms-sidebar{
+    position:fixed;left:0;top:0;width:260px;height:100vh;
+    background:var(--sidebar-teal);
+    border-right:1px solid rgba(255,255,255,.08);
+    color:white;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(20,184,166,.5) transparent;
 }
+.prms-sidebar::-webkit-scrollbar{width:6px}
+.prms-sidebar::-webkit-scrollbar-track{background:transparent}
+.prms-sidebar::-webkit-scrollbar-thumb{background:rgba(20,184,166,.5);border-radius:8px}
+.prms-sidebar::-webkit-scrollbar-thumb:hover{background:var(--sidebar-active)}
 
-.sidebar-header{
-    padding:25px;
-    color:#fff;
-    font-size:28px;
-    font-weight:bold;
-    border-bottom:1px solid rgba(255,255,255,.1);
+.prms-sidebar-header{
+    padding:22px 24px;font-size:20px;font-weight:800;letter-spacing:.5px;
+    background:rgba(0,0,0,.15);border-bottom:1px solid rgba(255,255,255,.08);color:white;
+    display:flex;align-items:center;gap:12px;
 }
+.prms-sidebar-header i{
+    width:38px;height:38px;border-radius:11px;background:var(--sidebar-active);
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:white;
+}
+.prms-sidebar-header .sub{display:block;font-size:10.5px;font-weight:500;letter-spacing:1.5px;color:rgba(255,255,255,.6);margin-top:2px}
 
-.sidebar a{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:15px 24px;
-    text-decoration:none;
-    color:#cbd5e1;
-    transition:.3s;
-}
+.prms-nav{padding:14px 12px;flex:1}
+.prms-nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.45);padding:14px 12px 6px}
 
-.sidebar a:hover,
-.sidebar a.active{
-    background:#2563eb;
-    color:#fff;
+.prms-sidebar a{
+    display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+    color:rgba(255,255,255,.75);text-decoration:none;transition:.3s;font-size:14.5px;font-weight:500;
+    border-radius:12px;position:relative;border-left:4px solid transparent;
 }
+.prms-sidebar a i{width:18px;text-align:center;font-size:15px}
+.prms-sidebar a:hover{background:rgba(255,255,255,.08);color:white}
+.prms-sidebar a.active{
+    background:var(--sidebar-active);
+    color:white;border-left:4px solid white;font-weight:600;
+}
+.prms-sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.1)}
+.menu-toggle{display:none}
 
-.main-content{
-    margin-left:260px;
-    padding:30px;
-}
+/* ---------- Main ---------- */
+.main-content{margin-left:260px;padding:30px;max-width:1200px}
+
+.topbar-mobile{display:none}
 
 .profile-card{
-    background:#fff;
-    border:none;
+    background:var(--card);
+    border:1px solid var(--border);
     border-radius:20px;
-    box-shadow:0 8px 25px rgba(0,0,0,.08);
+    box-shadow:0 8px 25px rgba(0,0,0,.06);
     overflow:hidden;
 }
 
 .profile-header{
-    background:linear-gradient(135deg,#2563eb,#60a5fa);
+    background:linear-gradient(135deg,#34D399,#059669);
     color:white;
     padding:40px;
     text-align:center;
@@ -88,14 +115,15 @@ body{
 }
 
 .info-box{
-    background:#f8f9fa;
+    background:#F0FAF4;
+    border:1px solid var(--border);
     border-radius:15px;
     padding:18px;
     margin-bottom:20px;
 }
 
 .info-title{
-    color:#6c757d;
+    color:var(--text-faint);
     font-size:13px;
     margin-bottom:5px;
 }
@@ -103,216 +131,181 @@ body{
 .info-value{
     font-size:18px;
     font-weight:600;
-    color:#212529;
+    color:var(--text);
 }
 
 .back-btn{
     border-radius:30px;
     padding:10px 25px;
+    background:var(--primary);
+    border:none;
+}
+.back-btn:hover{
+    background:var(--primary-dark);
 }
 
+.bg-success{
+    background:var(--success)!important;
+}
+
+@media(max-width:992px){
+    .prms-sidebar{transform:translateX(-100%);transition:transform .25s ease}
+    .prms-sidebar.open{transform:translateX(0)}
+    .main-content{margin-left:0;padding:16px}
+    .menu-toggle{display:flex}
+    .topbar-mobile{
+        display:flex;align-items:center;gap:12px;margin-bottom:16px;
+        background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+        padding:12px 16px;
+    }
+}
 </style>
 
 </head>
 
 <body>
 
-	<div class="sidebar">
+	<!-- ========================= SIDEBAR ========================= -->
 
-	    <div class="sidebar-header">
-	        <i class="fa-solid fa-cubes"></i> PRMS
+	<div class="prms-sidebar" id="sidebar">
+
+	    <div class="prms-sidebar-header">
+	        <i class="fa-solid fa-cubes"></i>
+	        <div>PRMS<span class="sub">MANAGER CONSOLE</span></div>
 	    </div>
 
-	    <a th:href="@{/manager/dashboard}">
-	        <i class="fa-solid fa-chart-line"></i>
-	        Dashboard
-	    </a>
-		
-		<a class="active" th:href="@{/manager/profile}">
-			        <i class="bi bi-person-circle"></i>
-			        Profile
-			    </a>
+	    <div class="prms-nav">
+	        <div class="prms-nav-label">Overview</div>
+	        <a th:href="@{/manager/dashboard}">
+	            <i class="fa-solid fa-chart-line"></i>Dashboard
+	        </a>
+	        <a class="active" th:href="@{/manager/profile}">
+	            <i class="bi bi-person-circle"></i>Profile
+	        </a>
 
-	    <a th:href="@{/view/tasks}">
-	        <i class="fa-solid fa-list-check"></i>
-	        Tasks
-	    </a>
+	        <div class="prms-nav-label">Work</div>
+	        <a th:href="@{/manager/tasks/new}">
+	            <i class="fa-solid fa-list-check"></i>Add Tasks
+	        </a>
+	        <a th:href="@{/manager/dashboard}">
+	            <i class="bi bi-folder"></i>My Projects
+	        </a>
+	        <a th:href="@{/manager/dashboard}">
+	            <i class="bi bi-kanban"></i>Project Tasks
+	        </a>
 
-	    <a href="javascript:void(0)">
-	        <i class="bi bi-folder"></i>
-	        My Projects
-	    </a>
+	        <div class="prms-nav-label">Team</div>
+	        <a th:href="@{/manager/team-members}">
+	            <i class="bi bi-people-fill"></i>Team Members
+	        </a>
+	        <a th:href="@{/manager/timesheet_approval}">
+	            <i class="bi bi-clock-history"></i>Timesheets
+	        </a>
 
-	    <a th:href="@{/manager/team-members}">
-	        <i class="bi bi-people-fill"></i>
-	        Team Members
-	    </a>
+	        <div class="prms-nav-label">Insights</div>
+	        <a th:href="@{/manager/reports}">
+	            <i class="fas fa-chart-line"></i>Reports
+	        </a>
+	    </div>
 
-	    <a th:href="@{/manager/timesheet_approval}">
-	        <i class="bi bi-clock-history"></i>
-	        Timesheets
-	    </a>
-
-	    <a th:href="@{/logout}">
-	        <i class="fa-solid fa-right-from-bracket"></i>
-	        Logout
-	    </a>
+	    <div class="prms-sidebar-footer">
+	        <a th:href="@{/logout}">
+	            <i class="fa-solid fa-right-from-bracket"></i>Logout
+	        </a>
+	    </div>
 
 	</div>
 
 <div class="main-content">
 
-<div class="card profile-card">
+    <div class="topbar-mobile">
+        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:var(--text);border:1px solid var(--border)"><i class="bi bi-list"></i></button>
+        <strong>Manager Profile</strong>
+    </div>
 
-<div class="profile-header">
+    <div class="card profile-card">
 
-<img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+        <div class="profile-header">
 
-<h2 th:text="${manager.fullName}">
-Manager Name
-</h2>
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
 
-<p class="mb-0">
-Project Manager
-</p>
+            <h2 th:text="${manager.fullName}">
+                Manager Name
+            </h2>
 
-</div>
+            <p class="mb-0">
+                Project Manager
+            </p>
 
-<div class="profile-body">
+        </div>
 
-<div class="row">
+        <div class="profile-body">
 
-<div class="col-md-6">
+            <div class="row">
 
-<div class="info-box">
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Manager ID</div>
+                        <div class="info-value" th:text="${manager.id}"></div>
+                    </div>
+                </div>
 
-<div class="info-title">
-Manager ID
-</div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Username</div>
+                        <div class="info-value" th:text="${manager.username}"></div>
+                    </div>
+                </div>
 
-<div class="info-value"
-     th:text="${manager.id}">
-</div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Full Name</div>
+                        <div class="info-value" th:text="${manager.fullName}"></div>
+                    </div>
+                </div>
 
-</div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Email</div>
+                        <div class="info-value" th:text="${manager.email}"></div>
+                    </div>
+                </div>
 
-</div>
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Phone Number</div>
+                        <div class="info-value" th:text="${manager.phone}"></div>
+                    </div>
+                </div>
 
-<div class="col-md-6">
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Role</div>
+                        <div class="info-value" th:text="${manager.role}"></div>
+                    </div>
+                </div>
 
-<div class="info-box">
+                <div class="col-md-6">
+                    <div class="info-box">
+                        <div class="info-title">Account Status</div>
+                        <div class="info-value">
+                            <span class="badge bg-success" th:text="${manager.status}"></span>
+                        </div>
+                    </div>
+                </div>
 
-<div class="info-title">
-Username
-</div>
+            </div>
 
-<div class="info-value"
-     th:text="${manager.username}">
-</div>
+            <div class="mt-4">
+                <a th:href="@{/manager/dashboard}" class="btn btn-primary back-btn">
+                    <i class="bi bi-arrow-left-circle"></i>
+                    Back to Dashboard
+                </a>
+            </div>
 
-</div>
+        </div>
 
-</div>
-
-<div class="col-md-6">
-
-<div class="info-box">
-
-<div class="info-title">
-Full Name
-</div>
-
-<div class="info-value"
-     th:text="${manager.fullName}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="info-box">
-
-<div class="info-title">
-Email
-</div>
-
-<div class="info-value"
-     th:text="${manager.email}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="info-box">
-
-<div class="info-title">
-Phone Number
-</div>
-
-<div class="info-value"
-     th:text="${manager.phone}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="info-box">
-
-<div class="info-title">
-Role
-</div>
-
-<div class="info-value"
-     th:text="${manager.role}">
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-6">
-
-<div class="info-box">
-
-<div class="info-title">
-Account Status
-</div>
-
-<div class="info-value">
-<span class="badge bg-success"
-      th:text="${manager.status}">
-</span>
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="mt-4">
-
-<a th:href="@{/manager/dashboard}"
-   class="btn btn-primary back-btn">
-
-<i class="bi bi-arrow-left-circle"></i>
-Back to Dashboard
-
-</a>
-
-</div>
-
-</div>
-
-</div>
+    </div>
 
 </div>
 

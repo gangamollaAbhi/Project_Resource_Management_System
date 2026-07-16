@@ -194,6 +194,7 @@ body{
 .table tbody td{border-bottom:1px solid var(--border-soft);padding:14px 12px;font-size:13.8px}
 .table tbody tr{transition:.15s ease}
 .table-hover tbody tr:hover{background:rgba(34,211,238,.05)}
+<<<<<<< HEAD
 .table-responsive{border-radius:14px;overflow:hidden;border:1px solid var(--border-soft)}
 
 .avatar-chip{
@@ -224,6 +225,71 @@ footer{color:var(--text-faint);font-size:12.5px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
 
+=======
+.table-responsive{
+  border-radius:14px;
+  border:1px solid var(--border-soft);
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.table-responsive table{min-width:1100px}
+
+/* Firefox */
+.table-responsive{
+  scrollbar-width:thin;
+  scrollbar-color:var(--accent-1) rgba(255,255,255,.04);
+}
+
+/* Webkit (Chrome/Edge/Safari) — visible bottom scrollbar */
+.table-responsive::-webkit-scrollbar{
+  height:11px;
+  width:11px;
+}
+.table-responsive::-webkit-scrollbar-track{
+  background:rgba(255,255,255,.04);
+  border-radius:0 0 14px 14px;
+}
+.table-responsive::-webkit-scrollbar-thumb{
+  background:var(--accent-grad);
+  border-radius:8px;
+  border:2px solid transparent;
+  background-clip:padding-box;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(135deg,#67e8f9,#818cf8);
+  background-clip:padding-box;
+}
+
+.avatar-chip{
+  width:42px;height:42px;border-radius:11px;background:var(--accent-grad);color:#04121c;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
+}
+
+.badge{font-weight:600;letter-spacing:.2px}
+.badge-dept{background:rgba(34,211,238,.15);color:#67e8f9;border:1px solid rgba(34,211,238,.25)}
+.badge-role{background:rgba(99,102,241,.18);color:#a5b4fc;border:1px solid rgba(99,102,241,.28)}
+.badge-active{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.badge-inactive{background:rgba(251,113,133,.15);color:#fda4af;border:1px solid rgba(251,113,133,.3)}
+
+.action-btn{min-width:38px;border-radius:9px!important;border:1px solid transparent}
+.btn-group .btn{margin-right:2px}
+.btn-success.action-btn{background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.25)}
+.btn-success.action-btn:hover{background:#34d399;color:#04121c}
+.btn-warning.action-btn{background:rgba(251,191,36,.15);color:#fcd34d;border-color:rgba(251,191,36,.25)}
+.btn-warning.action-btn:hover{background:#fbbf24;color:#04121c}
+.btn-danger.action-btn{background:rgba(251,113,133,.15);color:#fda4af;border-color:rgba(251,113,133,.25)}
+.btn-danger.action-btn:hover{background:#fb7185;color:#04121c}
+.btn-dark.action-btn{background:rgba(148,163,184,.12);color:var(--text-dim);border-color:var(--border)}
+.btn-dark.action-btn:hover{background:#475569;color:#fff}
+
+footer{color:var(--text-faint);font-size:12.5px}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:8px}
+
+>>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 @media(max-width:992px){
   .sidebar{transform:translateX(-100%);transition:transform .25s ease}
   .sidebar.open{transform:translateX(0)}

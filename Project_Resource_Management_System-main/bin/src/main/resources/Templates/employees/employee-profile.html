@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Employee Profile | PRMS</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+
+body{
+    background:#f4f6f9;
+    font-family:'Segoe UI',sans-serif;
+}
+
+.top-navbar{
+    background:linear-gradient(90deg,#001f54,#003b8e);
+    color:white;
+    padding:15px 30px;
+}
+
+.profile-container{
+    padding:30px;
+}
+
+.main-card{
+    border:none;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+.profile-side-panel{
+    background:linear-gradient(135deg,#0d6efd,#3b82f6);
+    min-height:800px;
+    color:white;
+    text-align:center;
+    padding:50px 30px;
+    position:relative;
+    overflow:hidden;
+}
+
+.profile-side-panel::before{
+    content:'';
+    position:absolute;
+    width:500px;
+    height:500px;
+    background:rgba(255,255,255,.08);
+    border-radius:50%;
+    left:-180px;
+    bottom:-180px;
+}
+
+.profile-side-panel::after{
+    content:'';
+    position:absolute;
+    width:350px;
+    height:350px;
+    background:rgba(255,255,255,.05);
+    border-radius:50%;
+    right:-100px;
+    top:-100px;
+}
+
+.avatar-circle{
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    overflow:hidden;
+    margin:auto;
+    border:10px solid rgba(255,255,255,.9);
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+    position:relative;
+    z-index:2;
+}
+
+.profile-avatar{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.employee-name{
+    font-size:42px;
+    font-weight:700;
+    margin-top:25px;
+    position:relative;
+    z-index:2;
+}
+
+.employee-designation{
+    font-size:24px;
+    opacity:.95;
+    position:relative;
+    z-index:2;
+}
+
+.status-badge{
+    margin-top:25px;
+    display:inline-block;
+    background:#22c55e;
+    color:white;
+    padding:12px 30px;
+    border-radius:50px;
+    font-weight:700;
+    font-size:18px;
+    position:relative;
+    z-index:2;
+}
+
+.section-title{
+    font-size:32px;
+    font-weight:700;
+    color:#13255a;
+    margin-bottom:30px;
+}
+
+.section-title i{
+    color:#0d6efd;
+}
+
+.info-card{
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    padding:25px;
+    transition:.3s;
+    height:100%;
+}
+
+.info-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.icon-box{
+    width:75px;
+    height:75px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+}
+
+.icon-blue{
+    background:#e7f0ff;
+    color:#0d6efd;
+}
+
+.icon-purple{
+    background:#f1e8ff;
+    color:#7c3aed;
+}
+
+.icon-green{
+    background:#e8fff0;
+    color:#22c55e;
+}
+
+.icon-orange{
+    background:#fff3e6;
+    color:#f59e0b;
+}
+
+.icon-red{
+    background:#ffeaea;
+    color:#ef4444;
+}
+
+.icon-teal{
+    background:#e9fff8;
+    color:#10b981;
+}
+
+.info-label{
+    color:#64748b;
+    font-size:18px;
+}
+
+.info-value{
+    color:#13255a;
+    font-size:32px;
+    font-weight:700;
+}
+
+.info-small{
+    color:#13255a;
+    font-size:18px;
+    font-weight:600;
+}
+
+.back-btn{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:12px 25px;
+    text-decoration:none;
+}
+
+.back-btn:hover{
+    background:#0b5ed7;
+    color:white;
+}
+
+.notice-box{
+    background:#eef4ff;
+    border:1px solid #d9e5ff;
+    border-radius:15px;
+    padding:20px;
+    margin-top:30px;
+    color:#4b5d85;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="top-navbar d-flex justify-content-between align-items-center">
+
+    <h3 class="mb-0">
+        <i class="bi bi-boxes"></i>
+        PRMS Employee Portal
+    </h3>
+
+    <a th:href="@{/logout}" class="btn btn-danger">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+    </a>
+
+</div>
+
+<div class="profile-container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-0">My Profile</h2>
+            <small class="text-muted">
+                Employee Dashboard > My Profile
+            </small>
+        </div>
+
+        <a th:href="@{/employee/dashboard}"
+           class="back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <div class="card main-card">
+
+        <div class="row g-0">
+
+            <div class="col-lg-4">
+
+                <div class="profile-side-panel">
+
+                    <div class="avatar-circle">
+
+                        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                             class="profile-avatar"
+                             alt="Profile">
+
+                    </div>
+
+                    <div class="employee-name"
+                         th:text="${employee.employeeName}">
+                        Employee Name
+                    </div>
+
+                    <div class="employee-designation"
+                         th:text="${employee.designation}">
+                        Designation
+                    </div>
+
+                    <div th:if="${employee.status=='ACTIVE'}"
+                         class="status-badge">
+                        ACTIVE
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-8 p-4">
+
+                <h3 class="section-title">
+                    <i class="bi bi-people-fill"></i>
+                    Professional Information
+                </h3>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-blue">
+                                    <i class="bi bi-person-badge"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Employee ID</div>
+                                    <div class="info-value"
+                                         th:text="${employee.employeeId}">
+                                        1
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-purple">
+                                    <i class="bi bi-building"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Department</div>
+                                    <div class="info-small"
+                                         th:text="${employee.department}">
+                                        IT
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-green">
+                                    <i class="bi bi-briefcase"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Designation</div>
+                                    <div class="info-small"
+                                         th:text="${employee.designation}">
+                                        Developer
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-orange">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Joining Date</div>
+                                    <div class="info-small"
+                                         th:text="${employee.joiningDate}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-blue">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Experience</div>
+                                    <div class="info-small"
+                                         th:text="${employee.experience + ' Years'}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-red">
+                                    <i class="bi bi-person-check"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Status</div>
+
+                                    <span class="badge bg-success fs-6"
+                                          th:text="${employee.status}">
+                                        ACTIVE
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <h3 class="section-title mt-5">
+                    <i class="bi bi-envelope-fill"></i>
+                    Contact Information
+                </h3>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-blue">
+                                    <i class="bi bi-envelope"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Email Address</div>
+                                    <div class="info-small"
+                                         th:text="${employee.email}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="info-card">
+
+                            <div class="d-flex align-items-center">
+
+                                <div class="icon-box icon-teal">
+                                    <i class="bi bi-telephone"></i>
+                                </div>
+
+                                <div class="ms-3">
+                                    <div class="info-label">Phone Number</div>
+                                    <div class="info-small"
+                                         th:text="${employee.phone}">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="notice-box">
+
+                    <i class="bi bi-info-circle-fill me-2"></i>
+
+                    This is your personal profile. For any updates,
+                    please contact the administrator.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

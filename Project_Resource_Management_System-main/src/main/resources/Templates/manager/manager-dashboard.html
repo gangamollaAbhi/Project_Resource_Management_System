@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRMS | Manager Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#059669;
+    --primary-dark:#047857;
+    --sidebar:#F8FAFC;
+    --sidebar-hover:#ECFDF5;
+    --bg:#F0FAF4;
+    --card:#FFFFFF;
+    --border:#E2E8F0;
+    --text:#1E293B;
+    --text-dim:#64748B;
+    --text-faint:#94A3B8;
+    --success:#22C55E;
+    --warning:#F59E0B;
+    --danger:#EF4444;
+    --radius:18px;
+}
+*{box-sizing:border-box}
+h1,h2,h3,h4,h5,h6{font-family:'Segoe UI',sans-serif}
+.mono{font-family:'Consolas','JetBrains Mono',monospace}
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',sans-serif;
+    min-height:100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.prms-sidebar{
+    position:fixed;left:0;top:0;width:260px;height:100vh;
+    background:#134E4A;
+    border-right:1px solid rgba(255,255,255,.08);
+    color:white;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(20,184,166,.5) transparent;
+}
+.prms-sidebar::-webkit-scrollbar{width:6px}
+.prms-sidebar::-webkit-scrollbar-track{background:transparent}
+.prms-sidebar::-webkit-scrollbar-thumb{background:rgba(20,184,166,.5);border-radius:8px}
+.prms-sidebar::-webkit-scrollbar-thumb:hover{background:#14B8A6}
+
+.prms-sidebar-header{
+    padding:22px 24px;font-size:20px;font-weight:800;letter-spacing:.5px;
+    background:rgba(0,0,0,.15);border-bottom:1px solid rgba(255,255,255,.08);color:white;display:flex;align-items:center;gap:12px;
+}
+.prms-sidebar-header i{
+    width:38px;height:38px;border-radius:11px;background:#14B8A6;
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:white;
+}
+.prms-sidebar-header .sub{display:block;font-size:10.5px;font-weight:500;letter-spacing:1.5px;color:rgba(255,255,255,.6);margin-top:2px}
+
+.prms-nav{padding:14px 12px;flex:1}
+.prms-nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.45);padding:14px 12px 6px}
+
+.prms-sidebar a{
+    display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+    color:rgba(255,255,255,.75);text-decoration:none;transition:.3s;font-size:14.5px;font-weight:500;
+    border-radius:12px;position:relative;border-left:4px solid transparent;
+}
+.prms-sidebar a i{width:18px;text-align:center;font-size:15px}
+.prms-sidebar a:hover{background:rgba(255,255,255,.08);color:white}
+.prms-sidebar a.active{
+    background:#14B8A6;
+    color:white;border-left:4px solid white;font-weight:600;
+}
+.prms-sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.1)}
+.menu-toggle{display:none}
+
+/* ---------- Main / topbar ---------- */
+.prms-main{margin-left:260px;padding:22px 28px 40px;max-width:1500px}
+.prms-topbar{
+    background:white;border-bottom:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:0 2px 10px rgba(0,0,0,.05);
+    padding:16px 24px;display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:22px;gap:16px;flex-wrap:wrap;
+}
+.prms-topbar h4{margin:0;font-weight:700;font-size:19px;color:var(--text)}
+.prms-topbar .text-muted{color:var(--text-faint)!important}
+
+.live-pill{
+    display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.6px;
+    color:#15803D;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);
+    padding:5px 12px;border-radius:20px;text-transform:uppercase;margin-bottom:6px;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}
+    70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}
+    100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}
+}
+.live-clock{font-family:'Consolas','JetBrains Mono',monospace;font-size:13px;color:var(--text-dim)}
+
+.prms-profile{display:flex;align-items:center;gap:12px}
+.prms-profile img{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);object-fit:cover}
+.role-tag{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+    color:var(--primary);background:rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.25);
+    padding:1px 8px;border-radius:8px;margin-top:2px;
+}
+
+/* ---------- Hero ---------- */
+.prms-hero{
+    background:linear-gradient(135deg,#34D399,#059669);
+    color:white;border-radius:18px;padding:30px 32px;
+    box-shadow:0 10px 25px rgba(5,150,105,.25);margin-bottom:22px;
+}
+.prms-hero h2,.prms-hero p{color:white}
+.prms-hero p{opacity:.9}
+
+/* ---------- Stat cards ---------- */
+.prms-stat-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.05);
+    padding:20px;transition:.3s;
+}
+.prms-stat-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.prms-stat-card small{color:var(--text-faint);font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.prms-stat-card h2{font-family:'Consolas','JetBrains Mono',monospace;font-size:27px;margin:6px 0 0;font-weight:700;color:var(--text)}
+.prms-stat-card i{
+    width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;
+}
+.stat-icon-violet{background:rgba(5,150,105,.1);color:var(--primary)}
+.stat-icon-emerald{background:rgba(34,197,94,.12);color:var(--success)}
+.stat-icon-amber{background:rgba(245,158,11,.12);color:var(--warning)}
+.stat-icon-blue{background:rgba(5,150,105,.1);color:#34D399}
+
+/* ---------- Cards ---------- */
+.prms-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.05);
+    padding:22px;transition:.3s;
+}
+.prms-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+
+/* ---------- Buttons ---------- */
+.btn-primary{background:var(--primary);border:none;color:white;font-weight:700;border-radius:11px}
+.btn-primary:hover{background:var(--primary-dark);color:white}
+
+/* ---------- Progress ---------- */
+.progress{height:10px;border-radius:10px;background:#E2E8F0;overflow:hidden;min-width:100px}
+.progress-bar{background:linear-gradient(90deg,#34D399,#059669);font-size:9.5px;font-weight:700;color:white}
+
+/* ---------- Table ---------- */
+.table{color:var(--text);vertical-align:middle;margin-bottom:0}
+.table thead{background:#ECFDF5}
+.table thead th{
+    color:#047857;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;
+    border-bottom:1px solid var(--border);padding:14px 10px;white-space:nowrap;
+}
+.table tbody td{border-bottom:1px solid var(--border);padding:14px 10px;font-size:13.5px;white-space:nowrap}
+.table-hover tbody tr:hover{background:#F8FAFC}
+.text-muted{color:var(--text-faint)!important}
+
+/* ---------- Table horizontal scroll wrapper ---------- */
+.table-responsive{
+  border-radius:14px;
+  border:1px solid var(--border-soft);
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+}
+.table-responsive table{min-width:560px}
+.table-responsive{
+  scrollbar-width:thin;
+  scrollbar-color:var(--primary) #E2E8F0;
+}
+.table-responsive::-webkit-scrollbar{height:11px;width:11px}
+.table-responsive::-webkit-scrollbar-track{background:#E2E8F0;border-radius:0 0 14px 14px}
+.table-responsive::-webkit-scrollbar-thumb{
+  background:linear-gradient(135deg,#34D399,#059669);border-radius:8px;border:2px solid transparent;background-clip:padding-box;
+}
+.table-responsive::-webkit-scrollbar-thumb:hover{
+  background:var(--primary-dark);background-clip:padding-box;
+}
+
+/* ---------- Status badges (dynamic) ---------- */
+.badge{font-weight:600;letter-spacing:.2px;border:1px solid transparent;padding:6px 12px;border-radius:8px}
+.badge-PENDING{background-color:#F1F5F9;color:#475569;border-color:var(--border)}
+.badge-IN_PROGRESS{background-color:rgba(5,150,105,.1);color:var(--primary);border-color:rgba(5,150,105,.25)}
+.badge-COMPLETED{background-color:rgba(34,197,94,.12);color:#15803D;border-color:rgba(34,197,94,.3)}
+.badge-BLOCKED{background-color:rgba(239,68,68,.1);color:#B91C1C;border-color:rgba(239,68,68,.3)}
+.badge-PLANNED{background-color:rgba(245,158,11,.12);color:#B45309;border-color:rgba(245,158,11,.3)}
+.bg-success{background:var(--success)!important}
+.bg-warning{background:var(--warning)!important}
+.bg-danger{background:var(--danger)!important}
+
+/* Page-level scrollbar */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px}
+
+@media(max-width:992px){
+  .prms-sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .prms-sidebar.open{transform:translateX(0)}
+  .prms-main{margin-left:0;padding:16px}
+  .menu-toggle{display:flex}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ========================= SIDEBAR ========================= -->
+
+<div class="prms-sidebar" id="sidebar">
+
+    <div class="prms-sidebar-header">
+        <i class="fa-solid fa-cubes"></i>
+        <div>PRMS<span class="sub">MANAGER CONSOLE</span></div>
+    </div>
+
+    <div class="prms-nav">
+        <div class="prms-nav-label">Overview</div>
+        <a class="active" th:href="@{/manager/dashboard}">
+            <i class="fa-solid fa-chart-line"></i>Dashboard
+        </a>
+        <a th:href="@{/manager/profile}">
+            <i class="bi bi-person-circle"></i>Profile
+        </a>
+
+        <div class="prms-nav-label">Work</div>
+        <a th:href="@{/manager/tasks/new}">
+            <i class="fa-solid fa-list-check"></i>Add Tasks
+        </a>
+        <a href="#myProjects">
+            <i class="bi bi-folder"></i>My Projects
+        </a>
+        <a href="#projectTasks">
+            <i class="bi bi-kanban"></i>Project Tasks
+        </a>
+
+        <div class="prms-nav-label">Team</div>
+        <a th:href="@{/manager/team-members}">
+            <i class="bi bi-people-fill"></i>Team Members
+        </a>
+        <a th:href="@{/manager/timesheet_approval}">
+            <i class="bi bi-clock-history"></i>Timesheets
+        </a>
+
+        <div class="prms-nav-label">Insights</div>
+        <a th:href="@{/manager/reports}">
+            <i class="fas fa-chart-line"></i>Reports
+        </a>
+    </div>
+
+    <div class="prms-sidebar-footer">
+        <a th:href="@{/logout}">
+            <i class="fa-solid fa-right-from-bracket"></i>Logout
+        </a>
+    </div>
+
+</div>
+
+<div class="prms-main">
+
+    <div class="prms-topbar">
+        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:var(--text);border:1px solid var(--border)"><i class="bi bi-list"></i></button>
+
+        <div>
+            <span class="live-pill"><span class="live-dot"></span>Live</span>
+            <h4 class="mb-0 fw-bold">Project Manager Dashboard</h4>
+            <small class="text-muted" id="liveClock">—</small>
+        </div>
+
+        <div class="prms-profile">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+            <div>
+                <strong th:text="${manager.fullName != null ? manager.fullName : manager.username}">Manager</strong><br>
+                <span class="role-tag">Project Manager</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="prms-hero">
+        <h2 class="mb-2">
+            <i class="bi bi-speedometer2 me-2"></i>Welcome Project Manager
+        </h2>
+        <p class="mb-0">Monitor assigned projects, team tasks, progress, and pending work in real time.</p>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small>My Projects</small>
+                        <h2 th:text="${totalProjects}">0</h2>
+                    </div>
+                    <i class="bi bi-folder-fill stat-icon-violet"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small>Active Projects</small>
+                        <h2 style="color:#c4b5fd" th:text="${activeProjects}">0</h2>
+                    </div>
+                    <i class="bi bi-play-circle-fill stat-icon-blue"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small>Pending Tasks</small>
+                        <h2 style="color:#fcd34d" th:text="${pendingTasks}">0</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split stat-icon-amber"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="prms-stat-card">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small>Completed Tasks</small>
+                        <h2 style="color:#6ee7b7" th:text="${completedTasks}">0</h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill stat-icon-emerald"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-6" id="myProjects">
+            <div class="prms-card">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-folder-fill me-2" style="color:var(--primary)"></i>My Projects
+                </h5>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>End Date</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="project : ${myProjects}">
+                            <td class="fw-semibold" th:text="${project.projectName}">Project</td>
+                            <td>
+                                <span class="badge px-3 py-2"
+                                      th:classappend="'badge-' + ${project.status}"
+                                      th:text="${project.status}">Status</span>
+                            </td>
+                            <td style="min-width:130px">
+                                <div class="progress">
+                                    <div class="progress-bar"
+                                         th:style="'width:' + ${project.progress != null ? project.progress : 0} + '%'"
+                                         th:text="${project.progress != null ? project.progress + '%' : '0%'}">
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${project.endDate != null ? project.endDate : '-'}">-</td>
+                        </tr>
+
+                        <tr th:if="${myProjects == null || myProjects.isEmpty()}">
+                            <td colspan="4" class="text-center text-muted py-4">No projects assigned.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-6" id="projectTasks">
+            <div class="prms-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-list-task me-2" style="color:var(--primary)"></i>Project Tasks
+                    </h5>
+
+                    <a th:href="@{/manager/tasks/new}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Add Task
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Project</th>
+                            <th>Employee ID</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="task : ${myTasks}">
+                            <td class="fw-semibold" th:text="${task.title}">Task</td>
+                            <td th:text="${task.project != null ? task.project.projectName : '-'}">Project</td>
+                            <td class="mono" th:text="${task.employeeId != null ? task.employeeId : '-'}">-</td>
+                            <td>
+                                <span class="badge px-3 py-2"
+                                      th:classappend="'badge-' + ${task.status}"
+                                      th:text="${task.status}">
+                                    Status
+                                </span>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${myTasks == null || myTasks.isEmpty()}">
+                            <td colspan="4" class="text-center text-muted py-4">No tasks found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function updateLiveClock(){
+    var el = document.getElementById('liveClock');
+    if(!el) return;
+    var now = new Date();
+    var opts = { weekday:'short', year:'numeric', month:'short', day:'numeric',
+                 hour:'2-digit', minute:'2-digit', second:'2-digit' };
+    el.textContent = now.toLocaleString(undefined, opts);
+}
+updateLiveClock();
+setInterval(updateLiveClock, 1000);
+</script>
+
+</body>
+</html>

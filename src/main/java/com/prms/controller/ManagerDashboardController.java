@@ -7,8 +7,13 @@ import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.prms.entity.Project;
 import com.prms.entity.Task;
 import com.prms.entity.User;
 import com.prms.repository.EmployeeRepository;
@@ -69,8 +74,63 @@ public class ManagerDashboardController {
 
         return "manager/manager-dashboard";
     }
-    
-    
+
+
+    @GetMapping("/manager/tasks/new")
+    public String showManagerAddTaskForm(Model model, Principal principal) {
+
+        User manager = userRepository.findByEmailOrUsername(principal.getName(), principal.getName())
+                .orElse(null);
+
+        if (manager == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("task", new Task());
+        model.addAttribute("projects", projectRepository.findByManagerId(manager.getId()));
+
+        return "manager/task-form";
+    }
+
+    @PostMapping("/manager/tasks/save")
+    public String saveManagerTask(@ModelAttribute Task task,
+                                  @RequestParam(value = "projectId", required = false) Long projectId,
+                                  RedirectAttributes redirectAttributes,
+                                  Principal principal) {
+
+        User manager = userRepository.findByEmailOrUsername(principal.getName(), principal.getName())
+                .orElse(null);
+
+        if (manager == null) {
+            return "redirect:/login";
+        }
+
+        if (projectId == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Please select a project.");
+            return "redirect:/manager/tasks/new";
+        }
+
+        Project project = projectRepository.findById(projectId).orElse(null);
+
+        if (project == null || project.getManagerId() == null || !project.getManagerId().equals(manager.getId())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "You are not allowed to assign tasks for this project.");
+            return "redirect:/manager/dashboard";
+        }
+
+        if (task.getEmployeeId() == null || employeeRepository.findById(task.getEmployeeId()).isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Please select a valid employee.");
+            return "redirect:/manager/tasks/new";
+        }
+
+        task.setProject(project);
+        task.setProjectDocument(project.getProjectDocument());
+
+        taskRepository.save(task);
+
+        redirectAttributes.addFlashAttribute("successMessage", "Task created successfully!");
+        return "redirect:/manager/dashboard";
+    }
+
 
     @GetMapping("/manager/timesheet_approval")
     public String timesheetApproval(Model model) {

@@ -1,6 +1,7 @@
 package com.prms.config;
 
 import com.prms.service.CustomUserDetailsService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -30,7 +31,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(customUserDetailsService);
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(customUserDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
     }
@@ -39,49 +41,70 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable())
 
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/",
-                                "/auth/login",
-                                "/auth/register",
-                                "/auth/forgot-password",
-                                "/auth/reset-password",
-                                "/login",
-                                "/css/**",
-                                "/js/**",
-                                "/images/**",
-                                "/webjars/**",
-                                "/uploads/**"
-                        ).permitAll()
+            .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/manager/**").hasRole("PROJECT_MANAGER")
-                        .requestMatchers("/employee/**").hasRole("EMPLOYEE")
-                        .requestMatchers("/view/tasks/**").hasAnyRole("ADMIN", "PROJECT_MANAGER", "EMPLOYEE")
-                        .requestMatchers("/api/**").authenticated()
+                .requestMatchers(
+                    "/",
+                    "/auth/login",
+                    "/auth/register",
+                    "/auth/forgot-password",
+                    "/auth/reset-password",
+                    "/login",
+                    "/css/**",
+                    "/js/**",
+                    "/images/**",
+                    "/webjars/**",
+                    "/uploads/**"
+                ).permitAll()
 
-                        .anyRequest().authenticated()
-                )
+                .requestMatchers("/admin/**")
+                .hasRole("ADMIN")
 
-                .formLogin(form -> form
-                        .loginPage("/auth/login")
-                        .loginProcessingUrl("/login")
-                        .successHandler(successHandler)
-                        .failureUrl("/auth/login?error")
-                        .permitAll()
-                )
+                .requestMatchers("/manager/**")
+                .hasRole("PROJECT_MANAGER")
 
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/auth/login?logout")
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
-                        .permitAll()
-                )
+                .requestMatchers("/employee/**")
+                .hasRole("EMPLOYEE")
 
-                .rememberMe(Customizer.withDefaults());
+                .requestMatchers("/view/tasks/**")
+                .hasAnyRole("ADMIN", "PROJECT_MANAGER", "EMPLOYEE")
+
+                .requestMatchers("/api/**")
+                .authenticated()
+
+                .anyRequest()
+                .authenticated()
+            )
+
+            .formLogin(form -> form
+
+                .loginPage("/auth/login")
+
+                .loginProcessingUrl("/login")
+
+                .successHandler(successHandler)
+
+                .failureUrl("/auth/login?error")
+
+                .permitAll()
+            )
+
+            .logout(logout -> logout
+
+                .logoutUrl("/logout")
+
+                .logoutSuccessUrl("/auth/login?logout")
+
+                .invalidateHttpSession(true)
+
+                .deleteCookies("JSESSIONID")
+
+                .permitAll()
+            )
+
+            .rememberMe(Customizer.withDefaults());
 
         return http.build();
     }

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRMS | Project Form</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#060b18;
+  --surface:rgba(17,25,45,.62);
+  --surface-solid:#101a30;
+  --field-bg:rgba(255,255,255,.03);
+  --border:rgba(148,163,184,.12);
+  --border-soft:rgba(148,163,184,.07);
+  --accent-1:#22d3ee;
+  --accent-2:#6366f1;
+  --accent-grad:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+  --success:#34d399;
+  --warning:#fbbf24;
+  --danger:#fb7185;
+  --info:#38bdf8;
+  --info-soft:rgba(56,189,248,.15);
+  --grey:#8a95bd;
+  --grey-soft:rgba(148,163,184,.12);
+  --text:#e7ecfb;
+  --text-dim:#8a95bd;
+  --text-faint:#5a6690;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  background:
+    radial-gradient(circle at 15% 0%, rgba(99,102,241,.18), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(34,211,238,.12), transparent 45%),
+    var(--bg);
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  margin:0;
+  min-height:100vh;
+}
+h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
+
+/* ---------- Sidebar ---------- */
+.sidebar{
+  position:fixed;left:0;top:0;width:264px;height:100vh;
+  background:linear-gradient(180deg,#0b1120,#0a0f1e 55%,#080c18);
+  border-right:1px solid var(--border-soft);
+  color:#fff;z-index:1000;display:flex;flex-direction:column;
+}
+.sidebar-header{
+  padding:26px 24px;font-size:22px;font-weight:800;letter-spacing:.5px;
+  border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:12px;
+}
+.sidebar-header .mark{
+  width:38px;height:38px;border-radius:11px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;font-size:17px;color:#04121c;
+  box-shadow:0 0 22px rgba(34,211,238,.45);
+}
+.sidebar-header .sub{display:block;font-size:11px;font-weight:500;letter-spacing:1.5px;color:var(--text-faint);margin-top:1px}
+.nav-group{padding:18px 14px;flex:1;overflow-y:auto}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-faint);padding:8px 12px 6px}
+.sidebar a{
+  display:flex;align-items:center;gap:13px;padding:12px 14px;margin:2px 0;
+  color:var(--text-dim);text-decoration:none;border-radius:12px;font-size:14.5px;font-weight:500;
+  position:relative;transition:.2s ease;
+}
+.sidebar a i{width:18px;text-align:center;font-size:15px}
+.sidebar a:hover{background:rgba(148,163,184,.08);color:#fff}
+.sidebar a.active{
+  background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(99,102,241,.10));
+  color:#fff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.25);
+}
+.sidebar a.active::before{
+  content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
+  background:var(--accent-grad);
+}
+.sidebar a.disabled{opacity:.45;cursor:not-allowed}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border-soft)}
+.menu-toggle{display:none}
+
+/* ---------- Main ---------- */
+.main{margin-left:264px;padding:22px 28px 40px;max-width:1100px}
+
+.topbar{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(16px);
+  padding:14px 22px;display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:22px;gap:16px;flex-wrap:wrap;
+}
+.topbar h4{margin:0;font-weight:700;font-size:19px}
+.topbar .path{font-size:12px;color:var(--text-faint);font-weight:500}
+.admin-chip{display:flex;align-items:center;gap:10px}
+.admin-chip .avatar{
+  width:38px;height:38px;border-radius:10px;background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#04121c;font-size:14px;
+}
+.admin-chip .name{font-size:13.5px;font-weight:600;line-height:1.1}
+.admin-chip .role{font-size:11px;color:var(--text-faint)}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#0e1730,#0a1128 60%,#0c1730);
+  border:1px solid var(--border);
+  border-radius:var(--radius);padding:28px 32px;margin-bottom:22px;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 15%, rgba(34,211,238,.16), transparent 55%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  position:relative;z-index:1;
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:2px;color:var(--accent-1);
+  text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.hero h2{position:relative;z-index:1;font-size:25px;font-weight:800;margin:0 0 8px}
+.hero p{position:relative;z-index:1;color:var(--text-dim);margin:0;font-size:14.5px}
+
+/* ---------- Panel / form card ---------- */
+.panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  backdrop-filter:blur(16px);overflow:hidden;margin-bottom:22px;
+}
+.panel-header{
+  padding:20px 26px;border-bottom:1px solid var(--border-soft);
+  display:flex;align-items:center;gap:12px;
+}
+.panel-header h4{margin:0;font-size:16.5px;font-weight:700}
+.panel-header .icon-chip{
+  width:38px;height:38px;border-radius:11px;background:rgba(34,211,238,.15);color:#67e8f9;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.panel-body{padding:28px 26px}
+
+.section-title{
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--accent-1);margin:8px 0 16px;display:flex;align-items:center;gap:10px;
+}
+.section-title:first-of-type{margin-top:0}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+label{font-weight:600;margin-bottom:7px;font-size:13.5px;color:var(--text);display:block}
+.required-star{color:var(--danger)}
+.form-control,.form-select{
+  border-radius:11px;min-height:48px;
+  background:var(--field-bg);border:1px solid var(--border);color:var(--text);
+  font-family:'Inter',sans-serif;font-size:14px;
+}
+.form-control::placeholder{color:var(--text-faint)}
+textarea.form-control{min-height:96px;resize:vertical}
+.form-control:focus,.form-select:focus{
+  background:rgba(255,255,255,.045);
+  border-color:var(--accent-1);
+  box-shadow:0 0 0 .18rem rgba(34,211,238,.18);
+  color:var(--text);
+}
+.form-select option{background:var(--surface-solid);color:var(--text)}
+input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
+
+/* File upload */
+.file-drop{
+  position:relative;border:1.5px dashed rgba(34,211,238,.35);border-radius:14px;
+  padding:20px;background:rgba(34,211,238,.05);
+  display:flex;align-items:center;gap:14px;transition:.2s ease;
+}
+.file-drop:hover{border-color:var(--accent-1);background:rgba(34,211,238,.09)}
+.file-drop i{font-size:24px;color:var(--accent-1)}
+.file-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-drop-text strong{font-size:14px;display:block;color:var(--text)}
+.file-drop-text span{font-size:12px;color:var(--text-faint)}
+
+.current-doc{
+  margin-top:12px;display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--info-soft);border:1px solid rgba(56,189,248,.25);border-radius:10px;font-size:13.5px;
+}
+.current-doc a{color:var(--info);font-weight:600;text-decoration:none}
+.current-doc a:hover{text-decoration:underline}
+.current-doc i{color:var(--info)}
+
+/* Members checklist */
+.member-box{
+  border:1px solid var(--border);border-radius:14px;padding:8px;
+  max-height:250px;overflow-y:auto;background:var(--field-bg);
+}
+.member-box::-webkit-scrollbar{width:8px}
+.member-box::-webkit-scrollbar-thumb{background:rgba(148,163,184,.25);border-radius:10px}
+
+.member-item{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
+  transition:.15s ease;cursor:pointer;
+}
+.member-item:hover{background:rgba(255,255,255,.04)}
+.member-item input[type=checkbox]{
+  width:17px;height:17px;accent-color:var(--accent-1);cursor:pointer;flex-shrink:0;
+}
+.member-item label{font-size:14px;color:var(--text);cursor:pointer;flex:1;margin:0;font-weight:500}
+.empty-note{padding:16px;text-align:center;color:var(--text-faint);font-size:13.5px}
+
+/* Status select coloring */
+.status-select option[value="PLANNED"]{color:var(--info)}
+.status-select option[value="IN_PROGRESS"]{color:var(--warning)}
+.status-select option[value="COMPLETED"]{color:var(--success)}
+.status-select option[value="ON_HOLD"]{color:var(--grey)}
+.status-select option[value="CANCELLED"]{color:var(--danger)}
+
+/* Progress */
+.progress-wrap{display:flex;align-items:center;gap:12px}
+.progress-wrap input[type=number]{width:90px;flex:none}
+.progress-bar-track{
+  flex:1;height:9px;border-radius:20px;background:var(--grey-soft);overflow:hidden;
+  border:1px solid var(--border);
+}
+.progress-bar-fill{
+  height:100%;border-radius:20px;background:var(--accent-grad);
+  transition:width .3s ease;width:0%;
+}
+
+/* Buttons */
+.btn-primary-glow{
+  background:var(--accent-grad);border:none;color:#04121c;font-weight:700;
+  border-radius:11px;padding:11px 22px;transition:.2s ease;
+}
+.btn-primary-glow:hover{box-shadow:0 10px 24px rgba(34,211,238,.35);color:#04121c;transform:translateY(-2px)}
+.btn-ghost{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);color:var(--text-dim);
+  border-radius:11px;padding:11px 22px;transition:.2s ease;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.06);color:#fff}
+
+footer{margin-top:26px;text-align:center;color:var(--text-faint);font-size:12.5px}
+
+/* Toast */
+.toast-box{position:fixed;top:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{
+  background:var(--surface-solid);border:1px solid var(--border);border-left:3px solid var(--success);
+  border-radius:10px;padding:14px 18px;box-shadow:0 12px 30px rgba(0,0,0,.4);font-size:13.5px;
+  display:flex;align-items:center;gap:10px;min-width:240px;color:var(--text);
+  animation:slideIn .35s ease both;
+}
+.toast i{color:var(--success);font-size:16px}
+.toast.error{border-left-color:var(--danger)}
+.toast.error i{color:var(--danger)}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:16px}
+  .menu-toggle{display:flex}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-box" id="toastBox"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="mark"><i class="fa-solid fa-cubes"></i></div>
+    <div>PRMS<span class="sub">MISSION CONTROL</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Overview</div>
+    <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+
+    <div class="nav-label">Manage</div>
+    <a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>
+    <a class="active" th:href="@{/admin/projects}"><i class="bi bi-folder"></i>Projects</a>
+    <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
+
+    <div class="nav-label">Insights</div>
+    <a th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line-fill"></i>Reports</a>
+    <a href="javascript:void(0)" class="disabled"><i class="bi bi-gear"></i>Settings<span class="badge bg-warning text-dark ms-auto" style="font-size:10px">Soon</span></a>
+  </div>
+  <div class="sidebar-footer">
+    <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="topbar">
+    <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:#fff;border:1px solid var(--border-soft)"><i class="bi bi-list"></i></button>
+    <div>
+      <h4>Project Form</h4>
+      <div class="path">PRMS / Projects / Form</div>
+    </div>
+    <div class="admin-chip">
+      <div class="avatar">A</div>
+      <div>
+        <div class="name">Administrator</div>
+        <div class="role">Full access</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow"><i class="bi bi-folder-plus"></i> PROJECT RECORD</div>
+    <h2>Project Details</h2>
+    <p>Create or update project details, assign a manager, assign members, and upload project documents.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="icon-chip"><i class="bi bi-diagram-3-fill"></i></div>
+      <h4>Project Information</h4>
+    </div>
+
+    <div class="panel-body">
+
+      <form th:action="@{/admin/projects/save}" th:object="${project}" method="post" enctype="multipart/form-data" id="projectForm">
+
+        <input type="hidden" th:field="*{projectId}">
+
+        <div class="section-title"><i class="bi bi-card-text"></i>Basic Info</div>
+
+        <div class="row">
+          <div class="col-12 mb-3">
+            <label>Project Name <span class="required-star">*</span></label>
+            <input type="text" class="form-control" th:field="*{projectName}" placeholder="e.g. Warehouse Automation Rollout" required>
+          </div>
+
+          <div class="col-12 mb-3">
+            <label>Description</label>
+            <textarea class="form-control" th:field="*{description}" rows="4" placeholder="Brief summary of scope and goals"></textarea>
+          </div>
+
+          <div class="col-12 mb-3">
+            <label>Project Document</label>
+            <div class="file-drop">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <div class="file-drop-text">
+                <strong id="fileName">Click or drop a file to upload</strong>
+                <span>PDF, DOC, XLS, PPT, or image — up to your server's limit</span>
+              </div>
+              <input type="file" name="projectFile" accept=".pdf,.doc,.docx,.xlsx,.xls,.ppt,.pptx,.png,.jpg,.jpeg" onchange="handleFileSelect(this)">
+            </div>
+
+            <div class="current-doc" th:if="${project.projectDocument != null}">
+              <i class="bi bi-paperclip"></i>
+              <span>Current Document:</span>
+              <a th:href="@{'/uploads/' + ${project.projectDocument}}" target="_blank" th:text="${project.projectDocument}"></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title"><i class="bi bi-calendar-range"></i>Timeline &amp; Budget</div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Start Date</label>
+            <input type="date" class="form-control" th:field="*{startDate}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>End Date</label>
+            <input type="date" class="form-control" th:field="*{endDate}">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Budget</label>
+            <input type="number" step="0.01" class="form-control" th:field="*{budget}" placeholder="0.00">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Project Manager</label>
+            <select class="form-select" th:field="*{managerId}">
+              <option value="">-- Select Project Manager --</option>
+              <option th:each="manager : ${projectManagers}"
+                      th:value="${manager.id}"
+                      th:text="${manager.fullName != null ? manager.fullName + ' - ' + manager.role : manager.username + ' - ' + manager.role}">
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title"><i class="bi bi-people"></i>Team</div>
+
+        <div class="row">
+          <div class="col-12 mb-3">
+            <label>Assign Project Members</label>
+
+            <div class="member-box">
+
+              <div class="member-item" th:each="employee : ${employees}">
+
+                <input type="checkbox"
+                       name="memberIds"
+                       th:id="'member' + ${employee.id}"
+                       th:value="${employee.id}"
+                       th:checked="${selectedMemberIds != null && selectedMemberIds.contains(employee.id)}">
+
+                <label th:for="'member' + ${employee.id}"
+                       th:text="${employee.fullName != null ? employee.fullName + ' - ' + employee.role : employee.username + ' - ' + employee.role}">
+                </label>
+
+              </div>
+
+              <div th:if="${employees == null || employees.isEmpty()}" class="empty-note">
+                No employees available.
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title"><i class="bi bi-graph-up-arrow"></i>Status</div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Status</label>
+            <select class="form-select status-select" th:field="*{status}" id="statusSelect">
+              <option value="PLANNED">PLANNED</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="ON_HOLD">ON_HOLD</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Progress %</label>
+            <div class="progress-wrap">
+              <input type="number" min="0" max="100" class="form-control" th:field="*{progress}" id="progressInput" oninput="syncProgress(this.value)">
+              <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-3 mt-4">
+          <a th:href="@{/admin/projects}" class="btn btn-ghost">
+            <i class="bi bi-arrow-left"></i> Cancel
+          </a>
+
+          <button type="submit" class="btn btn-primary-glow">
+            <i class="bi bi-check-circle-fill"></i> Save Project
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <footer>
+    © 2026 PRMS | Project Resource Management System | Spring Boot &amp; Bootstrap
+  </footer>
+
+</div>
+
+<script>
+function handleFileSelect(input){
+  const label = document.getElementById('fileName');
+  if(input.files && input.files.length > 0){
+    label.textContent = input.files[0].name;
+    showToast('File attached: ' + input.files[0].name, 'success');
+  }
+}
+
+function syncProgress(value){
+  const v = Math.max(0, Math.min(100, Number(value) || 0));
+  document.getElementById('progressFill').style.width = v + '%';
+}
+
+function showToast(message, type){
+  const box = document.getElementById('toastBox');
+  const toast = document.createElement('div');
+  toast.className = 'toast' + (type === 'error' ? ' error' : '');
+  const icon = type === 'error' ? 'bi-x-circle' : 'bi-check-circle';
+  toast.innerHTML = '<i class="bi ' + icon + '"></i><span>' + message + '</span>';
+  box.appendChild(toast);
+  setTimeout(() => {
+    toast.style.animation = 'slideIn .3s ease reverse';
+    setTimeout(() => toast.remove(), 300);
+  }, 3200);
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  syncProgress(document.getElementById('progressInput').value);
+
+  document.getElementById('projectForm').addEventListener('submit', function(e){
+    const nameInput = this.querySelector('input[name="projectName"]');
+    if(!nameInput.value.trim()){
+      e.preventDefault();
+      showToast('Project Name is required', 'error');
+      nameInput.focus();
+    }
+  });
+});
+</script>
+
+</body>
+</html>
