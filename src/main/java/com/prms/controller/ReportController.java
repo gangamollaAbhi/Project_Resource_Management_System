@@ -7,10 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.prms.dto.TaskReportView;
 import com.prms.dto.ProjectProgressDTO;
+import com.prms.dto.TaskReportView;
 import com.prms.dto.TimesheetReportDTO;
 import com.prms.entity.Employee;
 import com.prms.entity.Project;
@@ -36,23 +35,44 @@ public class ReportController {
     @Autowired
     private TimesheetRepository timesheetRepository;
 
-    @GetMapping({"/admin/reports", "/employee/reports"})
-    public String reports(Model model) {
-    	
+    // ===========================
+    // Admin Reports
+    // ===========================
+    @GetMapping("/admin/reports")
+    public String adminReports(Model model) {
+
+        loadReportData(model);
+
+        return "admin_reports";
+    }
+
+    // ===========================
+    // Employee Reports
+    // ===========================
+    @GetMapping("/employee/reports")
+    public String employeeReports(Model model) {
+
+        loadReportData(model);
+
+        return "reports";
+    }
+
+    // ===========================
+    // Common Report Data
+    // ===========================
+    private void loadReportData(Model model) {
+
         // Projects dropdown
-        model.addAttribute("projects",
-                projectRepository.findAll());
+        model.addAttribute("projects", projectRepository.findAll());
 
         // ===============================
         // Timesheet Report
         // ===============================
-
         List<TimesheetReportDTO> reports = new ArrayList<>();
 
         for (Timesheet t : timesheetRepository.findAll()) {
 
-            TimesheetReportDTO dto =
-                    new TimesheetReportDTO();
+            TimesheetReportDTO dto = new TimesheetReportDTO();
 
             dto.setEmployeeName(
                     t.getEmployee() != null
@@ -85,14 +105,11 @@ public class ReportController {
         // ===============================
         // Task Report
         // ===============================
-
-        List<TaskReportView> taskViews =
-                new ArrayList<>();
+        List<TaskReportView> taskViews = new ArrayList<>();
 
         for (Task task : taskRepository.findAll()) {
 
-            TaskReportView view =
-                    new TaskReportView();
+            TaskReportView view = new TaskReportView();
 
             view.setTitle(task.getTitle());
 
@@ -126,17 +143,13 @@ public class ReportController {
         // ===============================
         // Project Progress Report
         // ===============================
-
-        List<ProjectProgressDTO> projectProgress =
-                new ArrayList<>();
+        List<ProjectProgressDTO> projectProgress = new ArrayList<>();
 
         for (Project project : projectRepository.findAll()) {
 
-            ProjectProgressDTO dto =
-                    new ProjectProgressDTO();
+            ProjectProgressDTO dto = new ProjectProgressDTO();
 
-            dto.setProjectName(
-                    project.getProjectName());
+            dto.setProjectName(project.getProjectName());
 
             Employee manager = null;
 
@@ -151,29 +164,21 @@ public class ReportController {
                             ? manager.getEmployeeName()
                             : "N/A");
 
-            long completed =
-                    taskRepository.findAll()
-                            .stream()
-                            .filter(t ->
-                                    t.getProject() != null
-                                            && t.getProject()
-                                                    .getProjectId()
-                                                    .equals(project.getProjectId())
-                                            && "COMPLETED"
-                                                    .equalsIgnoreCase(t.getStatus()))
-                            .count();
+            long completed = taskRepository.findAll()
+                    .stream()
+                    .filter(t ->
+                            t.getProject() != null
+                                    && t.getProject().getProjectId().equals(project.getProjectId())
+                                    && "COMPLETED".equalsIgnoreCase(t.getStatus()))
+                    .count();
 
-            long pending =
-                    taskRepository.findAll()
-                            .stream()
-                            .filter(t ->
-                                    t.getProject() != null
-                                            && t.getProject()
-                                                    .getProjectId()
-                                                    .equals(project.getProjectId())
-                                            && !"COMPLETED"
-                                                    .equalsIgnoreCase(t.getStatus()))
-                            .count();
+            long pending = taskRepository.findAll()
+                    .stream()
+                    .filter(t ->
+                            t.getProject() != null
+                                    && t.getProject().getProjectId().equals(project.getProjectId())
+                                    && !"COMPLETED".equalsIgnoreCase(t.getStatus()))
+                    .count();
 
             dto.setCompletedTasks(completed);
             dto.setPendingTasks(pending);
@@ -188,18 +193,17 @@ public class ReportController {
             projectProgress.add(dto);
         }
 
-        model.addAttribute("projectProgress",
-                projectProgress);
-        
+        model.addAttribute("projectProgress", projectProgress);
+
+        // Dashboard Counts
         model.addAttribute("totalEmployees", employeeRepository.count());
         model.addAttribute("totalProjects", projectRepository.count());
         model.addAttribute("totalTasks", taskRepository.count());
         model.addAttribute("totalTimesheets", timesheetRepository.count());
 
+        // Lists
         model.addAttribute("employees", employeeRepository.findAll());
         model.addAttribute("projects", projectRepository.findAll());
         model.addAttribute("timesheets", timesheetRepository.findAll());
-
-        return "reports";
     }
 }

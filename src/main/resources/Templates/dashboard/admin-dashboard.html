@@ -451,8 +451,13 @@ h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
     <a th:href="@{/view/tasks}"><i class="fa-solid fa-list-check"></i>Tasks</a>
 
     <div class="nav-label">Insights</div>
-    <a th:href="@{/admin/reports}"><i class="bi bi-bar-chart-line-fill"></i>Reports</a>
-    <a href="javascript:void(0)" class="disabled"><i class="bi bi-gear"></i>Settings<span class="badge bg-warning text-dark ms-auto" style="font-size:10px">Soon</span></a>
+   
+	
+	<a th:href="@{/admin/reports}">
+	    <i class="bi bi-bar-chart-line-fill"></i> Reports
+	</a>
+	 
+	  <a href="javascript:void(0)" class="disabled"><i class="bi bi-gear"></i>Settings<span class="badge bg-warning text-dark ms-auto" style="font-size:10px">Soon</span></a>
   </div>
   <div class="sidebar-footer">
     <a th:href="@{/logout}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
