@@ -47,22 +47,34 @@
             font-family: "Segoe UI", sans-serif;
         }
 
-        /* Sidebar */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
 
         .prms-sidebar {
             position: fixed;
-            top: 0;
             left: 0;
-            width: 280px;
+            top: 0;
+            width: 260px;
             height: 100vh;
-            display: flex;
-            flex-direction: column;
-            background: var(--sidebar);
+            background: #134E4A;
+            border-right: 1px solid rgba(255, 255, 255, .08);
             color: white;
             overflow-y: auto;
             z-index: 1000;
+            display: flex;
+            flex-direction: column;
             scrollbar-width: thin;
-            scrollbar-color: rgba(20, 184, 166, .6) transparent;
+            scrollbar-color: rgba(20, 184, 166, .5) transparent;
         }
 
         .prms-sidebar::-webkit-scrollbar {
@@ -74,59 +86,63 @@
         }
 
         .prms-sidebar::-webkit-scrollbar-thumb {
-            background: rgba(20, 184, 166, .6);
+            background: rgba(20, 184, 166, .5);
             border-radius: 8px;
         }
 
+        .prms-sidebar::-webkit-scrollbar-thumb:hover {
+            background: #14B8A6;
+        }
+
         .prms-sidebar-header {
-            min-height: 96px;
-            padding: 22px 26px;
+            padding: 22px 24px;
             display: flex;
             align-items: center;
-            gap: 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, .09);
-            background: rgba(0, 0, 0, .12);
+            gap: 12px;
+            background: rgba(0, 0, 0, .15);
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
         }
 
         .prms-logo-icon {
-            width: 44px;
-            height: 44px;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: #14B8A6;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
-            background: var(--sidebar-accent);
-            font-size: 18px;
+            font-size: 16px;
             color: white;
+            flex-shrink: 0;
         }
 
         .prms-brand {
-            font-size: 23px;
+            font-size: 20px;
             font-weight: 800;
-            line-height: 1;
-            letter-spacing: .4px;
+            line-height: normal;
+            letter-spacing: .5px;
         }
 
         .prms-brand-subtitle {
             display: block;
-            margin-top: 7px;
-            color: rgba(255, 255, 255, .65);
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 1.6px;
+            margin-top: 2px;
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, .6);
         }
 
         .prms-nav {
+            padding: 14px 12px;
             flex: 1;
-            padding: 18px 13px;
         }
 
         .prms-nav-label {
-            padding: 15px 13px 7px;
-            color: rgba(255, 255, 255, .5);
-            font-size: 11px;
+            padding: 14px 12px 6px;
+            color: rgba(255, 255, 255, .45);
+            font-size: 10.5px;
             text-transform: uppercase;
-            letter-spacing: 1.6px;
+            letter-spacing: 1.5px;
         }
 
         .prms-sidebar a {
@@ -134,21 +150,21 @@
             display: flex;
             align-items: center;
             gap: 13px;
-            margin: 3px 0;
-            padding: 13px 16px;
+            padding: 12px 14px;
+            margin: 2px 0;
             border-left: 4px solid transparent;
-            border-radius: 13px;
-            color: rgba(255, 255, 255, .78);
+            border-radius: 12px;
+            color: rgba(255, 255, 255, .75);
             text-decoration: none;
-            font-size: 15px;
-            font-weight: 600;
-            transition: .2s;
+            font-size: 14.5px;
+            font-weight: 500;
+            transition: .3s;
         }
 
         .prms-sidebar a i {
-            width: 19px;
+            width: 18px;
             text-align: center;
-            font-size: 16px;
+            font-size: 15px;
         }
 
         .prms-sidebar a:hover {
@@ -157,9 +173,10 @@
         }
 
         .prms-sidebar a.active {
-            background: #1DB9AA;
+            background: #14B8A6;
             border-left-color: white;
             color: white;
+            font-weight: 600;
         }
 
         .notification-menu-badge {
@@ -178,42 +195,44 @@
         }
 
         .prms-sidebar-footer {
-            padding: 16px 13px;
+            padding: 16px;
             border-top: 1px solid rgba(255, 255, 255, .1);
         }
 
-        /* Main content */
+        /* =========================
+           MAIN CONTENT
+        ========================= */
 
         .prms-main {
-            margin-left: 280px;
-            padding: 26px 30px 45px;
+            margin-left: 260px;
+            padding: 22px 28px 40px;
+            max-width: 1500px;
         }
 
         .prms-topbar {
-            min-height: 110px;
-            margin-bottom: 24px;
-            padding: 20px 27px;
+            margin-bottom: 22px;
+            padding: 16px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 18px;
+            gap: 16px;
             flex-wrap: wrap;
             background: white;
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
         }
 
         .topbar-title {
             margin: 0 0 4px;
             color: var(--text);
-            font-size: 25px;
-            font-weight: 800;
+            font-size: 19px;
+            font-weight: 700;
         }
 
         .topbar-subtitle {
-            color: var(--text-muted);
-            font-size: 14px;
+            color: var(--text-light);
+            font-size: 13px;
         }
 
         .prms-profile {
@@ -224,24 +243,24 @@
 
         .notification-top-icon {
             position: relative;
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             border: 1px solid #A7F3D0;
-            border-radius: 12px;
+            border-radius: 10px;
             background: #ECFDF5;
             color: var(--primary);
-            font-size: 18px;
+            font-size: 17px;
         }
 
         .notification-top-icon span {
             position: absolute;
             top: -7px;
             right: -7px;
-            min-width: 21px;
-            height: 21px;
+            min-width: 20px;
+            height: 20px;
             padding: 0 5px;
             display: flex;
             align-items: center;
@@ -255,57 +274,59 @@
         }
 
         .prms-profile img {
-            width: 46px;
-            height: 46px;
+            width: 40px;
+            height: 40px;
             object-fit: cover;
             border: 1px solid var(--border);
-            border-radius: 13px;
+            border-radius: 10px;
         }
 
         .profile-name {
             color: var(--text);
             font-size: 15px;
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .profile-role {
             display: inline-block;
-            margin-top: 3px;
-            padding: 2px 9px;
+            margin-top: 2px;
+            padding: 1px 8px;
             border: 1px solid rgba(5, 150, 105, .25);
-            border-radius: 10px;
-            background: rgba(5, 150, 105, .09);
+            border-radius: 8px;
+            background: rgba(5, 150, 105, .1);
             color: var(--primary);
             font-size: 10px;
-            font-weight: 800;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: .4px;
         }
 
-        /* Hero */
+        /* =========================
+           HERO
+        ========================= */
 
         .notification-hero {
-            margin-bottom: 24px;
-            padding: 32px 35px;
+            margin-bottom: 22px;
+            padding: 30px 32px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 25px;
-            border-radius: 20px;
+            border-radius: 18px;
             background: linear-gradient(135deg, #34D399, #059669);
             color: white;
-            box-shadow: 0 12px 28px rgba(5, 150, 105, .22);
+            box-shadow: 0 10px 25px rgba(5, 150, 105, .25);
         }
 
         .notification-hero h2 {
             margin: 0;
-            font-size: 32px;
-            font-weight: 800;
+            font-size: 30px;
+            font-weight: 700;
         }
 
         .notification-hero p {
             margin: 9px 0 0;
-            color: rgba(255, 255, 255, .92);
+            color: rgba(255, 255, 255, .9);
             font-size: 16px;
         }
 
@@ -335,14 +356,17 @@
             letter-spacing: 1px;
         }
 
-        /* Cards */
+        /* =========================
+           CARDS
+        ========================= */
 
         .prms-card {
-            padding: 24px;
+            padding: 22px;
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 18px;
-            box-shadow: 0 5px 16px rgba(15, 23, 42, .05);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+            transition: .3s;
         }
 
         .notification-toolbar {
@@ -430,7 +454,9 @@
             font-weight: 800;
         }
 
-        /* Notification list */
+        /* =========================
+           NOTIFICATION LIST
+        ========================= */
 
         .manager-notification-item {
             margin-bottom: 15px;
@@ -618,6 +644,28 @@
             color: var(--text);
         }
 
+        /* =========================
+           SCROLLBARS
+        ========================= */
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 8px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
         @media (max-width: 992px) {
             .prms-sidebar {
                 transform: translateX(-100%);
@@ -630,7 +678,7 @@
 
             .prms-main {
                 margin-left: 0;
-                padding: 17px;
+                padding: 16px;
             }
 
             .mobile-menu-button {
@@ -1118,8 +1166,7 @@
                     <form th:action="@{/manager/notifications/{id}/delete(
                             id=${notification.notificationId})}"
                           method="post"
-                          onsubmit="return confirm(
-                            'Are you sure you want to delete this notification?')">
+                          onsubmit="return confirm('Are you sure you want to delete this notification?')">
 
                         <button type="submit"
                                 class="btn btn-sm btn-outline-danger">
