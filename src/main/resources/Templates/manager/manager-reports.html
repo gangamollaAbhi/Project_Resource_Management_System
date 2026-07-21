@@ -2,279 +2,201 @@
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head>
+    <meta charset="UTF-8">
+    <title>Manager Reports | PRMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<meta charset="UTF-8">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-<title>Manager Reports | PRMS</title>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-<meta name="viewport"
-      content="width=device-width, initial-scale=1">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
-
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-      rel="stylesheet">
-<<<<<<< HEAD
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-=======
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 
-<<<<<<< HEAD
-body{
-
-background:#f4f7fc;
-
-font-family:'Segoe UI',sans-serif;
-
-}
-
-.sidebar{
-
-position:fixed;
-
-top:0;
-
-left:0;
-
-width:260px;
-
-height:100vh;
-
-background:linear-gradient(180deg,#0f172a,#1e293b);
-
-overflow-y:auto;
-
-box-shadow:5px 0 18px rgba(0,0,0,.15);
-
-}
-
-.sidebar h3{
-
-color:white;
-
-text-align:center;
-
-margin-bottom:30px;
-
-}
-
-.sidebar a{
-=======
 :root{
     --primary:#059669;
     --primary-dark:#047857;
-    --sidebar-teal:#134E4A;
+    --sidebar:#134E4A;
     --sidebar-active:#14B8A6;
-    --bg:#F0FAF4;
-    --card:#FFFFFF;
+    --bg:#F3F7FA;
+    --card:#ffffff;
     --border:#E2E8F0;
     --text:#1E293B;
-    --text-dim:#64748B;
-    --text-faint:#94A3B8;
+    --text-light:#64748B;
     --radius:18px;
 }
 
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
 body{
-
-background:var(--bg);
-
-font-family:'Segoe UI',sans-serif;
-
-color:var(--text);
-
+    background:var(--bg);
+    font-family:'Segoe UI',sans-serif;
+    color:var(--text);
 }
 
-/* ---------- Sidebar (matches Manager Dashboard) ---------- */
-.prms-sidebar{
-    position:fixed;left:0;top:0;width:260px;height:100vh;
-    background:var(--sidebar-teal);
-    border-right:1px solid rgba(255,255,255,.08);
-    color:white;overflow-y:auto;z-index:1000;display:flex;flex-direction:column;
-    box-shadow:5px 0 18px rgba(0,0,0,.1);
-    scrollbar-width:thin;
-    scrollbar-color:rgba(20,184,166,.5) transparent;
-}
-.prms-sidebar::-webkit-scrollbar{width:6px}
-.prms-sidebar::-webkit-scrollbar-track{background:transparent}
-.prms-sidebar::-webkit-scrollbar-thumb{background:rgba(20,184,166,.5);border-radius:8px}
-.prms-sidebar::-webkit-scrollbar-thumb:hover{background:var(--sidebar-active)}
+/*=========================
+SIDEBAR
+=========================*/
 
-.prms-sidebar-header{
-    padding:22px 24px;font-size:20px;font-weight:800;letter-spacing:.5px;
-    background:rgba(0,0,0,.15);border-bottom:1px solid rgba(255,255,255,.08);color:white;
-    display:flex;align-items:center;gap:12px;
-}
-.prms-sidebar-header i{
-    width:38px;height:38px;border-radius:11px;background:var(--sidebar-active);
-    display:flex;align-items:center;justify-content:center;font-size:16px;color:white;margin:0;
-}
-.prms-sidebar-header .sub{display:block;font-size:10.5px;font-weight:500;letter-spacing:1.5px;color:rgba(255,255,255,.6);margin-top:2px}
-
-.prms-nav{padding:14px 12px;flex:1}
-.prms-nav-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.45);padding:14px 12px 6px}
-
-.prms-sidebar a{
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-display:flex;
-
-align-items:center;
-
-<<<<<<< HEAD
-gap:12px;
-
-padding:15px 24px;
-
-color:#cbd5e1;
-=======
-gap:13px;
-
-padding:12px 14px;
-margin:2px 0;
-
-color:rgba(255,255,255,.75);
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-text-decoration:none;
-
-transition:.3s;
-
-<<<<<<< HEAD
-font-size:17px;
-
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:260px;
+    height:100vh;
+    background:var(--sidebar);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+    z-index:999;
 }
 
-.sidebar a:hover,
+.sidebar-header{
+    padding:24px;
+    font-size:24px;
+    font-weight:700;
+    background:rgba(0,0,0,.15);
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.sidebar-header i{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    background:#14B8A6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.sidebar-header small{
+    display:block;
+    font-size:11px;
+    opacity:.7;
+    letter-spacing:1px;
+}
+
+.nav-section{
+    padding:18px 18px 8px;
+    font-size:11px;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.55);
+    letter-spacing:1px;
+}
+
+.sidebar a{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 20px;
+    color:rgba(255,255,255,.85);
+    text-decoration:none;
+    transition:.3s;
+    border-left:4px solid transparent;
+}
+
+.sidebar a:hover{
+    background:rgba(255,255,255,.08);
+    color:white;
+}
+
 .sidebar a.active{
-
-background:#2563eb;
-
-color:white;
-
-padding-left:24px;
-
-}
-=======
-font-size:14.5px;
-font-weight:500;
-border-radius:12px;
-position:relative;
-border-left:4px solid transparent;
-
-}
-
-.prms-sidebar a i{width:18px;text-align:center;font-size:15px}
-
-.prms-sidebar a:hover{
-
-background:rgba(255,255,255,.08);
-
-color:white;
-
-}
-.prms-sidebar a.active{
     background:var(--sidebar-active);
-    color:white;border-left:4px solid white;font-weight:600;
+    color:white;
+    border-left:4px solid white;
 }
-.prms-sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.1)}
-.menu-toggle{display:none}
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
+
+.sidebar-footer{
+    margin-top:auto;
+    padding:18px;
+    border-top:1px solid rgba(255,255,255,.1);
+}
+
+/*=========================
+CONTENT
+=========================*/
 
 .content{
-
-margin-left:260px;
-
-padding:30px;
-
+    margin-left:260px;
+    padding:30px;
 }
 
-<<<<<<< HEAD
-=======
-.topbar-mobile{display:none}
+/*=========================
+TOPBAR MOBILE
+=========================*/
 
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
+.mobile-topbar{
+    display:none;
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    margin-bottom:25px;
+    align-items:center;
+    gap:15px;
+}
+
+.menu-btn{
+    border:none;
+    background:white;
+    font-size:22px;
+}
+
+/*=========================
+PAGE
+=========================*/
+
 .page-title{
-
-font-size:32px;
-
-font-weight:bold;
-
-margin-bottom:10px;
-
+    font-size:32px;
+    font-weight:700;
 }
 
 .sub-title{
-
-<<<<<<< HEAD
-color:gray;
-=======
-color:var(--text-dim);
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-margin-bottom:30px;
-
+    color:var(--text-light);
+    margin-top:5px;
 }
 
+/*=========================
+CARDS
+=========================*/
+
 .report-card{
-
-<<<<<<< HEAD
-border:none;
-
-border-radius:15px;
-
-box-shadow:0 5px 18px rgba(0,0,0,.08);
-=======
-border:1px solid var(--border);
-
-border-radius:15px;
-
-box-shadow:0 5px 18px rgba(0,0,0,.06);
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-transition:.3s;
-
+    border:none;
+    border-radius:18px;
+    background:white;
+    box-shadow:0 5px 18px rgba(0,0,0,.06);
+    transition:.3s;
 }
 
 .report-card:hover{
-
-transform:translateY(-5px);
-
+    transform:translateY(-4px);
 }
 
 .icon-box{
-
-width:60px;
-
-height:60px;
-
-border-radius:50%;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-font-size:25px;
-
-color:white;
-
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    font-size:24px;
 }
 
-<<<<<<< HEAD
 .bg1{background:#2563eb;}
-=======
-.bg1{background:var(--primary);}
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 .bg2{background:#16a34a;}
 .bg3{background:#dc2626;}
 .bg4{background:#ca8a04;}
@@ -282,654 +204,483 @@ color:white;
 .bg6{background:#0891b2;}
 
 .card-title{
-
-font-size:15px;
-
-color:#777;
-
+    color:#64748B;
+    font-size:15px;
 }
 
 .card-value{
-
-font-size:30px;
-
-font-weight:bold;
-
+    font-size:30px;
+    font-weight:bold;
 }
+
+/*=========================
+FILTER
+=========================*/
 
 .filter-box{
-
-<<<<<<< HEAD
-background:white;
-=======
-background:var(--card);
-
-border:1px solid var(--border);
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-padding:25px;
-
-border-radius:15px;
-
-<<<<<<< HEAD
-box-shadow:0 5px 15px rgba(0,0,0,.08);
-=======
-box-shadow:0 5px 15px rgba(0,0,0,.06);
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-
-margin-top:35px;
-
-}
-
-<<<<<<< HEAD
-
-.sidebar-header{
-
+    margin-top:35px;
+    background:white;
+    border-radius:18px;
     padding:25px;
-
-    font-size:28px;
-
-    font-weight:700;
-
-    color:white;
-
-    border-bottom:1px solid rgba(255,255,255,.12);
-
-    text-align:center;
-
+    box-shadow:0 5px 15px rgba(0,0,0,.06);
 }
 
-.sidebar-header i{
+/*=========================
+TABLES
+=========================*/
 
-color:white;
-
-margin-right:10px;
-
+.table thead{
+    vertical-align:middle;
 }
 
-=======
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-.btn{
-
-border-radius:10px;
-
-font-weight:600;
-
-padding:10px 18px;
-
+.table td,
+.table th{
+    vertical-align:middle;
 }
-<<<<<<< HEAD
-=======
 
-.btn-primary{background:var(--primary);border-color:var(--primary)}
-.btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
-.text-primary{color:var(--primary)!important}
-.bg-primary{background:var(--primary)!important}
+/*=========================
+RESPONSIVE
+=========================*/
 
 @media(max-width:992px){
-    .prms-sidebar{transform:translateX(-100%);transition:transform .25s ease}
-    .prms-sidebar.open{transform:translateX(0)}
-    .content{margin-left:0;padding:16px}
-    .menu-toggle{display:flex}
-    .topbar-mobile{
-        display:flex;align-items:center;gap:12px;margin-bottom:16px;
-        background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-        padding:12px 16px;
-    }
+
+.sidebar{
+    transform:translateX(-100%);
+    transition:.3s;
 }
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
+
+.sidebar.show{
+    transform:translateX(0);
+}
+
+.content{
+    margin-left:0;
+}
+
+.mobile-topbar{
+    display:flex;
+}
+
+}
+
 </style>
 
 </head>
 
 <body>
 
-<<<<<<< HEAD
-<div class="sidebar">
+<!-- ===================== SIDEBAR ===================== -->
 
-<div class="sidebar-header">
-    <i class="fa-solid fa-cubes"></i>PRMS
-</div>
+<div class="sidebar" id="sidebar">
 
-<a th:href="@{/manager/dashboard}">
-    <i class="fa-solid fa-chart-line"></i> Dashboard
-</a>
-
-<a th:href="@{/view/tasks}">
-    <i class="fa-solid fa-list-check"></i> Tasks
-</a>
-
-<a href="javascript:void(0)">
-    <i class="bi bi-folder"></i> My Projects
-</a>
-
-<a href="javascript:void(0)">
-    <i class="bi bi-people-fill"></i> Team Members
-</a>
-
-<a th:href="@{/manager/timesheet_approval}">
-    <i class="bi bi-clock-history"></i> Timesheets
-</a>
-
-<a class="active"
-   th:href="@{/manager/reports}">
-    <i class="fas fa-chart-line"></i> Reports
-</a>
-
-<a th:href="@{/logout}">
-    <i class="fa-solid fa-right-from-bracket"></i> Logout
-</a>
-=======
-<!-- ========================= SIDEBAR ========================= -->
-
-<div class="prms-sidebar" id="sidebar">
-
-    <div class="prms-sidebar-header">
+    <div class="sidebar-header">
         <i class="fa-solid fa-cubes"></i>
-        <div>PRMS<span class="sub">MANAGER CONSOLE</span></div>
+
+        <div>
+            PRMS
+            <small>MANAGER CONSOLE</small>
+        </div>
     </div>
 
-    <div class="prms-nav">
-        <div class="prms-nav-label">Overview</div>
-        <a th:href="@{/manager/dashboard}">
-            <i class="fa-solid fa-chart-line"></i>Dashboard
-        </a>
-        <a th:href="@{/manager/profile}">
-            <i class="bi bi-person-circle"></i>Profile
-        </a>
+    <div class="nav-section">Overview</div>
 
-        <div class="prms-nav-label">Work</div>
-        <a th:href="@{/manager/tasks/new}">
-            <i class="fa-solid fa-list-check"></i>Add Tasks
-        </a>
-        <a th:href="@{/manager/dashboard}">
-            <i class="bi bi-folder"></i>My Projects
-        </a>
-        <a th:href="@{/manager/dashboard}">
-            <i class="bi bi-kanban"></i>Project Tasks
-        </a>
+    <a th:href="@{/manager/dashboard}">
+        <i class="fa-solid fa-chart-line"></i>
+        Dashboard
+    </a>
 
-        <div class="prms-nav-label">Team</div>
-        <a th:href="@{/manager/team-members}">
-            <i class="bi bi-people-fill"></i>Team Members
-        </a>
-        <a th:href="@{/manager/timesheet_approval}">
-            <i class="bi bi-clock-history"></i>Timesheets
-        </a>
+    <a th:href="@{/manager/profile}">
+        <i class="bi bi-person-circle"></i>
+        Profile
+    </a>
 
-        <div class="prms-nav-label">Insights</div>
-        <a class="active" th:href="@{/manager/reports}">
-            <i class="fas fa-chart-line"></i>Reports
-        </a>
-    </div>
+    <div class="nav-section">Work</div>
 
-    <div class="prms-sidebar-footer">
+    <a th:href="@{/manager/tasks/new}">
+        <i class="fa-solid fa-list-check"></i>
+        Add Tasks
+    </a>
+
+    <a th:href="@{/manager/dashboard}">
+        <i class="bi bi-folder"></i>
+        My Projects
+    </a>
+
+    <a th:href="@{/manager/dashboard}">
+        <i class="bi bi-kanban"></i>
+        Project Tasks
+    </a>
+
+    <div class="nav-section">Team</div>
+
+    <a th:href="@{/manager/team-members}">
+        <i class="bi bi-people-fill"></i>
+        Team Members
+    </a>
+
+    <a th:href="@{/manager/timesheet_approval}">
+        <i class="bi bi-clock-history"></i>
+        Timesheets
+    </a>
+
+    <div class="nav-section">Insights</div>
+
+    <a class="active" th:href="@{/manager/reports}">
+        <i class="fa-solid fa-chart-line"></i>
+        Reports
+    </a>
+
+    <div class="sidebar-footer">
+
         <a th:href="@{/logout}">
-            <i class="fa-solid fa-right-from-bracket"></i>Logout
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
         </a>
+
     </div>
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
 
 </div>
+
+<!-- ===================== CONTENT ===================== -->
 
 <div class="content">
 
-<<<<<<< HEAD
-=======
-    <div class="topbar-mobile">
-        <button class="menu-toggle btn btn-sm" onclick="document.getElementById('sidebar').classList.toggle('open')" style="color:var(--text);border:1px solid var(--border)"><i class="bi bi-list"></i></button>
-        <strong>Reports</strong>
+    <div class="mobile-topbar">
+
+        <button class="menu-btn"
+                onclick="document.getElementById('sidebar').classList.toggle('show')">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <h5 class="mb-0">
+            Manager Reports
+        </h5>
+
+    </div>
+    
+    <!-- ================= PAGE HEADER ================= -->
+
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+    <div>
+        <h2 class="page-title">
+            <i class="fa-solid fa-chart-column text-success"></i>
+            Project Manager Reports
+        </h2>
+
+        <p class="sub-title">
+            Welcome,
+            <strong th:text="${manager.fullName}">Manager</strong>
+        </p>
     </div>
 
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-<div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex gap-2 flex-wrap">
 
-<div>
+        <a class="btn btn-success"
+           th:href="@{/manager/reports/export/projects/excel}">
+            <i class="fa-solid fa-file-excel"></i>
+            Excel
+        </a>
 
-<div class="page-title">
+        <a class="btn btn-danger"
+           th:href="@{/manager/reports/export/projects/pdf}">
+            <i class="fa-solid fa-file-pdf"></i>
+            PDF
+        </a>
 
-Project Manager Reports
+        <button class="btn btn-primary"
+                onclick="printReport()">
+            <i class="fa-solid fa-print"></i>
+            Print
+        </button>
 
-</div>
+        <button class="btn btn-secondary"
+                onclick="location.reload()">
+            <i class="fa-solid fa-rotate-right"></i>
+            Refresh
+        </button>
 
-<div class="sub-title">
-
-Welcome,
-
-<b th:text="${manager.fullName}"></b>
-
-</div>
-
-</div>
-
-<div>
-
-<div class="d-flex gap-2 mb-3 justify-content-end">
-
-<a class="btn btn-success"
-   th:href="@{/manager/reports/export/projects/excel}">
-
-<i class="fa-solid fa-file-excel"></i>
-
-Excel
-
-</a>
-
-<a class="btn btn-danger"
-   th:href="@{/manager/reports/export/projects/pdf}">
-
-<i class="fa-solid fa-file-pdf"></i>
-
-PDF
-
-</a>
-
-<button class="btn btn-primary"
-        onclick="printReport()">
-
-<i class="fa-solid fa-print"></i>
-
-Print
-
-</button>
-
-<button class="btn btn-secondary"
-        onclick="location.reload()">
-
-<i class="fa-solid fa-rotate-right"></i>
-
-Refresh
-
-</button>
+    </div>
 
 </div>
 
-</div>
-
-</div>
-
+<!-- ================= DASHBOARD CARDS ================= -->
 
 <div class="row g-4">
 
-<div class="col-lg-4">
+    <div class="col-lg-4">
+        <div class="card report-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-<div class="card report-card">
+                <div>
+                    <div class="card-title">Total Projects</div>
+                    <div class="card-value"
+                         th:text="${dashboard.totalProjects}">
+                        0
+                    </div>
+                </div>
 
-<div class="card-body d-flex justify-content-between">
+                <div class="icon-box bg1">
+                    <i class="fa-solid fa-folder"></i>
+                </div>
 
-<div>
+            </div>
+        </div>
+    </div>
 
-<div class="card-title">
+    <div class="col-lg-4">
+        <div class="card report-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-Total Projects
+                <div>
+                    <div class="card-title">Team Members</div>
+                    <div class="card-value"
+                         th:text="${dashboard.totalTeamMembers}">
+                        0
+                    </div>
+                </div>
 
-</div>
+                <div class="icon-box bg2">
+                    <i class="fa-solid fa-users"></i>
+                </div>
 
-<div class="card-value"
+            </div>
+        </div>
+    </div>
 
-th:text="${dashboard.totalProjects}">
+    <div class="col-lg-4">
+        <div class="card report-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-0
+                <div>
+                    <div class="card-title">Completed Tasks</div>
+                    <div class="card-value"
+                         th:text="${dashboard.completedTasks}">
+                        0
+                    </div>
+                </div>
 
-</div>
+                <div class="icon-box bg3">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
 
-</div>
+            </div>
+        </div>
+    </div>
 
-<div class="icon-box bg1">
+    <div class="col-lg-4">
+        <div class="card report-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-<i class="fa-solid fa-folder"></i>
+                <div>
+                    <div class="card-title">Pending Tasks</div>
+                    <div class="card-value"
+                         th:text="${dashboard.pendingTasks}">
+                        0
+                    </div>
+                </div>
 
-</div>
+                <div class="icon-box bg4">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
 
-</div>
+            </div>
+        </div>
+    </div>
 
-</div>
+    <div class="col-lg-4">
+        <div class="card report-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-</div>
+                <div>
+                    <div class="card-title">Pending Timesheets</div>
+                    <div class="card-value"
+                         th:text="${dashboard.pendingTimesheets}">
+                        0
+                    </div>
+                </div>
 
-<div class="col-lg-4">
+                <div class="icon-box bg5">
+                    <i class="fa-solid fa-file-lines"></i>
+                </div>
 
-<div class="card report-card">
+            </div>
+        </div>
+    </div>
 
-<div class="card-body d-flex justify-content-between">
+    <div class="col-lg-4">
+        <div class="card report-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-<div>
+                <div>
+                    <div class="card-title">Completion %</div>
+                    <div class="card-value"
+                         th:text="${dashboard.completionPercentage} + '%'">
+                        0%
+                    </div>
+                </div>
 
-<div class="card-title">
+                <div class="icon-box bg6">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
 
-Team Members
-
-</div>
-
-<div class="card-value"
-
-th:text="${dashboard.totalTeamMembers}">
-
-0
-
-</div>
-
-</div>
-
-<div class="icon-box bg2">
-
-<i class="fa-solid fa-users"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-4">
-
-<div class="card report-card">
-
-<div class="card-body d-flex justify-content-between">
-
-<div>
-
-<div class="card-title">
-
-Completed Tasks
-
-</div>
-
-<div class="card-value"
-
-th:text="${dashboard.completedTasks}">
-
-0
-
-</div>
-
-</div>
-
-<div class="icon-box bg3">
-
-<i class="fa-solid fa-circle-check"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-4">
-
-<div class="card report-card">
-
-<div class="card-body d-flex justify-content-between">
-
-<div>
-
-<div class="card-title">
-
-Pending Tasks
-
-</div>
-
-<div class="card-value"
-
-th:text="${dashboard.pendingTasks}">
-
-0
+            </div>
+        </div>
+    </div>
 
 </div>
 
-</div>
-
-<div class="icon-box bg4">
-
-<i class="fa-solid fa-hourglass-half"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-4">
-
-<div class="card report-card">
-
-<div class="card-body d-flex justify-content-between">
-
-<div>
-
-<div class="card-title">
-
-Pending Timesheets
-
-</div>
-
-<div class="card-value"
-
-th:text="${dashboard.pendingTimesheets}">
-
-0
-
-</div>
-
-</div>
-
-<div class="icon-box bg5">
-
-<i class="fa-solid fa-file-lines"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-lg-4">
-
-<div class="card report-card">
-
-<div class="card-body d-flex justify-content-between">
-
-<div>
-
-<div class="card-title">
-
-Completion %
-
-</div>
-
-<div class="card-value"
-
-th:text="${dashboard.completionPercentage}+' %'">
-
-0%
-
-</div>
-
-</div>
-
-<div class="icon-box bg6">
-
-<i class="fa-solid fa-chart-pie"></i>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
+<!-- ================= FILTERS ================= -->
 
 <form th:action="@{/manager/reports}" method="get">
 
-    <div class="filter-box">
+<div class="filter-box">
 
-        <h5 class="mb-4">
-            <i class="fa-solid fa-filter"></i>
-            Report Filters
-        </h5>
+    <h5 class="mb-4">
+        <i class="fa-solid fa-filter text-success"></i>
+        Report Filters
+    </h5>
 
-        <div class="row">
+    <div class="row g-3">
 
-            <div class="col-md-3">
+        <div class="col-md-3">
 
-                <label>Project</label>
+            <label class="form-label">Project</label>
 
-                <select class="form-select" name="projectId">
+            <select class="form-select"
+                    name="projectId">
 
-                    <option value="">All Projects</option>
+                <option value="">All Projects</option>
 
-                    <option
-                        th:each="p : ${projects}"
-                        th:value="${p.projectId}"
-                        th:text="${p.projectName}"
-                        th:selected="${projectId != null and projectId == p.projectId}">
-                    </option>
+                <option
+                    th:each="p : ${projects}"
+                    th:value="${p.projectId}"
+                    th:text="${p.projectName}"
+                    th:selected="${projectId == p.projectId}">
+                </option>
 
-                </select>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <label>Status</label>
-
-                <select class="form-select" name="status">
-
-                    <option value="">All</option>
-
-                    <option value="PLANNED"
-                            th:selected="${status=='PLANNED'}">
-                        Planned
-                    </option>
-
-                    <option value="IN_PROGRESS"
-                            th:selected="${status=='IN_PROGRESS'}">
-                        In Progress
-                    </option>
-
-                    <option value="COMPLETED"
-                            th:selected="${status=='COMPLETED'}">
-                        Completed
-                    </option>
-
-                    <option value="ON_HOLD"
-                            th:selected="${status=='ON_HOLD'}">
-                        On Hold
-                    </option>
-
-                </select>
-
-            </div>
-
-            <div class="col-md-3">
-
-                <label>From</label>
-
-                <input type="date"
-                       class="form-control"
-                       name="fromDate"
-                       th:value="${fromDate}">
-
-            </div>
-
-            <div class="col-md-3">
-
-                <label>To</label>
-
-                <input type="date"
-                       class="form-control"
-                       name="toDate"
-                       th:value="${toDate}">
-
-            </div>
+            </select>
 
         </div>
 
-        <div class="mt-4">
+        <div class="col-md-3">
 
-            <button class="btn btn-primary" type="submit">
+            <label class="form-label">Status</label>
 
-                <i class="fa-solid fa-magnifying-glass"></i>
+            <select class="form-select"
+                    name="status">
 
-                Search
+                <option value="">All</option>
 
-            </button>
+                <option value="PLANNED"
+                        th:selected="${status=='PLANNED'}">
+                    Planned
+                </option>
 
-            <a th:href="@{/manager/reports}"
-               class="btn btn-secondary">
+                <option value="IN_PROGRESS"
+                        th:selected="${status=='IN_PROGRESS'}">
+                    In Progress
+                </option>
 
-                Reset
+                <option value="COMPLETED"
+                        th:selected="${status=='COMPLETED'}">
+                    Completed
+                </option>
 
-            </a>
+                <option value="ON_HOLD"
+                        th:selected="${status=='ON_HOLD'}">
+                    On Hold
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label class="form-label">From Date</label>
+
+            <input type="date"
+                   class="form-control"
+                   name="fromDate"
+                   th:value="${fromDate}">
+
+        </div>
+
+        <div class="col-md-3">
+
+            <label class="form-label">To Date</label>
+
+            <input type="date"
+                   class="form-control"
+                   name="toDate"
+                   th:value="${toDate}">
 
         </div>
 
     </div>
+
+    <div class="mt-4">
+
+        <button class="btn btn-primary">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            Search
+
+        </button>
+
+        <a class="btn btn-secondary"
+           th:href="@{/manager/reports}">
+
+            Reset
+
+        </a>
+
+    </div>
+
+</div>
 
 </form>
 
-
-<!-- Analytics Dashboard -->
+<!-- ================= ANALYTICS CHARTS ================= -->
 
 <div class="row mt-5">
 
-    <!-- Pie Chart -->
-
     <div class="col-lg-6 mb-4">
 
         <div class="card report-card">
 
             <div class="card-header bg-white">
-
                 <h5>
-                    <i class="fa-solid fa-chart-pie text-primary"></i>
+                    <i class="fa-solid fa-chart-pie text-success"></i>
                     Task Status Distribution
                 </h5>
-
             </div>
 
             <div class="card-body">
-
-                <canvas id="taskPieChart"
-                        height="260"></canvas>
-
+                <canvas id="taskPieChart"></canvas>
             </div>
 
         </div>
 
     </div>
 
-    <!-- Bar Chart -->
-
     <div class="col-lg-6 mb-4">
 
         <div class="card report-card">
 
             <div class="card-header bg-white">
-
                 <h5>
-                    <i class="fa-solid fa-chart-column text-success"></i>
+                    <i class="fa-solid fa-chart-column text-primary"></i>
                     Project Progress
                 </h5>
-
             </div>
 
             <div class="card-body">
-
-                <canvas id="projectBarChart"
-                        height="260"></canvas>
-
+                <canvas id="projectBarChart"></canvas>
             </div>
 
         </div>
@@ -937,60 +688,41 @@ th:text="${dashboard.completionPercentage}+' %'">
     </div>
 
 </div>
-
-
 
 <div class="row">
 
-    <!-- Doughnut -->
-
     <div class="col-lg-6 mb-4">
 
         <div class="card report-card">
 
             <div class="card-header bg-white">
-
                 <h5>
-                    <i class="fa-solid fa-chart-donut text-warning"></i>
+                    <i class="fa-solid fa-chart-pie text-warning"></i>
                     Team Productivity
                 </h5>
-
             </div>
 
             <div class="card-body">
-
-                <canvas id="teamChart"
-                        height="260"></canvas>
-
+                <canvas id="teamChart"></canvas>
             </div>
 
         </div>
 
     </div>
 
-    <!-- Line -->
-
     <div class="col-lg-6 mb-4">
 
         <div class="card report-card">
 
             <div class="card-header bg-white">
-
                 <h5>
-
                     <i class="fa-solid fa-chart-line text-danger"></i>
-
                     Completion Trend
-
                 </h5>
-
             </div>
 
             <div class="card-body">
-
-                <canvas id="trendChart"
-                        height="260"></canvas>
-
+                <canvas id="trendChart"></canvas>
             </div>
 
         </div>
@@ -998,24 +730,19 @@ th:text="${dashboard.completionPercentage}+' %'">
     </div>
 
 </div>
-
-
-
-
-
-
-<!-- ================= PROJECT REPORT ================= -->
+    
+    
+    <!-- ========================================================= -->
+<!-- PROJECT PROGRESS REPORT -->
+<!-- ========================================================= -->
 
 <div class="card report-card mt-5">
 
-    <div class="card-header bg-white">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
 
-        <h4>
-
+        <h4 class="mb-0">
             <i class="fa-solid fa-folder-open text-primary"></i>
-
             Project Progress Report
-
         </h4>
 
     </div>
@@ -1032,11 +759,11 @@ th:text="${dashboard.completionPercentage}+' %'">
 
                 <th>Status</th>
 
-                <th>Progress</th>
+                <th width="220">Progress</th>
 
-                <th>Start</th>
+                <th>Start Date</th>
 
-                <th>End</th>
+                <th>End Date</th>
 
                 <th>Budget</th>
 
@@ -1049,58 +776,44 @@ th:text="${dashboard.completionPercentage}+' %'">
             <tr th:each="project : ${projects}">
 
                 <td>
+                    <strong th:text="${project.projectName}"></strong>
+                </td>
 
-                    <b th:text="${project.projectName}"></b>
+                <td>
+
+                    <span class="badge bg-success"
+                          th:if="${project.status=='COMPLETED'}">
+                        Completed
+                    </span>
+
+                    <span class="badge bg-primary"
+                          th:if="${project.status=='IN_PROGRESS'}">
+                        In Progress
+                    </span>
+
+                    <span class="badge bg-warning text-dark"
+                          th:if="${project.status=='PLANNED'}">
+                        Planned
+                    </span>
+
+                    <span class="badge bg-danger"
+                          th:if="${project.status=='ON_HOLD'}">
+                        On Hold
+                    </span>
 
                 </td>
 
                 <td>
 
-<span class="badge bg-success"
-
-th:if="${project.status=='COMPLETED'}">
-
-Completed
-
-</span>
-
-<span class="badge bg-warning text-dark"
-
-th:if="${project.status=='PLANNED'}">
-
-Planned
-
-</span>
-
-<span class="badge bg-primary"
-
-th:if="${project.status=='IN_PROGRESS'}">
-
-In Progress
-
-</span>
-
-<span class="badge bg-danger"
-
-th:if="${project.status=='ON_HOLD'}">
-
-On Hold
-
-</span>
-
-                </td>
-
-                <td width="220">
-
                     <div class="progress">
 
-                        <div class="progress-bar"
+                        <div class="progress-bar bg-success"
 
                              role="progressbar"
 
-                             th:style="'width:'+${project.progress}+'%'"
+                             th:style="'width:' + ${project.progress} + '%'"
 
-                             th:text="${project.progress}+'%'">
+                             th:text="${project.progress} + '%'">
 
                         </div>
 
@@ -1112,7 +825,11 @@ On Hold
 
                 <td th:text="${project.endDate}"></td>
 
-                <td th:text="${project.budget}"></td>
+                <td>
+
+                    ₹ <span th:text="${project.budget}"></span>
+
+                </td>
 
             </tr>
 
@@ -1125,242 +842,250 @@ On Hold
 </div>
 
 
-<!-- ================= TEAM MEMBERS ================= -->
+<!-- ========================================================= -->
+<!-- TEAM MEMBERS -->
+<!-- ========================================================= -->
 
 <div class="card report-card mt-4">
 
-<div class="card-header bg-white">
+    <div class="card-header bg-white">
 
-<h4>
+        <h4>
 
-<i class="fa-solid fa-users text-success"></i>
+            <i class="fa-solid fa-users text-success"></i>
 
-Team Members
+            Team Members
 
-</h4>
+        </h4>
+
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-striped table-hover">
+
+            <thead class="table-success">
+
+            <tr>
+
+                <th>#</th>
+
+                <th>Name</th>
+
+                <th>Username</th>
+
+                <th>Email</th>
+
+                <th>Assigned Date</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="member, stat : ${projectMembers}">
+
+                <td th:text="${stat.count}"></td>
+
+                <td th:text="${member.user.fullName}"></td>
+
+                <td th:text="${member.user.username}"></td>
+
+                <td th:text="${member.user.email}"></td>
+
+                <td th:text="${member.assignedDate}"></td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </div>
 
-<div class="card-body table-responsive">
 
-<table class="table table-striped">
-
-<thead class="table-success">
-
-<tr>
-
-<th>#</th>
-
-<th>Name</th>
-
-<th>Username</th>
-
-<th>Email</th>
-
-<th>Assigned Date</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr th:each="member, stat : ${projectMembers}">
-
-<td th:text="${stat.count}"></td>
-
-<td th:text="${member.user.fullName}"></td>
-
-<td th:text="${member.user.username}"></td>
-
-<td th:text="${member.user.email}"></td>
-
-<td th:text="${member.assignedDate}"></td>
-
-</tr>
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-
-
-<!-- ================= TASK REPORT ================= -->
+<!-- ========================================================= -->
+<!-- TASK REPORT -->
+<!-- ========================================================= -->
 
 <div class="card report-card mt-4">
 
-<div class="card-header bg-white">
+    <div class="card-header bg-white">
 
-<h4>
+        <h4>
 
-<i class="fa-solid fa-list-check text-danger"></i>
+            <i class="fa-solid fa-list-check text-danger"></i>
 
-Task Report
+            Task Report
 
-</h4>
+        </h4>
+
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-danger">
+
+            <tr>
+
+                <th>Task</th>
+
+                <th>Priority</th>
+
+                <th>Status</th>
+
+                <th>Start Date</th>
+
+                <th>Due Date</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="task : ${tasks}">
+
+                <td th:text="${task.title}"></td>
+
+                <td>
+
+                    <span class="badge bg-danger"
+
+                          th:if="${task.priority=='HIGH'}">
+
+                        HIGH
+
+                    </span>
+
+                    <span class="badge bg-warning text-dark"
+
+                          th:if="${task.priority=='MEDIUM'}">
+
+                        MEDIUM
+
+                    </span>
+
+                    <span class="badge bg-success"
+
+                          th:if="${task.priority=='LOW'}">
+
+                        LOW
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <span class="badge bg-primary"
+
+                          th:text="${task.status}">
+
+                    </span>
+
+                </td>
+
+                <td th:text="${task.startDate}"></td>
+
+                <td th:text="${task.dueDate}"></td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </div>
 
-<div class="card-body table-responsive">
 
-<table class="table table-bordered table-hover">
-
-<thead class="table-danger">
-
-<tr>
-
-<th>Task</th>
-
-<th>Priority</th>
-
-<th>Status</th>
-
-<th>Start</th>
-
-<th>Due</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr th:each="task : ${tasks}">
-
-<td th:text="${task.title}"></td>
-
-<td>
-
-<span class="badge bg-danger"
-
-th:if="${task.priority=='HIGH'}">
-
-HIGH
-
-</span>
-
-<span class="badge bg-warning text-dark"
-
-th:if="${task.priority=='MEDIUM'}">
-
-MEDIUM
-
-</span>
-
-<span class="badge bg-success"
-
-th:if="${task.priority=='LOW'}">
-
-LOW
-
-</span>
-
-</td>
-
-<td>
-
-<span class="badge bg-primary"
-
-th:text="${task.status}">
-
-</span>
-
-</td>
-
-<td th:text="${task.startDate}"></td>
-
-<td th:text="${task.dueDate}"></td>
-
-</tr>
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-
-
-<!-- ================= TIMESHEETS ================= -->
+<!-- ========================================================= -->
+<!-- PENDING TIMESHEETS -->
+<!-- ========================================================= -->
 
 <div class="card report-card mt-4 mb-5">
 
-<div class="card-header bg-white">
+    <div class="card-header bg-white">
 
-<h4>
+        <h4>
 
-<i class="fa-solid fa-clock text-warning"></i>
+            <i class="fa-solid fa-clock text-warning"></i>
 
-Pending Timesheets
+            Pending Timesheets
 
-</h4>
+        </h4>
+
+    </div>
+
+    <div class="card-body table-responsive">
+
+        <table class="table table-hover">
+
+            <thead class="table-warning">
+
+            <tr>
+
+                <th>Employee</th>
+
+                <th>Project</th>
+
+                <th>Task</th>
+
+                <th>Hours</th>
+
+                <th>Work Date</th>
+
+                <th>Status</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr th:each="sheet : ${pendingTimesheets}">
+
+                <td th:text="${sheet.employee.employeeName}"></td>
+
+                <td th:text="${sheet.project.projectName}"></td>
+
+                <td th:text="${sheet.task.title}"></td>
+
+                <td th:text="${sheet.hoursWorked}"></td>
+
+                <td th:text="${sheet.workDate}"></td>
+
+                <td>
+
+                    <span class="badge bg-warning text-dark"
+
+                          th:text="${sheet.status}">
+
+                    </span>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </div>
 
-<div class="card-body table-responsive">
 
-<table class="table table-hover">
-
-<thead class="table-warning">
-
-<tr>
-
-<th>Employee</th>
-
-<th>Project</th>
-
-<th>Task</th>
-
-<th>Hours</th>
-
-<th>Date</th>
-
-<th>Status</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<tr th:each="sheet : ${pendingTimesheets}">
-
-<td th:text="${sheet.employee.employeeName}"></td>
-
-<td th:text="${sheet.project.projectName}"></td>
-
-<td th:text="${sheet.task.title}"></td>
-
-<td th:text="${sheet.hoursWorked}"></td>
-
-<td th:text="${sheet.workDate}"></td>
-
-<td>
-
-<span class="badge bg-warning text-dark"
-
-th:text="${sheet.status}">
-
-</span>
-
-</td>
-
-</tr>
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
+<!-- ========================================================= -->
+<!-- HIDDEN VALUES FOR CHARTS -->
+<!-- ========================================================= -->
 
 <input type="hidden" id="completedTasks" th:value="${dashboard.completedTasks}">
 <input type="hidden" id="pendingTasks" th:value="${dashboard.pendingTasks}">
@@ -1370,296 +1095,268 @@ th:text="${sheet.status}">
 
 <script>
 
-const completed =
-Number(document.getElementById("completedTasks").value);
+const completed = Number(document.getElementById("completedTasks").value || 0);
+const pending = Number(document.getElementById("pendingTasks").value || 0);
+const inProgress = Number(document.getElementById("inProgressTasks").value || 0);
+const blocked = Number(document.getElementById("blockedTasks").value || 0);
+const completion = Number(document.getElementById("completionPercentage").value || 0);
 
-const pending =
-Number(document.getElementById("pendingTasks").value);
-
-const inProgress =
-Number(document.getElementById("inProgressTasks").value);
-
-const blocked =
-Number(document.getElementById("blockedTasks").value);
-
-const completion =
-Number(document.getElementById("completionPercentage").value);
-
-
-// ==========================
-// PIE CHART
-// ==========================
+/* =======================================================
+   TASK STATUS PIE CHART
+======================================================= */
 
 new Chart(document.getElementById("taskPieChart"),{
 
-type:"pie",
+    type:"pie",
 
-data:{
+    data:{
 
-labels:[
-"Completed",
-"Pending",
-"In Progress",
-"Blocked"
-],
+        labels:[
+            "Completed",
+            "Pending",
+            "In Progress",
+            "Blocked"
+        ],
 
-datasets:[{
+        datasets:[{
 
-data:[
-completed,
-pending,
-inProgress,
-blocked
-],
+            data:[
+                completed,
+                pending,
+                inProgress,
+                blocked
+            ],
 
-backgroundColor:[
-"#198754",
-"#ffc107",
-<<<<<<< HEAD
-"#0d6efd",
-=======
-"#059669",
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-"#dc3545"
-]
+            backgroundColor:[
+                "#198754",
+                "#ffc107",
+                "#0d6efd",
+                "#dc3545"
+            ]
 
-}]
+        }]
 
-}
+    },
+
+    options:{
+        responsive:true,
+        plugins:{
+            legend:{
+                position:"bottom"
+            }
+        }
+    }
 
 });
 
 
-
-
-// ==========================
-// BAR CHART
-// ==========================
+/* =======================================================
+   PROJECT BAR CHART
+======================================================= */
 
 new Chart(document.getElementById("projectBarChart"),{
 
-type:"bar",
+    type:"bar",
 
-data:{
+    data:{
 
-labels:[
-"Completed",
-"Pending",
-"In Progress",
-"Blocked"
-],
+        labels:[
+            "Completed",
+            "Pending",
+            "In Progress",
+            "Blocked"
+        ],
 
-datasets:[{
+        datasets:[{
 
-label:"Tasks",
+            label:"Tasks",
 
-data:[
-completed,
-pending,
-inProgress,
-blocked
-],
+            data:[
+                completed,
+                pending,
+                inProgress,
+                blocked
+            ],
 
-backgroundColor:[
-"#198754",
-"#ffc107",
-<<<<<<< HEAD
-"#0d6efd",
-=======
-"#059669",
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-"#dc3545"
-]
+            backgroundColor:[
+                "#198754",
+                "#ffc107",
+                "#0d6efd",
+                "#dc3545"
+            ]
 
-}]
+        }]
 
-},
+    },
 
-options:{
+    options:{
 
-responsive:true,
+        responsive:true,
 
-plugins:{
+        scales:{
 
-legend:{
+            y:{
+                beginAtZero:true
+            }
 
-display:false
+        },
 
-}
+        plugins:{
+            legend:{
+                display:false
+            }
+        }
 
-}
-
-}
+    }
 
 });
 
 
-
-
-// ==========================
-// DOUGHNUT
-// ==========================
+/* =======================================================
+   TEAM PRODUCTIVITY
+======================================================= */
 
 new Chart(document.getElementById("teamChart"),{
 
-type:"doughnut",
+    type:"doughnut",
 
-data:{
+    data:{
 
-labels:[
-"Completed",
-"Remaining"
-],
+        labels:[
+            "Completed",
+            "Remaining"
+        ],
 
-datasets:[{
+        datasets:[{
 
-data:[
-completion,
-100-completion
-],
+            data:[
+                completion,
+                100-completion
+            ],
 
-backgroundColor:[
-<<<<<<< HEAD
-"#198754",
-=======
-"#059669",
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
-"#dee2e6"
-]
+            backgroundColor:[
+                "#198754",
+                "#dee2e6"
+            ]
 
-}]
+        }]
 
-}
+    },
+
+    options:{
+
+        responsive:true,
+
+        cutout:"70%"
+
+    }
 
 });
 
 
-
-
-// ==========================
-// LINE CHART
-// ==========================
+/* =======================================================
+   COMPLETION TREND
+======================================================= */
 
 new Chart(document.getElementById("trendChart"),{
 
-type:"line",
+    type:"line",
 
-data:{
+    data:{
 
-labels:[
-"Week 1",
-"Week 2",
-"Week 3",
-"Week 4"
-],
+        labels:[
+            "Week 1",
+            "Week 2",
+            "Week 3",
+            "Week 4"
+        ],
 
-datasets:[{
+        datasets:[{
 
-label:"Completion %",
+            label:"Completion %",
 
-data:[
+            data:[
+                completion*0.25,
+                completion*0.50,
+                completion*0.75,
+                completion
+            ],
 
-completion*0.25,
+            borderColor:"#059669",
 
-completion*0.50,
+            backgroundColor:"rgba(5,150,105,.15)",
 
-completion*0.75,
+            fill:true,
 
-completion
+            tension:.4
 
-],
+        }]
 
-<<<<<<< HEAD
-borderColor:"#0d6efd",
+    },
 
-backgroundColor:"rgba(13,110,253,.2)",
-=======
-borderColor:"#059669",
+    options:{
 
-backgroundColor:"rgba(5,150,105,.2)",
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
+        responsive:true,
 
-fill:true,
+        scales:{
 
-tension:.4
+            y:{
+                beginAtZero:true,
+                max:100
+            }
 
-}]
+        }
 
-}
+    }
 
 });
 
 
-
-
-// ==========================
-// PRINT
-// ==========================
+/* =======================================================
+   PRINT
+======================================================= */
 
 function printReport(){
 
-window.print();
+    window.print();
 
 }
 
-
-
-
-// ==========================
-// AUTO REFRESH
-// ==========================
+/* =======================================================
+   AUTO REFRESH
+======================================================= */
 
 setInterval(function(){
 
-console.log("Reports Refreshed");
+    console.log("Refreshing Reports...");
+
+    // location.reload();
 
 },60000);
 
 </script>
 
 
-<footer class="mt-5 py-4 text-center">
+<!-- ========================================================= -->
+<!-- FOOTER -->
+<!-- ========================================================= -->
 
-<hr>
+<footer class="text-center mt-5 mb-3">
 
-<p>
+    <hr>
 
-© 2026
+    <p class="text-muted mb-0">
 
-<b>PRMS</b>
+        © 2026 <strong>PRMS</strong> - Project Resource Management System
 
-Project Resource Management System
-
-</p>
-
+    </p>
 
 </footer>
 
-
-
-<script>
-
-function printReport(){
-
-window.print();
-
-}
-
-setInterval(function(){
-
-console.log("Reports Updated");
-
-},60000);
-
-</script>
-<<<<<<< HEAD
-</body>
-
-</html>
-
-=======
 </div>
+
 </body>
 
 </html>
->>>>>>> d0b83a4acd65cf265776dab2b6a28a0dc3675c35
+    
+    
