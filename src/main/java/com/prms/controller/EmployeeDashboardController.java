@@ -107,33 +107,31 @@ public class EmployeeDashboardController {
 
     @GetMapping("/employee/projects")
     public String employeeProjects(Model model, Principal principal) {
+
         Employee employee = employeeRepository.findByEmail(principal.getName()).orElse(null);
 
         if (employee == null) {
             return "redirect:/auth/login";
         }
 
+        Long employeeId = employee.getEmployeeId();
+
         model.addAttribute("employee", employee);
         model.addAttribute("projects", getAssignedProjects(principal.getName()));
 
+        // Notification Count
+        model.addAttribute("unreadCount",
+                employeeNotificationService.getUnreadCount(employeeId));
+
+        // Optional: If your projects page has a notification dropdown
+        model.addAttribute("recentNotifications",
+                employeeNotificationService.getRecentNotifications(employeeId));
+
         return "employees/projects";
     }
-
-
-
     @GetMapping("/employee/profile")
     public String employeeProfile(Model model) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-        Employee employee = employeeRepository.findByEmail(auth.getName()).orElse(null);
-
-        model.addAttribute("employee", employee);
-
-        return "employees/employee-profile";
-    }
-
-    @GetMapping("/employee/tasks")
-    public String myTasks(Model model) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         Employee employee = employeeRepository.findByEmail(auth.getName()).orElse(null);
@@ -142,8 +140,44 @@ public class EmployeeDashboardController {
             return "redirect:/auth/login";
         }
 
+        Long employeeId = employee.getEmployeeId();
+
         model.addAttribute("employee", employee);
-        model.addAttribute("tasks", taskRepository.findByEmployeeId(employee.getEmployeeId()));
+
+        // Notification Count
+        model.addAttribute("unreadCount",
+                employeeNotificationService.getUnreadCount(employeeId));
+
+        // Recent Notifications (optional, if you have a notification dropdown)
+        model.addAttribute("recentNotifications",
+                employeeNotificationService.getRecentNotifications(employeeId));
+
+        return "employees/employee-profile";
+    }
+    
+
+    @GetMapping("/employee/tasks")
+    public String myTasks(Model model) {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        Employee employee = employeeRepository.findByEmail(auth.getName()).orElse(null);
+
+        if (employee == null) {
+            return "redirect:/auth/login";
+        }
+
+        Long employeeId = employee.getEmployeeId();
+
+        model.addAttribute("employee", employee);
+        model.addAttribute("tasks", taskRepository.findByEmployeeId(employeeId));
+
+        // Add these two lines
+        model.addAttribute("recentNotifications",
+                employeeNotificationService.getRecentNotifications(employeeId));
+
+        model.addAttribute("unreadCount",
+                employeeNotificationService.getUnreadCount(employeeId));
 
         return "employees/my-tasks";
     }
@@ -152,6 +186,10 @@ public class EmployeeDashboardController {
     public String updateTaskStatus(@RequestParam Long taskId,
                                    @RequestParam String status) {
         taskService.updateTaskStatus(taskId, status);
+        
+        
+        
+        
         return "redirect:/employee/tasks";
     }
 
@@ -171,7 +209,7 @@ public class EmployeeDashboardController {
         model.addAttribute("approvedCount", timesheetService.getApprovedCount(employeeId));
         model.addAttribute("rejectedCount", timesheetService.getRejectedCount(employeeId));
         model.addAttribute("timesheetDTO", new TimesheetDTO());
-
+        
         return "employees/timesheet-list";
     }
 

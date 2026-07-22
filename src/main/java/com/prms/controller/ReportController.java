@@ -1,5 +1,6 @@
 package com.prms.controller;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +20,7 @@ import com.prms.repository.EmployeeRepository;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.TimesheetRepository;
+import com.prms.service.IEmployeeNotificationService;
 
 @Controller
 public class ReportController {
@@ -34,6 +36,10 @@ public class ReportController {
 
     @Autowired
     private TimesheetRepository timesheetRepository;
+    
+    @Autowired
+    private IEmployeeNotificationService employeeNotificationService;
+
 
     // ===========================
     // Admin Reports
@@ -50,9 +56,25 @@ public class ReportController {
     // Employee Reports
     // ===========================
     @GetMapping("/employee/reports")
-    public String employeeReports(Model model) {
+    public String employeeReports(Model model, Principal principal) {
+
+        Employee employee = employeeRepository
+                .findByEmail(principal.getName())
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        Long employeeId = employee.getEmployeeId();
 
         loadReportData(model);
+
+        // Employee Details
+        model.addAttribute("employee", employee);
+
+        // Notifications
+        model.addAttribute("unreadCount",
+                employeeNotificationService.getUnreadCount(employeeId));
+
+        model.addAttribute("recentNotifications",
+                employeeNotificationService.getRecentNotifications(employeeId));
 
         return "reports";
     }

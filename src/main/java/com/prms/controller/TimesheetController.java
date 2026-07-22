@@ -21,6 +21,7 @@ import com.prms.repository.ProjectMemberRepository;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.UserRepository;
+import com.prms.service.IEmployeeNotificationService;
 import com.prms.service.ITimesheetService;
 
 @Controller
@@ -44,6 +45,10 @@ public class TimesheetController {
 
     @Autowired
     private ProjectMemberRepository projectMemberRepository;
+    
+    @Autowired
+    private IEmployeeNotificationService employeeNotificationService;
+
 
     @GetMapping("/timesheet/list")
     public String loadTimesheetPage(Model model, Principal principal) {
@@ -56,14 +61,27 @@ public class TimesheetController {
 
         List<Project> assignedProjects = getAssignedProjects(principal.getName());
 
+        // Employee Details
+        model.addAttribute("employee", employee);
+
+        // Project & Task Details
         model.addAttribute("projects", assignedProjects);
         model.addAttribute("tasks", taskRepository.findByEmployeeId(employeeId));
+
+        // Timesheet Details
         model.addAttribute("timesheets", timesheetService.getEmployeeTimesheets(employeeId));
         model.addAttribute("totalHours", timesheetService.getEmployeeHours(employeeId));
         model.addAttribute("pendingCount", timesheetService.getPendingCount(employeeId));
         model.addAttribute("approvedCount", timesheetService.getApprovedCount(employeeId));
         model.addAttribute("rejectedCount", timesheetService.getRejectedCount(employeeId));
         model.addAttribute("timesheetDTO", new TimesheetDTO());
+
+        // Notifications
+        model.addAttribute("unreadCount",
+                employeeNotificationService.getUnreadCount(employeeId));
+
+        model.addAttribute("recentNotifications",
+                employeeNotificationService.getRecentNotifications(employeeId));
 
         return "employees/timesheet-list";
     }

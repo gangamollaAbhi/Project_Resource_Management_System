@@ -209,6 +209,34 @@ body{
   .prms-main{margin-left:0;padding:16px}
   .menu-toggle{display:flex}
 }
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #21c4b6;
+    color: #fff !important;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    background: #19b0a3;
+    color: #fff !important;
+}
+
+.badge.bg-danger {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: bold;
+}
 </style>
 </head>
 
@@ -251,10 +279,22 @@ body{
             <i class="bi bi-clock-history"></i>Timesheets
         </a>
 
-        <div class="prms-nav-label">Insights</div>
-        <a th:href="@{/manager/notifications}">
-        	<i class="fa-solid fa-bell"></i>Notifications
-        </a>
+		<li class="nav-item">
+		    <a th:href="@{/manager/notifications}"
+		       class="nav-link d-flex align-items-center justify-content-between">
+
+		        <div class="d-flex align-items-center">
+		            <i class="fa-solid fa-bell me-2"></i>
+		            <span>Notifications</span>
+		        </div>
+
+		        <span th:if="${unreadCount > 0}"
+		              class="badge rounded-pill bg-danger"
+		              th:text="${unreadCount > 99 ? '99+' : unreadCount}">
+		        </span>
+
+		    </a>
+		</li>
         
         <a th:href="@{/manager/reports}">
         	<i class="fas fa-chart-line"></i>Reports

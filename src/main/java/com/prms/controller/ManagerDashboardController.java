@@ -20,6 +20,7 @@ import com.prms.repository.EmployeeRepository;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.UserRepository;
+import com.prms.service.IAdminNotificationService;
 import com.prms.service.ITimesheetService_Manager;
 
 @Controller
@@ -30,50 +31,63 @@ public class ManagerDashboardController {
 	private final TaskRepository taskRepository;
 	private final EmployeeRepository employeeRepository;
 	private final ITimesheetService_Manager timesheetService_Manager;
+	private final IAdminNotificationService notificationService;
 
 	public ManagerDashboardController(
 	        UserRepository userRepository,
 	        ProjectRepository projectRepository,
 	        TaskRepository taskRepository,
 	        EmployeeRepository employeeRepository,
-	        ITimesheetService_Manager timesheetService_Manager) {
+	        ITimesheetService_Manager timesheetService_Manager,
+	        IAdminNotificationService notificationService) {
 
 	    this.userRepository = userRepository;
 	    this.projectRepository = projectRepository;
 	    this.taskRepository = taskRepository;
 	    this.employeeRepository = employeeRepository;
 	    this.timesheetService_Manager = timesheetService_Manager;
+	    this.notificationService = notificationService;
 	}
 
 
-    @GetMapping("/manager/dashboard")
-    public String managerDashboard(Model model, Principal principal) {
+	@GetMapping("/manager/dashboard")
+	public String managerDashboard(Model model, Principal principal) {
 
-        User manager = userRepository.findByEmailOrUsername(principal.getName(), principal.getName())
-                .orElse(null);
-        
-        if (manager == null) {
-            return "redirect:/login";
-        }
+	    User manager = userRepository.findByEmailOrUsername(
+	            principal.getName(),
+	            principal.getName())
+	            .orElse(null);
 
-        Long managerId = manager.getId();
+	    if (manager == null) {
+	        return "redirect:/login";
+	    }
 
-        model.addAttribute("manager", manager);
-        model.addAttribute("myProjects", projectRepository.findByManagerId(managerId));
-        model.addAttribute("myTasks", taskRepository.findByProject_ManagerId(managerId));
+	    Long managerId = manager.getId();
 
-        model.addAttribute("totalProjects", projectRepository.countByManagerId(managerId));
-        model.addAttribute("activeProjects", projectRepository.countByManagerIdAndStatus(managerId, "IN_PROGRESS"));
-        model.addAttribute("plannedProjects", projectRepository.countByManagerIdAndStatus(managerId, "PLANNED"));
-        model.addAttribute("completedProjects", projectRepository.countByManagerIdAndStatus(managerId, "COMPLETED"));
+	    model.addAttribute("manager", manager);
+	    model.addAttribute("myProjects", projectRepository.findByManagerId(managerId));
+	    model.addAttribute("myTasks", taskRepository.findByProject_ManagerId(managerId));
 
-        model.addAttribute("totalTasks", taskRepository.countByProject_ManagerId(managerId));
-        model.addAttribute("pendingTasks", taskRepository.countByProject_ManagerIdAndStatus(managerId, "PENDING"));
-        model.addAttribute("inProgressTasks", taskRepository.countByProject_ManagerIdAndStatus(managerId, "IN_PROGRESS"));
-        model.addAttribute("completedTasks", taskRepository.countByProject_ManagerIdAndStatus(managerId, "COMPLETED"));
+	    model.addAttribute("totalProjects", projectRepository.countByManagerId(managerId));
+	    model.addAttribute("activeProjects", projectRepository.countByManagerIdAndStatus(managerId, "IN_PROGRESS"));
+	    model.addAttribute("plannedProjects", projectRepository.countByManagerIdAndStatus(managerId, "PLANNED"));
+	    model.addAttribute("completedProjects", projectRepository.countByManagerIdAndStatus(managerId, "COMPLETED"));
 
-        return "manager/manager-dashboard";
-    }
+	    model.addAttribute("totalTasks", taskRepository.countByProject_ManagerId(managerId));
+	    model.addAttribute("pendingTasks", taskRepository.countByProject_ManagerIdAndStatus(managerId, "PENDING"));
+	    model.addAttribute("inProgressTasks", taskRepository.countByProject_ManagerIdAndStatus(managerId, "IN_PROGRESS"));
+	    model.addAttribute("completedTasks", taskRepository.countByProject_ManagerIdAndStatus(managerId, "COMPLETED"));
+
+	    // Notification Badge
+	    model.addAttribute("unreadCount",
+	            notificationService.getUnreadCount());
+
+	    // Notification List (if dashboard has a dropdown)
+	    model.addAttribute("notifications",
+	            notificationService.getFilteredNotifications("ALL"));
+
+	    return "manager/manager-dashboard";
+	}
 
 
     @GetMapping("/manager/tasks/new")
