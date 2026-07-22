@@ -70,6 +70,13 @@ public class EmployeeController {
         model.addAttribute("selectedKeyword", keyword);
         model.addAttribute("selectedDept", department);
 
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
+
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
         return "employees/employee-list";
     }
 
@@ -77,6 +84,14 @@ public class EmployeeController {
     public String addEmployeeForm(Model model) {
 
         model.addAttribute("employee", new Employee());
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
+
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
+
 
         return "employees/employee-form";
     }

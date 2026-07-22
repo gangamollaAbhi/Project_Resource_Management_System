@@ -20,6 +20,8 @@ import com.prms.repository.EmployeeRepository;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.TaskRepository;
 import com.prms.repository.TimesheetRepository;
+import com.prms.service.IAdminNotificationService;
+import com.prms.service.IDashboardService;
 import com.prms.service.IEmployeeNotificationService;
 
 @Controller
@@ -39,6 +41,12 @@ public class ReportController {
     
     @Autowired
     private IEmployeeNotificationService employeeNotificationService;
+    
+    @Autowired
+    private IDashboardService dashboardService;
+
+    @Autowired
+    private IAdminNotificationService adminNotificationService;
 
 
     // ===========================
@@ -48,6 +56,13 @@ public class ReportController {
     public String adminReports(Model model) {
 
         loadReportData(model);
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
+
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
 
         return "admin_reports";
     }

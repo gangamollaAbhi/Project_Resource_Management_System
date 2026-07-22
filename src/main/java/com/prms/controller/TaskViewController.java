@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,11 +22,19 @@ import com.prms.repository.EmployeeRepository;
 import com.prms.repository.ProjectMemberRepository;
 import com.prms.repository.ProjectRepository;
 import com.prms.repository.UserRepository;
+import com.prms.service.IAdminNotificationService;
+import com.prms.service.IDashboardService;
 import com.prms.service.ITaskService;
 
 @Controller
 @RequestMapping("/view/tasks")
 public class TaskViewController {
+	@Autowired
+    private IDashboardService dashboardService;
+
+    @Autowired
+    private IAdminNotificationService adminNotificationService;
+
 
     private final ITaskService taskService;
     private final ProjectRepository projectRepository;
@@ -83,7 +92,14 @@ public class TaskViewController {
         model.addAttribute("employeeNames", buildEmployeeNames(taskList));
         model.addAttribute("isManager", isManager);
         model.addAttribute("isEmployee", isEmployee);
+        
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
 
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
         return "tasks/task-list";
     }
 

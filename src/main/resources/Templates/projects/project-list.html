@@ -280,6 +280,16 @@ body{
 	  <div class="nav-group">
 	    <div class="nav-label">Overview</div>
 	    <a th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+		 <a th:href="@{/admin/notifications}">
+		    <i class="fa-solid fa-bell"></i>
+		    Notifications
+
+		    <span th:if="${unreadCount > 0}"
+		          class="badge rounded-pill bg-danger ms-auto"
+		          th:text="${unreadCount > 99 ? '99+' : unreadCount}">
+		        0
+		    </span>
+		</a>
 
 	    <div class="nav-label">Manage</div>
 	    <a th:href="@{/employees}"><i class="fa-solid fa-users"></i>Employees</a>

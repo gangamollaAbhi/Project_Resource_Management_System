@@ -86,6 +86,13 @@ public class ProjectController {
         model.addAttribute("projects", projects);
         model.addAttribute("managerNames", managerNames);
         model.addAttribute("keyword", keyword);
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
+
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
 
         return "projects/project-list";
     }
@@ -96,6 +103,15 @@ public class ProjectController {
         model.addAttribute("projectManagers", userRepository.findByRole(Role.PROJECT_MANAGER));
         model.addAttribute("employees", userRepository.findByRole(Role.EMPLOYEE));
         model.addAttribute("selectedMemberIds", List.of());
+
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
+
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
+
 
         return "projects/project-form";
     }
@@ -197,6 +213,7 @@ public class ProjectController {
                     "/admin/projects/details/" + savedProject.getProjectId()
             );
         }
+        
 
         return "redirect:/admin/projects";
     }
@@ -218,6 +235,15 @@ public class ProjectController {
         model.addAttribute("projectManagers", userRepository.findByRole(Role.PROJECT_MANAGER));
         model.addAttribute("employees", userRepository.findByRole(Role.EMPLOYEE));
         model.addAttribute("selectedMemberIds", selectedMemberIds);
+
+        model.addAttribute(
+                "unreadCount",
+                adminNotificationService.getUnreadCount());
+
+        model.addAttribute(
+                "recentNotifications",
+                adminNotificationService.getRecentNotifications());
+
 
         return "projects/project-form";
     }

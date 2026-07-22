@@ -103,6 +103,14 @@ public class ManagerDashboardController {
         model.addAttribute("task", new Task());
         model.addAttribute("projects", projectRepository.findByManagerId(manager.getId()));
 
+        // Notification Badge
+	    model.addAttribute("unreadCount",
+	            notificationService.getUnreadCount());
+
+	    // Notification List (if dashboard has a dropdown)
+	    model.addAttribute("notifications",
+	            notificationService.getFilteredNotifications("ALL"));
+
         return "manager/task-form";
     }
 
@@ -163,6 +171,15 @@ public class ManagerDashboardController {
 
         model.addAttribute("rejectedCount",
         		timesheetService_Manager.getRejectedTimesheets());
+        
+        // Notification Badge
+	    model.addAttribute("unreadCount",
+	            notificationService.getUnreadCount());
+
+	    // Notification List (if dashboard has a dropdown)
+	    model.addAttribute("notifications",
+	            notificationService.getFilteredNotifications("ALL"));
+
 
         return "timesheet_approval";
     }
@@ -194,6 +211,15 @@ public class ManagerDashboardController {
         }
 
         model.addAttribute("manager", manager);
+        
+        // Notification Badge
+	    model.addAttribute("unreadCount",
+	            notificationService.getUnreadCount());
+
+	    // Notification List (if dashboard has a dropdown)
+	    model.addAttribute("notifications",
+	            notificationService.getFilteredNotifications("ALL"));
+
 
         return "manager/manager-profile";
     }
@@ -224,6 +250,15 @@ public class ManagerDashboardController {
 
         model.addAttribute("employees",
                 employeeRepository.findByEmployeeIdIn(employeeIds));
+        
+        // Notification Badge
+	    model.addAttribute("unreadCount",
+	            notificationService.getUnreadCount());
+
+	    // Notification List (if dashboard has a dropdown)
+	    model.addAttribute("notifications",
+	            notificationService.getFilteredNotifications("ALL"));
+
 
         return "manager/team-members";
     }
